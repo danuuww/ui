@@ -153,7 +153,7 @@ function Element:New(Config)
     -- clip frame hides the overflow, so layout runs once and never again.
     --
     -- No task or tween is created until the user actually hovers a row.
-    local function attachMarquee(Label)
+    local function attachMarquee(Label, Loop)
         local OriginalParent = Label.Parent
         if not OriginalParent then return end
 
@@ -181,15 +181,25 @@ function Element:New(Config)
 
         local TextWidth = 0
         local RunToken = 0
+        local ActiveTween = nil
 
         local function halt()
             RunToken += 1
+            if ActiveTween then
+                ActiveTween:Cancel()
+                ActiveTween = nil
+            end
             Label.Position = UDim2.new(0, 0, 0, 0)
         end
 
         local function start()
             RunToken += 1
             local Token = RunToken
+            if ActiveTween then
+                ActiveTween:Cancel()
+                ActiveTween = nil
+            end
+            Label.Position = UDim2.new(0, 0, 0, 0)
 
             -- TextBounds is a pure string measurement, not a layout query, so
             -- reading it costs nothing per frame.
@@ -197,13 +207,35 @@ function Element:New(Config)
             local Visible = Clip.AbsoluteSize.X
             if Visible <= 0 or TextWidth - Visible <= 6 then return end
 
+            if Loop then
+                -- Running text for the now-playing bar: scroll the whole
+                -- title past, pause on the tail, glide back, repeat while
+                -- the same title stays up. One tween at a time.
+                local Travel = TextWidth - Visible
+                local Duration = math.max(Travel / 32, 1.3)
+                task.spawn(function()
+                    task.wait(0.3)
+                    while Token == RunToken and Label.Parent do
+                        ActiveTween = Tween(Label, Duration, { Position = UDim2.new(0, -Travel, 0, 0) })
+                        ActiveTween:Play()
+                        task.wait(Duration + 0.9)
+                        if Token ~= RunToken or not Label.Parent then return end
+                        ActiveTween = Tween(Label, 0.3, { Position = UDim2.new(0, 0, 0, 0) })
+                        ActiveTween:Play()
+                        task.wait(0.7)
+                    end
+                end)
+                return
+            end
+
             local Travel = math.min(TextWidth - Visible, 240)
             local Duration = math.max(Travel / 32, 1.3)
 
             task.spawn(function()
                 task.wait(0.3)
                 if Token ~= RunToken or not Label.Parent then return end
-                Tween(Label, Duration, { Position = UDim2.new(0, -Travel, 0, 0) }):Play()
+                ActiveTween = Tween(Label, Duration, { Position = UDim2.new(0, -Travel, 0, 0) })
+                ActiveTween:Play()
             end)
         end
 
@@ -562,6 +594,76 @@ function Element:New(Config)
     })
 
     ------------------------------------------------------------------
+    -- Sticky playlist header: back button + playlist name pinned above
+    -- the scroll area while a playlist is open, so the way back never
+    -- scrolls away with the songs. The scroll frame shrinks below it.
+    ------------------------------------------------------------------
+    local HEADER_HEIGHT = 32
+
+    local PlaylistHeader = New("Frame", {
+        Name = "PlaylistHeader",
+        Size = UDim2.new(1, 0, 0, HEADER_HEIGHT),
+        BackgroundTransparency = 1,
+        Visible = false,
+        Parent = RightPane,
+    })
+
+    local HeaderBackBtn = New("TextButton", {
+        Size = UDim2.new(1, -12, 1, -4),
+        Position = UDim2.new(0, 6, 0, 2),
+        BackgroundTransparency = 1,
+        Text = "",
+        Parent = PlaylistHeader,
+    })
+    local HeaderBackBg = Creator.NewRoundFrame(8, "Squircle", {
+        Size = UDim2.new(1, 0, 1, 0),
+        ThemeTag = { ImageColor3 = "Text" },
+        ImageTransparency = 1,
+        Parent = HeaderBackBtn,
+    })
+    local HeaderBackIcon = makeThemedIcon(HeaderBackBtn, "solar:arrow-left-bold", 16, "Primary", 6, 0, Vector2.new(0, 0.5))
+    HeaderBackIcon.Position = UDim2.new(0, 6, 0.5, 0)
+    local HeaderNameLabel = New("TextLabel", {
+        TextSize = 13,
+        FontFace = Font.new(Creator.Font, Enum.FontWeight.SemiBold),
+        TextXAlignment = "Left",
+        TextTruncate = "AtEnd",
+        BackgroundTransparency = 1,
+        Size = UDim2.new(1, -34, 1, 0),
+        Position = UDim2.new(0, 28, 0, 0),
+        ThemeTag = { TextColor3 = "Primary" },
+        Parent = HeaderBackBtn,
+    })
+    local HeaderTweenHolder = {}
+    HeaderBackBtn.MouseEnter:Connect(function()
+        playBgTween(HeaderTweenHolder, HeaderBackBg, 0.93, true)
+    end)
+    HeaderBackBtn.MouseLeave:Connect(function()
+        playBgTween(HeaderTweenHolder, HeaderBackBg, 1, true)
+    end)
+
+    -- Hairline under the header, aligned with the row dividers.
+    New("Frame", {
+        Size = UDim2.new(1, -12, 0, 1),
+        Position = UDim2.new(0, 6, 1, -1),
+        BorderSizePixel = 0,
+        BackgroundTransparency = 0.90,
+        ThemeTag = { BackgroundColor3 = "Text" },
+        Parent = PlaylistHeader,
+    })
+
+    local function setHeaderVisible(Visible)
+        PlaylistHeader.Visible = Visible
+        if Visible then
+            ListScroll.Position = UDim2.new(0, 0, 0, HEADER_HEIGHT)
+            ListScroll.Size = UDim2.new(1, 0, 1, -HEADER_HEIGHT)
+        else
+            ListScroll.Position = UDim2.new(0, 0, 0, 0)
+            ListScroll.Size = UDim2.new(1, 0, 1, 0)
+        end
+    end
+
+    ------------------------------------------------------------------
     -- Divider + bottom media bar
     ------------------------------------------------------------------
     New("Frame", {
@@ -603,7 +705,7 @@ function Element:New(Config)
         ThemeTag = { TextColor3 = "Text" },
         Parent = BarFrame,
     })
-    local NowTitleMarquee = attachMarquee(NowTitle)
+    local NowTitleMarquee = attachMarquee(NowTitle, true)
 
     local TrackHolder = New("Frame", {
         Name = "SeekTrack",
@@ -909,9 +1011,14 @@ function Element:New(Config)
         for _, H in ipairs(FixedHolders) do
             H.Visible = (H == Holder)
         end
+        local IsPlaylistHolder = false
         for _, Entry in pairs(PlaylistHolders) do
             Entry.Holder.Visible = (Entry.Holder == Holder)
+            if Entry.Holder == Holder then
+                IsPlaylistHolder = true
+            end
         end
+        setHeaderVisible(IsPlaylistHolder)
         ListScroll.CanvasPosition = Vector2.zero
     end
 
@@ -1221,7 +1328,7 @@ function Element:New(Config)
         State.Rendered = Limit
     end
 
-    local function renderSongList(Holder, Songs, ListRef, BackTitle)
+    local function renderSongList(Holder, Songs, ListRef)
         clearHolder(Holder)
         local State = {
             Holder = Holder,
@@ -1231,35 +1338,6 @@ function Element:New(Config)
             Order = 0,
         }
         HolderStates[Holder] = State
-
-        if BackTitle then
-            State.Order += 1
-            local BackBtn = New("TextButton", {
-                Size = UDim2.new(1, 0, 0, 28),
-                BackgroundTransparency = 1,
-                Text = "",
-                LayoutOrder = State.Order,
-                Parent = Holder,
-            })
-            local BackIcon = makeThemedIcon(BackBtn, "solar:alt-arrow-left-bold", 14, "Primary", 6, 0, Vector2.new(0, 0.5))
-            BackIcon.Position = UDim2.new(0, 6, 0.5, 0)
-            New("TextLabel", {
-                Text = tostring(BackTitle),
-                TextSize = 12,
-                FontFace = Font.new(Creator.Font, Enum.FontWeight.SemiBold),
-                TextXAlignment = "Left",
-                TextTruncate = "AtEnd",
-                BackgroundTransparency = 1,
-                Size = UDim2.new(1, -32, 1, 0),
-                Position = UDim2.new(0, 26, 0, 0),
-                ThemeTag = { TextColor3 = "Primary" },
-                Parent = BackBtn,
-            })
-            BackBtn.MouseButton1Click:Connect(function()
-                Player.SelectedPlaylist = nil
-                showHolder(PlaylistListHolder)
-            end)
-        end
 
         if #State.Songs == 0 then
             State.Order += 1
@@ -1466,10 +1544,17 @@ function Element:New(Config)
         end
         if Entry.SongsRef ~= Songs then
             Entry.SongsRef = Songs
-            Entry.State = renderSongList(Entry.Holder, Songs, Songs, Name)
+            Entry.State = renderSongList(Entry.Holder, Songs, Songs)
         end
+        HeaderNameLabel.Text = Name
         showHolder(Entry.Holder)
     end
+
+    HeaderBackBtn.MouseButton1Click:Connect(function()
+        playBgTween(HeaderTweenHolder, HeaderBackBg, 1, false)
+        Player.SelectedPlaylist = nil
+        showHolder(PlaylistListHolder)
+    end)
 
     local function renderSearch()
         local Q = Player.SearchQuery
@@ -1479,7 +1564,7 @@ function Element:New(Config)
                 Results[#Results + 1] = Song
             end
         end
-        renderSongList(SearchHolder, Results, Results, nil)
+        renderSongList(SearchHolder, Results, Results)
     end
 
     local function showTabHolder()
@@ -1808,11 +1893,11 @@ function Element:New(Config)
 
     local NowTitleToken = 0
     function Player:SetNowPlaying(Title, Subtitle, DurationSeconds, PositionSeconds)
-        local Label = tostring(Title or "Ready to play")
-        if Subtitle and Subtitle ~= "" then
-            Label = Label .. "  ·  " .. tostring(Subtitle)
-        end
-        NowTitle.Text = Label
+        -- The bar shows the title alone. Subtitle stays in the signature
+        -- for callers that pass one, but it is not rendered: title plus
+        -- genre read as clutter at this size, and long titles run as
+        -- scrolling text instead.
+        NowTitle.Text = tostring(Title or "Ready to play")
         if DurationSeconds ~= nil then Player:SetDuration(DurationSeconds) end
         if PositionSeconds ~= nil then Player:SetPosition(PositionSeconds, true) end
 
