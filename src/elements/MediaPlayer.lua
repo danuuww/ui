@@ -39,20 +39,22 @@ function Element:New(Config)
     -- Transport cluster geometry. Declared before the bar frame because the
     -- bar labels reserve ClusterWidth so text can never slide under the
     -- buttons. Measured inwards from the right edge so it is width-independent.
-    --   [shuffle 26] 8 [prev 26] 10 [play 36] 10 [next 26] 8 [loop 26] 10(edge)
+    --   [loop 26] 8 [prev 26] 10 [play 36] 10 [next 26] 8 [shuffle 26] 10(edge)
+    -- Shuffle sits on the right, directly beside next, as requested; repeat
+    -- mirrors it on the far left so the two mode toggles frame the transport.
     local EDGE_PAD = 10
     local BTN_SMALL = 26
     local BTN_PLAY = 36
     local GAP = 8
     local GAP_PLAY = 10
 
-    local LoopOffset = -EDGE_PAD
-    local NextOffset = LoopOffset - BTN_SMALL - GAP
+    local ShuffleOffset = -EDGE_PAD
+    local NextOffset = ShuffleOffset - BTN_SMALL - GAP
     local PlayOffset = NextOffset - BTN_SMALL - GAP_PLAY
     local PrevOffset = PlayOffset - BTN_PLAY - GAP_PLAY
-    local ShuffleOffset = PrevOffset - BTN_SMALL - GAP
+    local LoopOffset = PrevOffset - BTN_SMALL - GAP
 
-    local ClusterWidth = math.abs(ShuffleOffset) + BTN_SMALL
+    local ClusterWidth = math.abs(LoopOffset) + BTN_SMALL
     local BarTextLeft = 12
     local BarTextRight = ClusterWidth + 6
 
@@ -679,9 +681,9 @@ function Element:New(Config)
     -- Offsets are declared at the top of the bar so the labels above could
     -- reserve the same footprint. Only the button factory lives here.
     local LoopCtl = makeTransportBtn("repeat", LoopOffset, false)
-    local NextCtl = makeTransportBtn("skip-forward", NextOffset, false)
-    local PlayCtl = makeTransportBtn("play", PlayOffset, true)
     local PrevCtl = makeTransportBtn("skip-back", PrevOffset, false)
+    local PlayCtl = makeTransportBtn("play", PlayOffset, true)
+    local NextCtl = makeTransportBtn("skip-forward", NextOffset, false)
     local ShuffleCtl = makeTransportBtn("shuffle", ShuffleOffset, false)
 
     ------------------------------------------------------------------
@@ -704,7 +706,7 @@ function Element:New(Config)
     end
 
     local function songId(Song, Index)
-        return Song.Id or Song.Title or Index
+        return Song.Id or Song.id or Song.Title or Song.title or Index
     end
 
     ------------------------------------------------------------------
@@ -944,7 +946,7 @@ function Element:New(Config)
                 -- and subtitle can never run underneath the duration or play button.
                 local RightReserve = IsActive and 34 or 74
                 local RowTitle = New("TextLabel", {
-                    Text = tostring(Song.Title or ""),
+                    Text = tostring(cleanSongTitle(Song.Title or Song.title)),
                     TextSize = 13,
                     FontFace = Font.new(Creator.Font, Enum.FontWeight.SemiBold),
                     TextXAlignment = "Left",
@@ -1367,7 +1369,7 @@ function Element:New(Config)
         end).LayoutOrder = 2
 
         makeSettingToggle(PrefSection, "Shuffle queue", 0, Player.Shuffle, function(V)
-            Player.Shuffle = V
+            Player:SetShuffle(V)
             if Player.Callbacks.OnSettingChange then
                 Creator.SafeCallback(Player.Callbacks.OnSettingChange, "shuffle", V)
             end

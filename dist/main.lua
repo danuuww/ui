@@ -9958,6 +9958,8 @@ local aw=au+1+av
 
 
 
+
+
 local ax=10
 local ay=26
 local az=36
@@ -10596,11 +10598,11 @@ end
 
 
 
-local aF=makeTransportBtn("repeat",b,false)
-local aG=makeTransportBtn("skip-forward",d,false)
+local aF=makeTransportBtn("repeat",h,false)
+local aG=makeTransportBtn("skip-back",g,false)
 local aH=makeTransportBtn("play",f,true)
-local aI=makeTransportBtn("skip-back",g,false)
-local aJ=makeTransportBtn("shuffle",h,false)
+local aI=makeTransportBtn("skip-forward",d,false)
+local aJ=makeTransportBtn("shuffle",b,false)
 
 
 
@@ -10622,7 +10624,7 @@ return aK
 end
 
 local function songId(aK,aL)
-return aK.Id or aK.Title or aL
+return aK.Id or aK.id or aK.Title or aK.title or aL
 end
 
 
@@ -10862,7 +10864,7 @@ end
 
 local aX=aT and 34 or 74
 local aY=ah("TextLabel",{
-Text=tostring(aR.Title or""),
+Text=tostring(cleanSongTitle(aR.Title or aR.title)),
 TextSize=13,
 FontFace=Font.new(af.Font,Enum.FontWeight.SemiBold),
 TextXAlignment="Left",
@@ -11285,7 +11287,7 @@ end
 end).LayoutOrder=2
 
 makeSettingToggle(aS,"Shuffle queue",0,v.Shuffle,function(aU)
-v.Shuffle=aU
+v:SetShuffle(aU)
 if v.Callbacks.OnSettingChange then
 af.SafeCallback(v.Callbacks.OnSettingChange,"shuffle",aU)
 end
@@ -11451,10 +11453,10 @@ if v.Callbacks.OnPlayPause then
 af.SafeCallback(v.Callbacks.OnPlayPause,v.Playing)
 end
 end)
-aI.Button.MouseButton1Click:Connect(function()
+aG.Button.MouseButton1Click:Connect(function()
 if v.Callbacks.OnPrev then af.SafeCallback(v.Callbacks.OnPrev)end
 end)
-aG.Button.MouseButton1Click:Connect(function()
+aI.Button.MouseButton1Click:Connect(function()
 if v.Callbacks.OnNext then af.SafeCallback(v.Callbacks.OnNext)end
 end)
 aF.Button.MouseButton1Click:Connect(function()
