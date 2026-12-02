@@ -10232,22 +10232,15 @@ local v={p,r,u}
 
 
 
+
 local x=aa.NewRoundFrame(9,"Squircle",{
 Name="TabIndicator",
-Size=UDim2.new(1,0,0,l),
-Position=UDim2.new(0,0,0,8),
+Size=UDim2.new(1,-2,0,l),
+Position=UDim2.new(0,1,0,8),
 ZIndex=0,
 ThemeTag={ImageColor3="Text"},
-ImageTransparency=0.89,
+ImageTransparency=0.92,
 Parent=h,
-})
-aa.NewRoundFrame(9,"Glass-1.4",{
-Name="TabIndicatorBorder",
-Size=UDim2.new(1,0,1,0),
-ZIndex=0,
-ThemeTag={ImageColor3="Text"},
-ImageTransparency=0.80,
-Parent=x,
 })
 local function moveIndicator(z,A)
 local B=8+((z.Order-1)*(l+m))
@@ -10305,8 +10298,8 @@ Name="ListScroll",
 Size=UDim2.new(1,0,1,0),
 BackgroundTransparency=1,
 BorderSizePixel=0,
-ScrollBarThickness=3,
-ScrollBarImageTransparency=0.55,
+ScrollBarThickness=0,
+ScrollBarImageTransparency=1,
 ThemeTag={ScrollBarImageColor3="Text"},
 CanvasSize=UDim2.new(0,0,0,0),
 AutomaticCanvasSize="Y",
@@ -10613,7 +10606,9 @@ Parent=aE,
 })
 end
 
-local aE=Y and 42 or 78
+
+
+local aE=Y and 34 or 74
 ae("TextLabel",{
 Text=tostring(W.Title or""),
 TextSize=13,
@@ -10648,19 +10643,21 @@ Text=tostring(W.Duration or""),
 TextSize=12,
 FontFace=Font.new(aa.Font,Enum.FontWeight.Medium),
 TextXAlignment="Right",
+TextTruncate="AtEnd",
 BackgroundTransparency=1,
-Size=UDim2.new(0,38,1,0),
-Position=UDim2.new(1,-76,0,0),
+Size=UDim2.new(0,34,1,0),
+Position=UDim2.new(1,-70,0,0),
 ThemeTag={TextColor3="Placeholder"},
 Parent=_,
 })
 
 local aF=ae("TextButton",{
-Size=UDim2.new(0,24,0,24),
-Position=UDim2.new(1,-32,0.5,0),
+Size=UDim2.new(0,22,0,22),
+Position=UDim2.new(1,-30,0.5,0),
 AnchorPoint=Vector2.new(0,0.5),
 BackgroundTransparency=1,
 Text="",
+AutoButtonColor=false,
 Parent=_,
 })
 aa.NewRoundFrame(6,"Squircle",{
@@ -10669,7 +10666,7 @@ ThemeTag={ImageColor3="Text"},
 ImageTransparency=0.88,
 Parent=aF,
 })
-makeThemedIcon(aF,"play",10,"Text",0,0,Vector2.new(0.5,0.5))
+makeThemedIcon(aF,"play",9,"Text",0,0,Vector2.new(0.5,0.5))
 
 ae("Frame",{
 Size=UDim2.new(1,-16,0,1),
@@ -10790,7 +10787,6 @@ end
 
 local aC={
 SongTitle="",
-SongArtist="",
 SongUrl="",
 }
 
@@ -10846,11 +10842,14 @@ return Q
 end
 
 local function makeSettingToggle(aD,aE,aF,aG,aH)
+
+
 local Q=ae("TextButton",{
-Size=UDim2.new(1,0,0,30),
+Size=UDim2.new(1,0,0,26),
 Position=UDim2.new(0,0,0,aF),
 BackgroundTransparency=1,
 Text="",
+AutoButtonColor=false,
 Parent=aD,
 })
 
@@ -10862,14 +10861,14 @@ TextSize=12,
 FontFace=Font.new(aa.Font,Enum.FontWeight.Medium),
 TextXAlignment="Left",
 BackgroundTransparency=1,
-Size=UDim2.new(1,-50,1,0),
+Size=UDim2.new(1,-40,1,0),
 ThemeTag={TextColor3="Text"},
 Parent=Q,
 })
 
 local S=aa.NewRoundFrame(99,"Squircle",{
-Size=UDim2.new(0,30,0,16),
-Position=UDim2.new(1,-30,0.5,0),
+Size=UDim2.new(0,28,0,15),
+Position=UDim2.new(1,0,0.5,0),
 AnchorPoint=Vector2.new(1,0.5),
 ThemeTag={ImageColor3=R and"Primary"or"Text"},
 ImageTransparency=R and 0.15 or 0.80,
@@ -10877,7 +10876,7 @@ Parent=Q,
 })
 
 local T=aa.NewRoundFrame(99,"Squircle",{
-Size=UDim2.new(0,12,0,12),
+Size=UDim2.new(0,11,0,11),
 Position=UDim2.new(R and 1 or 0,R and-2 or 2,0.5,0),
 AnchorPoint=Vector2.new(R and 1 or 0,0.5),
 ImageColor3=Color3.new(1,1,1),
@@ -10940,34 +10939,29 @@ aC.SongTitle=aF
 end)
 aF.LayoutOrder=2
 
-local aG=makeSettingInput(aE,"Artist",20,function(aG)
-aC.SongArtist=aG
+local aG=makeSettingInput(aE,"Paste MIDI2LUA or piano code",20,function(aG)
+aC.SongUrl=aG
 end)
 aG.LayoutOrder=3
 
-local aH=makeSettingInput(aE,"Paste MIDI2LUA or piano code",20,function(aH)
-aC.SongUrl=aH
-end)
-aH.LayoutOrder=4
-
-local Q=ae("Frame",{
+local aH=ae("Frame",{
 Size=UDim2.new(1,0,0,26),
 BackgroundTransparency=1,
-LayoutOrder=5,
+LayoutOrder=4,
 Parent=aE,
 })
 
-local R=ae("TextButton",{
+local Q=ae("TextButton",{
 Size=UDim2.new(0,96,1,0),
 BackgroundTransparency=1,
 Text="",
-Parent=Q,
+Parent=aH,
 })
 aa.NewRoundFrame(7,"Squircle",{
 Size=UDim2.new(1,0,1,0),
 ThemeTag={ImageColor3="Primary"},
 ImageTransparency=0.10,
-Parent=R,
+Parent=Q,
 })
 ae("TextLabel",{
 Text="Add Song",
@@ -10976,34 +10970,32 @@ FontFace=Font.new(aa.Font,Enum.FontWeight.SemiBold),
 BackgroundTransparency=1,
 Size=UDim2.new(1,0,1,0),
 ThemeTag={TextColor3="Text"},
-Parent=R,
+Parent=Q,
 })
-R.MouseButton1Click:Connect(function()
-local S=aC.SongTitle:gsub("^%s+",""):gsub("%s+$","")
-local T=aC.SongUrl:gsub("^%s+",""):gsub("%s+$","")
-if S==""or T==""then return end
-local U={
-Title=S,
-Subtitle=aC.SongArtist,
+Q.MouseButton1Click:Connect(function()
+local R=aC.SongTitle:gsub("^%s+",""):gsub("%s+$","")
+local S=aC.SongUrl:gsub("^%s+",""):gsub("%s+$","")
+if R==""or S==""then return end
+local T={
+Title=R,
+Subtitle="",
 Duration="-",
 Seconds=0,
-Code=T,
+Code=S,
 }
-table.insert(ay.Songs,U)
+table.insert(ay.Songs,T)
 ay:RefreshList(true)
 aF.Text=""
 aG.Text=""
-aH.Text=""
 aC.SongTitle=""
-aC.SongArtist=""
 aC.SongUrl=""
 if ay.Callbacks.OnAddSong then
-aa.SafeCallback(ay.Callbacks.OnAddSong,U)
+aa.SafeCallback(ay.Callbacks.OnAddSong,T)
 end
 end)
 
 
-local S=ae("Frame",{
+local R=ae("Frame",{
 Size=UDim2.new(1,0,0,0),
 AutomaticSize="Y",
 BackgroundTransparency=1,
@@ -11017,19 +11009,19 @@ SortOrder="LayoutOrder",
 }),
 })
 
-makeSettingLabel(S,"PLAYBACK",0,10,Enum.FontWeight.SemiBold,"Primary").LayoutOrder=1
+makeSettingLabel(R,"PLAYBACK",0,10,Enum.FontWeight.SemiBold,"Primary").LayoutOrder=1
 
-makeSettingToggle(S,"Humanize timing",14,ay.Humanize,function(T)
-ay.Humanize=T
+makeSettingToggle(R,"Humanize timing",14,ay.Humanize,function(S)
+ay.Humanize=S
 if ay.Callbacks.OnSettingChange then
-aa.SafeCallback(ay.Callbacks.OnSettingChange,"humanize",T)
+aa.SafeCallback(ay.Callbacks.OnSettingChange,"humanize",S)
 end
 end).LayoutOrder=2
 
-makeSettingToggle(S,"Shuffle queue",14,ay.Shuffle,function(T)
-ay.Shuffle=T
+makeSettingToggle(R,"Shuffle queue",14,ay.Shuffle,function(S)
+ay.Shuffle=S
 if ay.Callbacks.OnSettingChange then
-aa.SafeCallback(ay.Callbacks.OnSettingChange,"shuffle",T)
+aa.SafeCallback(ay.Callbacks.OnSettingChange,"shuffle",S)
 end
 end).LayoutOrder=3
 end

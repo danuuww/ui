@@ -314,22 +314,15 @@ function Element:New(Config)
 
     -- Sliding indicator: a rounded pill that sits flush against the list edge and
     -- animates between tabs, giving the "hugging the list" feel from the reference.
+    -- A single soft pill is enough; the extra glass outline read as a dirty shadow.
     local Indicator = Creator.NewRoundFrame(9, "Squircle", {
         Name = "TabIndicator",
-        Size = UDim2.new(1, 0, 0, TAB_HEIGHT),
-        Position = UDim2.new(0, 0, 0, 8),
+        Size = UDim2.new(1, -2, 0, TAB_HEIGHT),
+        Position = UDim2.new(0, 1, 0, 8),
         ZIndex = 0,
         ThemeTag = { ImageColor3 = "Text" },
-        ImageTransparency = 0.89,
+        ImageTransparency = 0.92,
         Parent = RailPanel,
-    })
-    local IndicatorBorder = Creator.NewRoundFrame(9, "Glass-1.4", {
-        Name = "TabIndicatorBorder",
-        Size = UDim2.new(1, 0, 1, 0),
-        ZIndex = 0,
-        ThemeTag = { ImageColor3 = "Text" },
-        ImageTransparency = 0.80,
-        Parent = Indicator,
     })
     local function moveIndicator(TabEntry, Animate)
         local TargetY = 8 + ((TabEntry.Order - 1) * (TAB_HEIGHT + TAB_GAP))
@@ -387,8 +380,8 @@ function Element:New(Config)
         Size = UDim2.new(1, 0, 1, 0),
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
-        ScrollBarThickness = 3,
-        ScrollBarImageTransparency = 0.55,
+        ScrollBarThickness = 0,
+        ScrollBarImageTransparency = 1,
         ThemeTag = { ScrollBarImageColor3 = "Text" },
         CanvasSize = UDim2.new(0, 0, 0, 0),
         AutomaticCanvasSize = "Y",
@@ -695,7 +688,9 @@ function Element:New(Config)
                     })
                 end
 
-                local RightReserve = IsActive and 42 or 78
+                -- Reserve exactly the width the trailing controls occupy so the title
+                -- and subtitle can never run underneath the duration or play button.
+                local RightReserve = IsActive and 34 or 74
                 New("TextLabel", {
                     Text = tostring(Song.Title or ""),
                     TextSize = 13,
@@ -730,19 +725,21 @@ function Element:New(Config)
                         TextSize = 12,
                         FontFace = Font.new(Creator.Font, Enum.FontWeight.Medium),
                         TextXAlignment = "Right",
+                        TextTruncate = "AtEnd",
                         BackgroundTransparency = 1,
-                        Size = UDim2.new(0, 38, 1, 0),
-                        Position = UDim2.new(1, -76, 0, 0),
+                        Size = UDim2.new(0, 34, 1, 0),
+                        Position = UDim2.new(1, -70, 0, 0),
                         ThemeTag = { TextColor3 = "Placeholder" },
                         Parent = Row,
                     })
 
                     local PlayBtn = New("TextButton", {
-                        Size = UDim2.new(0, 24, 0, 24),
-                        Position = UDim2.new(1, -32, 0.5, 0),
+                        Size = UDim2.new(0, 22, 0, 22),
+                        Position = UDim2.new(1, -30, 0.5, 0),
                         AnchorPoint = Vector2.new(0, 0.5),
                         BackgroundTransparency = 1,
                         Text = "",
+                        AutoButtonColor = false,
                         Parent = Row,
                     })
                     Creator.NewRoundFrame(6, "Squircle", {
@@ -751,7 +748,7 @@ function Element:New(Config)
                         ImageTransparency = 0.88,
                         Parent = PlayBtn,
                     })
-                    makeThemedIcon(PlayBtn, "play", 10, "Text", 0, 0, Vector2.new(0.5, 0.5))
+                    makeThemedIcon(PlayBtn, "play", 9, "Text", 0, 0, Vector2.new(0.5, 0.5))
 
                     New("Frame", {
                         Size = UDim2.new(1, -16, 0, 1),
@@ -872,7 +869,6 @@ function Element:New(Config)
     ------------------------------------------------------------------
     local settingsState = {
         SongTitle = "",
-        SongArtist = "",
         SongUrl = "",
     }
 
@@ -928,11 +924,14 @@ function Element:New(Config)
     end
 
     local function makeSettingToggle(Parent, LabelText, Y, Initial, OnChanged)
+        -- The row itself is the hit target, so it must span the full width; the
+        -- switch is anchored to the right edge of that same row.
         local Row = New("TextButton", {
-            Size = UDim2.new(1, 0, 0, 30),
+            Size = UDim2.new(1, 0, 0, 26),
             Position = UDim2.new(0, 0, 0, Y),
             BackgroundTransparency = 1,
             Text = "",
+            AutoButtonColor = false,
             Parent = Parent,
         })
 
@@ -944,14 +943,14 @@ function Element:New(Config)
             FontFace = Font.new(Creator.Font, Enum.FontWeight.Medium),
             TextXAlignment = "Left",
             BackgroundTransparency = 1,
-            Size = UDim2.new(1, -50, 1, 0),
+            Size = UDim2.new(1, -40, 1, 0),
             ThemeTag = { TextColor3 = "Text" },
             Parent = Row,
         })
 
         local Track = Creator.NewRoundFrame(99, "Squircle", {
-            Size = UDim2.new(0, 30, 0, 16),
-            Position = UDim2.new(1, -30, 0.5, 0),
+            Size = UDim2.new(0, 28, 0, 15),
+            Position = UDim2.new(1, 0, 0.5, 0),
             AnchorPoint = Vector2.new(1, 0.5),
             ThemeTag = { ImageColor3 = State and "Primary" or "Text" },
             ImageTransparency = State and 0.15 or 0.80,
@@ -959,7 +958,7 @@ function Element:New(Config)
         })
 
         local Knob = Creator.NewRoundFrame(99, "Squircle", {
-            Size = UDim2.new(0, 12, 0, 12),
+            Size = UDim2.new(0, 11, 0, 11),
             Position = UDim2.new(State and 1 or 0, State and -2 or 2, 0.5, 0),
             AnchorPoint = Vector2.new(State and 1 or 0, 0.5),
             ImageColor3 = Color3.new(1, 1, 1),
@@ -1022,20 +1021,15 @@ function Element:New(Config)
         end)
         TitleInput.LayoutOrder = 2
 
-        local ArtistInput = makeSettingInput(AddSection, "Artist", 20, function(V)
-            settingsState.SongArtist = V
-        end)
-        ArtistInput.LayoutOrder = 3
-
         local CodeInput = makeSettingInput(AddSection, "Paste MIDI2LUA or piano code", 20, function(V)
             settingsState.SongUrl = V
         end)
-        CodeInput.LayoutOrder = 4
+        CodeInput.LayoutOrder = 3
 
         local AddRow = New("Frame", {
             Size = UDim2.new(1, 0, 0, 26),
             BackgroundTransparency = 1,
-            LayoutOrder = 5,
+            LayoutOrder = 4,
             Parent = AddSection,
         })
 
@@ -1066,7 +1060,7 @@ function Element:New(Config)
             if T == "" or C == "" then return end
             local Entry = {
                 Title = T,
-                Subtitle = settingsState.SongArtist,
+                Subtitle = "",
                 Duration = "-",
                 Seconds = 0,
                 Code = C,
@@ -1074,10 +1068,8 @@ function Element:New(Config)
             table.insert(Player.Songs, Entry)
             Player:RefreshList(true)
             TitleInput.Text = ""
-            ArtistInput.Text = ""
             CodeInput.Text = ""
             settingsState.SongTitle = ""
-            settingsState.SongArtist = ""
             settingsState.SongUrl = ""
             if Player.Callbacks.OnAddSong then
                 Creator.SafeCallback(Player.Callbacks.OnAddSong, Entry)
