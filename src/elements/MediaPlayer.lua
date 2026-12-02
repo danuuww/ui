@@ -150,7 +150,7 @@ function Element:New(Config)
     })
 
     -- Modest rounding: 8px reads as a soft pill without becoming a capsule.
-    local SearchRadius = 15
+    local SearchRadius = 17
     Creator.NewRoundFrame(SearchRadius, "Squircle", {
         Size = UDim2.new(1, 0, 1, 0),
         ThemeTag = { ImageColor3 = "ElementBackground" },
@@ -266,7 +266,7 @@ function Element:New(Config)
             Parent = RailContent,
         })
 
-        local Bg = Creator.NewRoundFrame(15, "Squircle", {
+        local Bg = Creator.NewRoundFrame(18, "Squircle", {
             Name = "Bg",
             Size = UDim2.new(1, 0, 1, 0),
             ThemeTag = { ImageColor3 = "Text" },
@@ -317,20 +317,36 @@ function Element:New(Config)
 
     local RailTabs = { RecentTab, PlaylistTab, SettingsTab }
 
-    -- Sliding indicator: a rounded pill that sits flush against the list edge and
-    -- animates between tabs, giving the "hugging the list" feel from the reference.
-    -- A single soft pill is enough; the extra glass outline read as a dirty shadow.
-    local Indicator = Creator.NewRoundFrame(15, "Squircle", {
+    -- Sliding indicator. Lives in its own overlay layer (same rect as RailContent)
+    -- so it can be positioned freely and its width always equals the tab width.
+    -- A dedicated layer also keeps it out of the vertical layout flow.
+    local IndicatorLayer = New("Frame", {
+        Name = "TabIndicatorLayer",
+        Size = UDim2.new(1, 0, 1, 0),
+        BackgroundTransparency = 1,
+        ZIndex = 1,
+        Parent = RailPanel,
+    }, {
+        New("UIPadding", {
+            PaddingTop = UDim.new(0, 8),
+            PaddingLeft = UDim.new(0, 8),
+            PaddingRight = UDim.new(0, 6),
+            PaddingBottom = UDim.new(0, 8),
+        }),
+    })
+
+    local Indicator = Creator.NewRoundFrame(18, "Squircle", {
         Name = "TabIndicator",
-        Size = UDim2.new(1, -2, 0, TAB_HEIGHT),
-        Position = UDim2.new(0, 1, 0, 8),
-        ZIndex = 0,
+        Size = UDim2.new(1, 0, 0, TAB_HEIGHT),
+        Position = UDim2.new(0, 0, 0, 0),
+        ZIndex = 1,
         ThemeTag = { ImageColor3 = "Text" },
         ImageTransparency = 0.92,
-        Parent = RailPanel,
+        Parent = IndicatorLayer,
     })
+
     local function moveIndicator(TabEntry, Animate)
-        local TargetY = 8 + ((TabEntry.Order - 1) * (TAB_HEIGHT + TAB_GAP))
+        local TargetY = (TabEntry.Order - 1) * (TAB_HEIGHT + TAB_GAP)
         local TargetPos = UDim2.new(0, 0, 0, TargetY)
         if Animate then
             Tween(Indicator, 0.22, { Position = TargetPos }):Play()
@@ -655,7 +671,7 @@ function Element:New(Config)
 
                 -- Single rounded surface for both states; no second outline layer,
                 -- which used to leave a visible hard edge around the highlight.
-                local Bg = Creator.NewRoundFrame(15, "Squircle", {
+                local Bg = Creator.NewRoundFrame(18, "Squircle", {
                     Size = UDim2.new(1, 0, 1, 0),
                     ThemeTag = { ImageColor3 = "Text" },
                     ImageTransparency = IsActive and 0.88 or 1,
