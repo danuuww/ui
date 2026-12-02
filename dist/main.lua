@@ -11399,6 +11399,9 @@ end
 
 function v.SetShuffle(aM,aN)
 v.Shuffle=aN==true
+
+
+
 af.AddThemeObject(aJ.Icon,{
 ImageColor3=v.Shuffle and"Primary"or"Text",
 })

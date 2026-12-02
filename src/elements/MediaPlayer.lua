@@ -1481,6 +1481,9 @@ function Element:New(Config)
 
     function Player:SetShuffle(IsShuffle)
         Player.Shuffle = IsShuffle == true
+        -- The icon pack has no crossed-out shuffle glyph, so state is carried by
+        -- colour: muted when off, Primary when on. This mirrors the loop button,
+        -- which additionally swaps glyph because lucide ships "repeat-1".
         Creator.AddThemeObject(ShuffleCtl.Icon, {
             ImageColor3 = Player.Shuffle and "Primary" or "Text",
         })
