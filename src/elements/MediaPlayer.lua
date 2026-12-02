@@ -164,7 +164,8 @@ function Element:New(Config)
         Parent = SearchHolder,
     })
 
-    makeThemedIcon(SearchHolder, "search", 13, "Placeholder", 9, 0, Vector2.new(0, 0.5))
+    local SearchIcon = makeThemedIcon(SearchHolder, "search", 13, "Placeholder", 9, 0, Vector2.new(0, 0.5))
+    SearchIcon.Position = UDim2.new(0, 9, 0.5, 0)
 
     local SearchBox = New("TextBox", {
         Text = "",
@@ -274,6 +275,7 @@ function Element:New(Config)
         })
 
         local IconImg = makeThemedIcon(Btn, IconName, 15, "Placeholder", 11, 0, Vector2.new(0, 0.5))
+        IconImg.Position = UDim2.new(0, 11, 0.5, 0)
 
         local TextLbl = New("TextLabel", {
             Text = LabelText,
@@ -815,7 +817,8 @@ function Element:New(Config)
                 Parent = Row,
             })
 
-            makeThemedIcon(Row, "folder", 15, "Primary", 10, 0, Vector2.new(0, 0.5))
+            local FolderIcon = makeThemedIcon(Row, "folder", 15, "Primary", 10, 0, Vector2.new(0, 0.5))
+            FolderIcon.Position = UDim2.new(0, 10, 0.5, 0)
 
             New("TextLabel", {
                 Text = Name,
@@ -1019,12 +1022,12 @@ function Element:New(Config)
 
         makeSettingLabel(AddSection, "ADD SONG", 0, 10, Enum.FontWeight.SemiBold, "Primary").LayoutOrder = 1
 
-        local TitleInput = makeSettingInput(AddSection, "Song title", 20, function(V)
+        local TitleInput = makeSettingInput(AddSection, "Song title", 0, function(V)
             settingsState.SongTitle = V
         end)
         TitleInput.LayoutOrder = 2
 
-        local CodeInput = makeSettingInput(AddSection, "Paste MIDI2LUA or piano code", 20, function(V)
+        local CodeInput = makeSettingInput(AddSection, "Paste MIDI2LUA or piano code", 0, function(V)
             settingsState.SongUrl = V
         end)
         CodeInput.LayoutOrder = 3
@@ -1089,21 +1092,23 @@ function Element:New(Config)
         }, {
             New("UIListLayout", {
                 FillDirection = "Vertical",
-                Padding = UDim.new(0, 3),
+                Padding = UDim.new(0, 2),
                 SortOrder = "LayoutOrder",
             }),
         })
 
-        makeSettingLabel(PrefSection, "PLAYBACK", 0, 10, Enum.FontWeight.SemiBold, "Primary").LayoutOrder = 1
+        local PrefTitle = makeSettingLabel(PrefSection, "PLAYBACK", 0, 10, Enum.FontWeight.SemiBold, "Primary")
+        PrefTitle.LayoutOrder = 1
+        PrefTitle.Size = UDim2.new(1, 0, 0, 18)
 
-        makeSettingToggle(PrefSection, "Humanize timing", 14, Player.Humanize, function(V)
+        makeSettingToggle(PrefSection, "Humanize timing", 0, Player.Humanize, function(V)
             Player.Humanize = V
             if Player.Callbacks.OnSettingChange then
                 Creator.SafeCallback(Player.Callbacks.OnSettingChange, "humanize", V)
             end
         end).LayoutOrder = 2
 
-        makeSettingToggle(PrefSection, "Shuffle queue", 14, Player.Shuffle, function(V)
+        makeSettingToggle(PrefSection, "Shuffle queue", 0, Player.Shuffle, function(V)
             Player.Shuffle = V
             if Player.Callbacks.OnSettingChange then
                 Creator.SafeCallback(Player.Callbacks.OnSettingChange, "shuffle", V)
