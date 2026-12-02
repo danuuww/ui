@@ -14,6 +14,11 @@ return {
 		Space = require("./Space"),
 		Image = require("./Image"),
 		Group = require("./Group"),
+		ProgressBar = require("./ProgressBar"),
+		RailNav = require("./RailNav"),
+		TrackRow = require("./TrackRow"),
+		TrackList = require("./TrackList"),
+		MediaBar = require("./MediaBar"),
 		--Video       = require("./Video"),
 	},
 	Load = function(tbl, Container, Elements, Window, WindUI, OnElementCreateFunction, ElementsModule, UIScale, Tab)
