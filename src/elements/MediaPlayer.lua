@@ -363,6 +363,24 @@ function Element:New(Config)
     local TAB_HEIGHT = 38
     local TAB_GAP = 3
 
+    -- Background fades go through one helper that cancels the previous tween
+    -- on the same surface. Without the cancel, a hover tween started by a tap
+    -- can finish after a tab switch already set the final value and overwrite
+    -- it, which leaves a stale shadow on the previous tab. Touch input makes
+    -- this easy to hit because MouseLeave does not fire reliably there.
+    local function playBgTween(Holder, Object, Transparency, Animate)
+        if Holder.BgTween then
+            Holder.BgTween:Cancel()
+            Holder.BgTween = nil
+        end
+        if Animate then
+            Holder.BgTween = Tween(Object, 0.12, { ImageTransparency = Transparency })
+            Holder.BgTween:Play()
+        else
+            Object.ImageTransparency = Transparency
+        end
+    end
+
     local function makeRailTab(Id, LabelText, IconName, Order)
         local Btn = New("TextButton", {
             Name = Id,
@@ -398,14 +416,16 @@ function Element:New(Config)
             Parent = Btn,
         })
 
+        local TweenHolder = {}
+
         Btn.MouseEnter:Connect(function()
             if Player.Tab ~= Id then
-                Tween(Bg, 0.12, { ImageTransparency = 0.95 }):Play()
+                playBgTween(TweenHolder, Bg, 0.95, true)
             end
         end)
         Btn.MouseLeave:Connect(function()
             if Player.Tab ~= Id then
-                Tween(Bg, 0.12, { ImageTransparency = 1 }):Play()
+                playBgTween(TweenHolder, Bg, 1, true)
             end
         end)
 
@@ -416,6 +436,7 @@ function Element:New(Config)
             Icon = IconImg,
             Label = TextLbl,
             Order = Order,
+            TweenHolder = TweenHolder,
         }
     end
 
@@ -453,11 +474,18 @@ function Element:New(Config)
         Parent = IndicatorLayer,
     })
 
+    local IndicatorTween = nil
+
     local function moveIndicator(TabEntry, Animate)
         local TargetY = (TabEntry.Order - 1) * (TAB_HEIGHT + TAB_GAP)
         local TargetPos = UDim2.new(0, 0, 0, TargetY)
+        if IndicatorTween then
+            IndicatorTween:Cancel()
+            IndicatorTween = nil
+        end
         if Animate then
-            Tween(Indicator, 0.22, { Position = TargetPos }):Play()
+            IndicatorTween = Tween(Indicator, 0.22, { Position = TargetPos })
+            IndicatorTween:Play()
         else
             Indicator.Position = TargetPos
         end
@@ -466,9 +494,12 @@ function Element:New(Config)
     local function updateRailVisuals(AnimateIndicator)
         for _, Entry in ipairs(RailTabs) do
             local IsActive = (Player.Tab == Entry.Id)
+            -- Every tab background is reset on each switch, active or not.
+            -- The moving indicator carries the highlight, so all row surfaces
+            -- stay clear; leaving inactive tabs to MouseLeave is what stranded
+            -- a shadow on the previous tab under touch input.
+            playBgTween(Entry.TweenHolder, Entry.Bg, 1, false)
             if IsActive then
-                -- The moving indicator carries the highlight, so the row itself stays clear.
-                Entry.Bg.ImageTransparency = 1
                 Creator.AddThemeObject(Entry.Label, { TextColor3 = "Text" })
                 Creator.AddThemeObject(Entry.Icon, { ImageColor3 = "Text" })
             else
@@ -890,6 +921,22 @@ function Element:New(Config)
     local RowsById = {}
     local HolderRefs = {}
 
+    local function unregisterRow(Ref)
+        local List = RowsById[Ref.Id]
+        if List then
+            for I = #List, 1, -1 do
+                if List[I] == Ref then table.remove(List, I) end
+            end
+            if #List == 0 then RowsById[Ref.Id] = nil end
+        end
+        local HRefs = HolderRefs[Ref.Holder]
+        if HRefs then
+            for I = #HRefs, 1, -1 do
+                if HRefs[I] == Ref then table.remove(HRefs, I) end
+            end
+        end
+    end
+
     local function clearHolder(Holder)
         local Refs = HolderRefs[Holder]
         if Refs then
@@ -932,13 +979,48 @@ function Element:New(Config)
         return Holder
     end
 
-    -- A row carries both trailing clusters (duration + play button, and
-    -- ring + equalizer) and toggles which one is visible. State changes
-    -- are therefore a handful of property writes on existing instances.
+    -- The active trailing cluster (ring + equalizer) is built lazily the
+    -- first time a row becomes active. Most rows in a long playlist are
+    -- never played, so building eight extra instances for every row up
+    -- front is pure cost, and on mobile that cost is the lag.
+    local function buildActiveCluster(Ref)
+        local Cluster = New("Frame", {
+            Size = UDim2.new(1, 0, 1, 0),
+            BackgroundTransparency = 1,
+            Parent = Ref.Row,
+        })
+        local Ring = Creator.NewRoundFrame(99, "Squircle", {
+            Size = UDim2.new(0, 18, 0, 18),
+            Position = UDim2.new(0, 9, 0.5, 0),
+            AnchorPoint = Vector2.new(0, 0.5),
+            ThemeTag = { ImageColor3 = "Primary" },
+            ImageTransparency = 0.15,
+            Parent = Cluster,
+        })
+        local RingIcon = New("ImageLabel", {
+            Size = UDim2.new(0, 10, 0, 10),
+            Position = UDim2.new(0.5, 0, 0.5, 0),
+            AnchorPoint = Vector2.new(0.5, 0.5),
+            BackgroundTransparency = 1,
+            ImageColor3 = Color3.new(1, 1, 1),
+            Parent = Ring,
+        })
+        createEqualizer(Cluster)
+        Ref.ActiveCluster = Cluster
+        Ref.RingIcon = RingIcon
+    end
+
+    -- State changes are a handful of property writes on existing
+    -- instances, plus the one-time lazy cluster build on first play.
     local function applyRowState(Ref)
         local IsActive = (Player.ActiveId ~= nil and Player.ActiveId == Ref.Id)
-        Ref.Bg.ImageTransparency = IsActive and 0.88 or 1
-        Ref.ActiveCluster.Visible = IsActive
+        playBgTween(Ref, Ref.Bg, IsActive and 0.88 or 1, false)
+        if IsActive and not Ref.ActiveCluster then
+            buildActiveCluster(Ref)
+        end
+        if Ref.ActiveCluster then
+            Ref.ActiveCluster.Visible = IsActive
+        end
         Ref.InactiveCluster.Visible = not IsActive
 
         local TextX = IsActive and 34 or 10
@@ -989,30 +1071,6 @@ function Element:New(Config)
             ImageTransparency = 1,
             Parent = Row,
         })
-
-        local ActiveCluster = New("Frame", {
-            Size = UDim2.new(1, 0, 1, 0),
-            BackgroundTransparency = 1,
-            Visible = false,
-            Parent = Row,
-        })
-        local Ring = Creator.NewRoundFrame(99, "Squircle", {
-            Size = UDim2.new(0, 18, 0, 18),
-            Position = UDim2.new(0, 9, 0.5, 0),
-            AnchorPoint = Vector2.new(0, 0.5),
-            ThemeTag = { ImageColor3 = "Primary" },
-            ImageTransparency = 0.15,
-            Parent = ActiveCluster,
-        })
-        local RingIcon = New("ImageLabel", {
-            Size = UDim2.new(0, 10, 0, 10),
-            Position = UDim2.new(0.5, 0, 0.5, 0),
-            AnchorPoint = Vector2.new(0.5, 0.5),
-            BackgroundTransparency = 1,
-            ImageColor3 = Color3.new(1, 1, 1),
-            Parent = Ring,
-        })
-        createEqualizer(ActiveCluster)
 
         local InactiveCluster = New("Frame", {
             Size = UDim2.new(1, 0, 1, 0),
@@ -1095,12 +1153,15 @@ function Element:New(Config)
         local Ref = {
             Id = Meta.Id,
             Song = Song,
+            Index = Index,
+            ListRef = ListRef,
             Holder = Holder,
             Row = Row,
             Bg = Bg,
-            ActiveCluster = ActiveCluster,
+            BgTween = nil,
+            ActiveCluster = nil,
+            RingIcon = nil,
             InactiveCluster = InactiveCluster,
-            RingIcon = RingIcon,
             TitleClip = TitleScroll.Clip,
             SubClip = SubScroll.Clip,
             TitleScroll = TitleScroll,
@@ -1122,48 +1183,42 @@ function Element:New(Config)
         HRefs[#HRefs + 1] = Ref
 
         PlayBtn.MouseButton1Click:Connect(function()
-            Player:PlaySong(Song, Index, ListRef)
+            Player:PlaySong(Song, Ref.Index, Ref.ListRef)
         end)
         Row.MouseEnter:Connect(function()
-            if Player.ActiveId ~= Ref.Id then Tween(Bg, 0.12, { ImageTransparency = 0.94 }):Play() end
+            if Player.ActiveId ~= Ref.Id then playBgTween(Ref, Bg, 0.94, true) end
             TitleScroll.Start()
             SubScroll.Start()
         end)
         Row.MouseLeave:Connect(function()
-            if Player.ActiveId ~= Ref.Id then Tween(Bg, 0.12, { ImageTransparency = 1 }):Play() end
+            if Player.ActiveId ~= Ref.Id then playBgTween(Ref, Bg, 1, true) end
             TitleScroll.Halt()
             SubScroll.Halt()
         end)
         Row.MouseButton1Click:Connect(function()
-            Player:PlaySong(Song, Index, ListRef)
+            Player:PlaySong(Song, Ref.Index, Ref.ListRef)
         end)
 
         applyRowState(Ref)
         return Ref
     end
 
-    -- Paging appends rows. The first page is RenderLimit rows, later pages
-    -- add RenderStep more, and existing rows are never rebuilt, so the
-    -- cost of page N is the same as page 1.
-    local function buildPage(State)
+    -- Lists build in full, a batch of rows per frame. Building a whole
+    -- playlist in one frame is a visible hitch on mobile, while a
+    -- "show more" button makes the user pay taps for songs that should
+    -- simply be there. Batching across frames gives the full list with
+    -- no single-frame spike: the first batch is on screen immediately
+    -- and the rest stream in below the fold within a few frames.
+    local HolderStates = {}
+
+    local function buildBatch(State, Count)
         local Songs = State.Songs
-        local PageSize = State.Rendered == 0 and Player.RenderLimit or Player.RenderStep
-        local Limit = math.min(#Songs, State.Rendered + PageSize)
+        local Limit = math.min(#Songs, State.Rendered + Count)
         for I = State.Rendered + 1, Limit do
             State.Order += 1
             buildSongRow(Songs[I], I, State.ListRef, State.Holder, State.Order)
         end
         State.Rendered = Limit
-
-        if State.MoreBtn then
-            local Remaining = #Songs - State.Rendered
-            State.MoreBtn.Visible = Remaining > 0
-            if Remaining > 0 then
-                State.MoreLabel.Text = ("Show %d more"):format(math.min(Remaining, Player.RenderStep))
-                State.Order += 1
-                State.MoreBtn.LayoutOrder = State.Order
-            end
-        end
     end
 
     local function renderSongList(Holder, Songs, ListRef, BackTitle)
@@ -1175,6 +1230,7 @@ function Element:New(Config)
             Rendered = 0,
             Order = 0,
         }
+        HolderStates[Holder] = State
 
         if BackTitle then
             State.Order += 1
@@ -1185,15 +1241,17 @@ function Element:New(Config)
                 LayoutOrder = State.Order,
                 Parent = Holder,
             })
+            local BackIcon = makeThemedIcon(BackBtn, "solar:alt-arrow-left-bold", 14, "Primary", 6, 0, Vector2.new(0, 0.5))
+            BackIcon.Position = UDim2.new(0, 6, 0.5, 0)
             New("TextLabel", {
-                Text = "<  " .. tostring(BackTitle),
+                Text = tostring(BackTitle),
                 TextSize = 12,
                 FontFace = Font.new(Creator.Font, Enum.FontWeight.SemiBold),
                 TextXAlignment = "Left",
                 TextTruncate = "AtEnd",
                 BackgroundTransparency = 1,
-                Size = UDim2.new(1, -12, 1, 0),
-                Position = UDim2.new(0, 8, 0, 0),
+                Size = UDim2.new(1, -32, 1, 0),
+                Position = UDim2.new(0, 26, 0, 0),
                 ThemeTag = { TextColor3 = "Primary" },
                 Parent = BackBtn,
             })
@@ -1218,38 +1276,31 @@ function Element:New(Config)
             return State
         end
 
-        local MoreBtn = New("TextButton", {
-            Size = UDim2.new(1, 0, 0, 30),
-            BackgroundTransparency = 1,
-            Text = "",
-            Parent = Holder,
-        })
-        local MoreLabel = New("TextLabel", {
-            TextSize = 12,
-            FontFace = Font.new(Creator.Font, Enum.FontWeight.SemiBold),
-            TextXAlignment = "Center",
-            BackgroundTransparency = 1,
-            Size = UDim2.new(1, 0, 1, 0),
-            ThemeTag = { TextColor3 = "Primary" },
-            Parent = MoreBtn,
-        })
-        State.MoreBtn = MoreBtn
-        State.MoreLabel = MoreLabel
-        MoreBtn.MouseButton1Click:Connect(function()
-            buildPage(State)
-        end)
-
-        buildPage(State)
+        buildBatch(State, Player.RenderLimit)
+        if State.Rendered < #State.Songs then
+            task.spawn(function()
+                while State.Rendered < #State.Songs do
+                    task.wait()
+                    if HolderStates[Holder] ~= State then return end
+                    buildBatch(State, Player.RenderStep)
+                end
+            end)
+        end
         return State
     end
 
     ------------------------------------------------------------------
     -- Recent: played songs only, newest first, capped
     ------------------------------------------------------------------
+    local RecentRows = {}
+    local RecentEmptyLabel = nil
+
     local function renderRecent()
         clearHolder(RecentHolder)
+        RecentRows = {}
+        RecentEmptyLabel = nil
         if #Player.Recent == 0 then
-            New("TextLabel", {
+            RecentEmptyLabel = New("TextLabel", {
                 Text = "No songs played yet",
                 TextSize = 13,
                 FontFace = Font.new(Creator.Font, Enum.FontWeight.Medium),
@@ -1261,7 +1312,38 @@ function Element:New(Config)
             return
         end
         for I, Song in ipairs(Player.Recent) do
-            buildSongRow(Song, I, Player.Recent, RecentHolder, I)
+            RecentRows[songMeta(Song).Id] = buildSongRow(Song, I, Player.Recent, RecentHolder, I)
+        end
+    end
+
+    -- Recent updates incrementally: an existing row just moves to the
+    -- top via LayoutOrder, a new song builds one row, and only the row
+    -- pushed past the cap is destroyed. Rebuilding all ten rows on
+    -- every play and next was a steady per-song hitch.
+    local function syncRecentHolder()
+        if RecentEmptyLabel then
+            RecentEmptyLabel:Destroy()
+            RecentEmptyLabel = nil
+        end
+        local Wanted = {}
+        for I, Song in ipairs(Player.Recent) do
+            local Id = songMeta(Song).Id
+            Wanted[Id] = true
+            local Ref = RecentRows[Id]
+            if Ref then
+                Ref.Index = I
+                Ref.ListRef = Player.Recent
+                Ref.Row.LayoutOrder = I
+            else
+                RecentRows[Id] = buildSongRow(Song, I, Player.Recent, RecentHolder, I)
+            end
+        end
+        for Id, Ref in pairs(RecentRows) do
+            if not Wanted[Id] then
+                unregisterRow(Ref)
+                Ref.Row:Destroy()
+                RecentRows[Id] = nil
+            end
         end
     end
 
@@ -1276,9 +1358,7 @@ function Element:New(Config)
         while #Player.Recent > Player.RecentLimit do
             table.remove(Player.Recent)
         end
-        -- At most RecentLimit rows, so a rebuild here is trivially cheap
-        -- and keeps ordering and the cap in one place.
-        renderRecent()
+        syncRecentHolder()
     end
 
     ------------------------------------------------------------------
@@ -1306,8 +1386,10 @@ function Element:New(Config)
             local Name = Pl.Name or tostring(Pl)
             local PlSongs = Pl.Songs or {}
 
+            -- Playlist rows are shorter than song rows: they carry one line
+            -- of text, and song-row height made the list feel sparse.
             local Row = New("TextButton", {
-                Size = UDim2.new(1, 0, 0, RowHeight),
+                Size = UDim2.new(1, 0, 0, 33),
                 BackgroundTransparency = 1,
                 Text = "",
                 LayoutOrder = Index,
@@ -1321,8 +1403,8 @@ function Element:New(Config)
                 Parent = Row,
             })
 
-            local FolderIcon = makeThemedIcon(Row, "folder", 15, "Primary", 10, 0, Vector2.new(0, 0.5))
-            FolderIcon.Position = UDim2.new(0, 10, 0.5, 0)
+            local FolderIcon = makeThemedIcon(Row, "folder", 14, "Primary", 9, 0, Vector2.new(0, 0.5))
+            FolderIcon.Position = UDim2.new(0, 9, 0.5, 0)
 
             New("TextLabel", {
                 Text = Name,
@@ -1332,7 +1414,7 @@ function Element:New(Config)
                 TextTruncate = "AtEnd",
                 BackgroundTransparency = 1,
                 Size = UDim2.new(1, -100, 1, 0),
-                Position = UDim2.new(0, 32, 0, 0),
+                Position = UDim2.new(0, 30, 0, 0),
                 ThemeTag = { TextColor3 = "Text" },
                 Parent = Row,
             })
@@ -1349,13 +1431,15 @@ function Element:New(Config)
                 Parent = Row,
             })
 
+            local TweenHolder = {}
             Row.MouseEnter:Connect(function()
-                Tween(Bg, 0.12, { ImageTransparency = 0.93 }):Play()
+                playBgTween(TweenHolder, Bg, 0.93, true)
             end)
             Row.MouseLeave:Connect(function()
-                Tween(Bg, 0.12, { ImageTransparency = 1 }):Play()
+                playBgTween(TweenHolder, Bg, 1, true)
             end)
             Row.MouseButton1Click:Connect(function()
+                playBgTween(TweenHolder, Bg, 1, false)
                 openPlaylist(Name)
             end)
         end
@@ -1762,9 +1846,18 @@ function Element:New(Config)
             Player._lastSecond = WholeSecond
             ElapsedLabel.Text = formatTime(Player.Position)
         end
-        if Player._lastFrac ~= nil and math.abs(Frac - Player._lastFrac) < 0.001 then
+        local Delta = Player._lastFrac ~= nil and math.abs(Frac - Player._lastFrac) or 1
+        if Delta < 0.001 then
             return
         end
+        -- Playback reports arrive per note rest, far faster than the eye
+        -- can follow a 4px bar. Small movements update at most 20 times
+        -- a second; seeks jump by more than the threshold and stay instant.
+        local Now = os.clock()
+        if Delta < 0.01 and Player._lastFillAt and (Now - Player._lastFillAt) < 0.05 then
+            return
+        end
+        Player._lastFillAt = Now
         Player._lastFrac = Frac
 
         if NoAnim then
