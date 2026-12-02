@@ -10068,7 +10068,7 @@ Parent=aA,
 })
 
 
-local b=12
+local b=15
 aa.NewRoundFrame(b,"Squircle",{
 Size=UDim2.new(1,0,1,0),
 ThemeTag={ImageColor3="ElementBackground"},
@@ -10184,7 +10184,7 @@ LayoutOrder=x,
 Parent=l,
 })
 
-local A=aa.NewRoundFrame(9,"Squircle",{
+local A=aa.NewRoundFrame(11,"Squircle",{
 Name="Bg",
 Size=UDim2.new(1,0,1,0),
 ThemeTag={ImageColor3="Text"},
@@ -10238,7 +10238,7 @@ local x={r,u,v}
 
 
 
-local z=aa.NewRoundFrame(9,"Squircle",{
+local z=aa.NewRoundFrame(11,"Squircle",{
 Name="TabIndicator",
 Size=UDim2.new(1,-2,0,m),
 Position=UDim2.new(0,1,0,8),
@@ -10571,21 +10571,14 @@ LayoutOrder=U,
 Parent=B,
 })
 
-local aD=aa.NewRoundFrame(8,"Squircle",{
-Size=UDim2.new(1,0,1,0),
-ThemeTag={ImageColor3="Text"},
-ImageTransparency=_ and 0.89 or 1,
-Parent=aC,
-})
 
-if _ then
-aa.NewRoundFrame(8,"Glass-1.4",{
+
+local aD=aa.NewRoundFrame(11,"Squircle",{
 Size=UDim2.new(1,0,1,0),
 ThemeTag={ImageColor3="Text"},
-ImageTransparency=0.80,
+ImageTransparency=_ and 0.88 or 1,
 Parent=aC,
 })
-end
 
 local aE=_ and 34 or 10
 if _ then

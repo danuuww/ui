@@ -150,7 +150,7 @@ function Element:New(Config)
     })
 
     -- Modest rounding: 8px reads as a soft pill without becoming a capsule.
-    local SearchRadius = 12
+    local SearchRadius = 15
     Creator.NewRoundFrame(SearchRadius, "Squircle", {
         Size = UDim2.new(1, 0, 1, 0),
         ThemeTag = { ImageColor3 = "ElementBackground" },
@@ -266,7 +266,7 @@ function Element:New(Config)
             Parent = RailContent,
         })
 
-        local Bg = Creator.NewRoundFrame(9, "Squircle", {
+        local Bg = Creator.NewRoundFrame(11, "Squircle", {
             Name = "Bg",
             Size = UDim2.new(1, 0, 1, 0),
             ThemeTag = { ImageColor3 = "Text" },
@@ -320,7 +320,7 @@ function Element:New(Config)
     -- Sliding indicator: a rounded pill that sits flush against the list edge and
     -- animates between tabs, giving the "hugging the list" feel from the reference.
     -- A single soft pill is enough; the extra glass outline read as a dirty shadow.
-    local Indicator = Creator.NewRoundFrame(9, "Squircle", {
+    local Indicator = Creator.NewRoundFrame(11, "Squircle", {
         Name = "TabIndicator",
         Size = UDim2.new(1, -2, 0, TAB_HEIGHT),
         Position = UDim2.new(0, 1, 0, 8),
@@ -653,21 +653,14 @@ function Element:New(Config)
                     Parent = ListScroll,
                 })
 
-                local Bg = Creator.NewRoundFrame(8, "Squircle", {
+                -- Single rounded surface for both states; no second outline layer,
+                -- which used to leave a visible hard edge around the highlight.
+                local Bg = Creator.NewRoundFrame(11, "Squircle", {
                     Size = UDim2.new(1, 0, 1, 0),
                     ThemeTag = { ImageColor3 = "Text" },
-                    ImageTransparency = IsActive and 0.89 or 1,
+                    ImageTransparency = IsActive and 0.88 or 1,
                     Parent = Row,
                 })
-
-                if IsActive then
-                    Creator.NewRoundFrame(8, "Glass-1.4", {
-                        Size = UDim2.new(1, 0, 1, 0),
-                        ThemeTag = { ImageColor3 = "Text" },
-                        ImageTransparency = 0.80,
-                        Parent = Row,
-                    })
-                end
 
                 local TextX = IsActive and 34 or 10
                 if IsActive then
