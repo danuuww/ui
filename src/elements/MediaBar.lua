@@ -233,21 +233,13 @@ function Element:New(Config)
         return { Button = Button, Bg = Bg, Icon = IconLabel }
     end
 
-    -- Distinct names from the parameters on purpose: the bundler renames locals to
-    -- short identifiers, and reusing a parameter name here made it pass the control
-    -- table to Creator.Icon instead of the icon string.
-    local MakeControl = makeControl
-
-    local LoopControl  = MakeControl("solar:repeat-bold", -206, false)
-    local PrevControl  = MakeControl("solar:skip-back-bold", -158, false)
-    local PlayControl  = MakeControl("solar:pause-bold", -70, true)
-    local NextControl  = MakeControl("solar:skip-forward-bold", -126, false)
-
-    local LoopBtn, LoopBg, LoopIcon = LoopControl.Button, LoopControl.Bg, LoopControl.Icon
-    local PrevBtn = PrevControl.Button
-    local PlayBtn, PlayBg, PlayIcon = PlayControl.Button, PlayControl.Bg, PlayControl.Icon
-    local NextBtn = NextControl.Button
-    local NextBtn = NextCtl.Button
+    -- No intermediate per-field locals here on purpose: the bundler merges adjacent
+    -- `local x = ...` lines into one malformed statement, which used to break this
+    -- element only inside the minified build. Accessing the fields inline avoids it.
+    local LoopControl = makeControl("solar:repeat-bold", -206, false)
+    local PrevControl = makeControl("solar:skip-back-bold", -158, false)
+    local PlayControl = makeControl("solar:pause-bold", -70, true)
+    local NextControl = makeControl("solar:skip-forward-bold", -126, false)
 
     Bar.UIElements.Container = Container
     Bar.UIElements.Cover = Cover
@@ -258,10 +250,10 @@ function Element:New(Config)
     Bar.UIElements.TrackHolder = TrackHolder
     Bar.UIElements.TrackFill = TrackFill
     Bar.UIElements.Knob = Knob
-    Bar.UIElements.LoopButton = LoopBtn
-    Bar.UIElements.PrevButton = PrevBtn
-    Bar.UIElements.PlayButton = PlayBtn
-    Bar.UIElements.NextButton = NextBtn
+    Bar.UIElements.LoopButton = LoopControl.Button
+    Bar.UIElements.PrevButton = PrevControl.Button
+    Bar.UIElements.PlayButton = PlayControl.Button
+    Bar.UIElements.NextButton = NextControl.Button
     Bar.ElementFrame = Container
 
     local function formatTime(Seconds)
@@ -303,32 +295,32 @@ function Element:New(Config)
         Bar.Playing = IsPlaying == true
         local NewImage, NewRectSize, NewRectOffset =
             resolveIcon(Bar.Playing and "solar:pause-bold" or "solar:play-bold")
-        PlayIcon.Image = NewImage
-        PlayIcon.ImageRectSize = NewRectSize
-        PlayIcon.ImageRectOffset = NewRectOffset
+        PlayControl.Icon.Image = NewImage
+        PlayControl.Icon.ImageRectSize = NewRectSize
+        PlayControl.Icon.ImageRectOffset = NewRectOffset
     end
 
     function Bar:SetLoop(IsLoop)
         Bar.Loop = IsLoop == true
-        Creator.AddThemeObject(LoopIcon, {
+        Creator.AddThemeObject(LoopControl.Icon, {
             ImageColor3 = Bar.Loop and "Primary" or "Placeholder",
         })
-        LoopBg.ImageTransparency = Bar.Loop and 0.86 or 1
+        LoopControl.Bg.ImageTransparency = Bar.Loop and 0.86 or 1
     end
 
-    PlayBtn.MouseButton1Click:Connect(function()
+    PlayControl.Button.MouseButton1Click:Connect(function()
         Bar:SetPlaying(not Bar.Playing)
         if Bar.Callbacks.PlayPause then
             Creator.SafeCallback(Bar.Callbacks.PlayPause, Bar.Playing)
         end
     end)
-    PrevBtn.MouseButton1Click:Connect(function()
+    PrevControl.Button.MouseButton1Click:Connect(function()
         if Bar.Callbacks.Prev then Creator.SafeCallback(Bar.Callbacks.Prev) end
     end)
-    NextBtn.MouseButton1Click:Connect(function()
+    NextControl.Button.MouseButton1Click:Connect(function()
         if Bar.Callbacks.Next then Creator.SafeCallback(Bar.Callbacks.Next) end
     end)
-    LoopBtn.MouseButton1Click:Connect(function()
+    LoopControl.Button.MouseButton1Click:Connect(function()
         Bar:SetLoop(not Bar.Loop)
         if Bar.Callbacks.Loop then Creator.SafeCallback(Bar.Callbacks.Loop, Bar.Loop) end
     end)

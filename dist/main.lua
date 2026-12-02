@@ -10835,18 +10835,10 @@ end
 
 
 
-local aA=makeControl
-
-local aB=aA("solar:repeat-bold",-206,false)
-local b=aA("solar:skip-back-bold",-158,false)
-local d=aA("solar:pause-bold",-70,true)
-local f=aA("solar:skip-forward-bold",-126,false)
-
-local g,h,j=aB.Button,aB.Bg,aB.Icon
-local l=b.Button local
-m, p, r=d.Button, d.Bg, d.Icon local u=
-f.Button
-local v=NextCtl.Button
+local aA=makeControl("solar:repeat-bold",-206,false)
+local aB=makeControl("solar:skip-back-bold",-158,false)
+local b=makeControl("solar:pause-bold",-70,true)
+local d=makeControl("solar:skip-forward-bold",-126,false)
 
 am.UIElements.Container=an
 am.UIElements.Cover=ap
@@ -10857,93 +10849,93 @@ am.UIElements.Duration=az
 am.UIElements.TrackHolder=aw
 am.UIElements.TrackFill=ax
 am.UIElements.Knob=ay
-am.UIElements.LoopButton=g
-am.UIElements.PrevButton=l
-am.UIElements.PlayButton=m
-am.UIElements.NextButton=v
+am.UIElements.LoopButton=aA.Button
+am.UIElements.PrevButton=aB.Button
+am.UIElements.PlayButton=b.Button
+am.UIElements.NextButton=d.Button
 am.ElementFrame=an
 
-local function formatTime(x)
-x=math.max(0,math.floor(tonumber(x)or 0))
-return string.format("%d:%02d",math.floor(x/60),x%60)
+local function formatTime(f)
+f=math.max(0,math.floor(tonumber(f)or 0))
+return string.format("%d:%02d",math.floor(f/60),f%60)
 end
 
-function am.SetTitle(x,z)
-am.Title=tostring(z or"")
+function am.SetTitle(f,g)
+am.Title=tostring(g or"")
 at.Text=am.Title
 end
 
-function am.SetSubtitle(x,z)
-am.Subtitle=tostring(z or"")
+function am.SetSubtitle(f,g)
+am.Subtitle=tostring(g or"")
 au.Text=am.Subtitle
 end
 
-function am.SetDuration(x,z)
-am.Duration=tonumber(z)or 0
+function am.SetDuration(f,g)
+am.Duration=tonumber(g)or 0
 az.Text=formatTime(am.Duration)
 end
 
-function am.SetPosition(x,z,A)
-am.Position=tonumber(z)or 0
+function am.SetPosition(f,g,h)
+am.Position=tonumber(g)or 0
 av.Text=formatTime(am.Position)
-local B=am.Duration>0
+local j=am.Duration>0
 and math.clamp(am.Position/am.Duration,0,1)
 or 0
-if A then
-ax.Size=UDim2.new(B,0,1,0)
-ay.Position=UDim2.new(B,0,0.5,0)
+if h then
+ax.Size=UDim2.new(j,0,1,0)
+ay.Position=UDim2.new(j,0,0.5,0)
 else
-af(ax,0.15,{Size=UDim2.new(B,0,1,0)}):Play()
-af(ay,0.15,{Position=UDim2.new(B,0,0.5,0)}):Play()
+af(ax,0.15,{Size=UDim2.new(j,0,1,0)}):Play()
+af(ay,0.15,{Position=UDim2.new(j,0,0.5,0)}):Play()
 end
 end
 
-function am.SetPlaying(x,z)
-am.Playing=z==true
-local A,B,C=
+function am.SetPlaying(f,g)
+am.Playing=g==true
+local h,j,l=
 resolveIcon(am.Playing and"solar:pause-bold"or"solar:play-bold")
-r.Image=A
-r.ImageRectSize=B
-r.ImageRectOffset=C
+b.Icon.Image=h
+b.Icon.ImageRectSize=j
+b.Icon.ImageRectOffset=l
 end
 
-function am.SetLoop(x,z)
-am.Loop=z==true
-aa.AddThemeObject(j,{
+function am.SetLoop(f,g)
+am.Loop=g==true
+aa.AddThemeObject(aA.Icon,{
 ImageColor3=am.Loop and"Primary"or"Placeholder",
 })
-h.ImageTransparency=am.Loop and 0.86 or 1
+aA.Bg.ImageTransparency=am.Loop and 0.86 or 1
 end
 
-m.MouseButton1Click:Connect(function()
+b.Button.MouseButton1Click:Connect(function()
 am:SetPlaying(not am.Playing)
 if am.Callbacks.PlayPause then
 aa.SafeCallback(am.Callbacks.PlayPause,am.Playing)
 end
 end)
-l.MouseButton1Click:Connect(function()
+aB.Button.MouseButton1Click:Connect(function()
 if am.Callbacks.Prev then aa.SafeCallback(am.Callbacks.Prev)end
 end)
-v.MouseButton1Click:Connect(function()
+d.Button.MouseButton1Click:Connect(function()
 if am.Callbacks.Next then aa.SafeCallback(am.Callbacks.Next)end
 end)
-g.MouseButton1Click:Connect(function()
+aA.Button.MouseButton1Click:Connect(function()
 am:SetLoop(not am.Loop)
 if am.Callbacks.Loop then aa.SafeCallback(am.Callbacks.Loop,am.Loop)end
 end)
 
-aw.InputBegan:Connect(function(x)
-if x.UserInputType~=Enum.UserInputType.MouseButton1
-and x.UserInputType~=Enum.UserInputType.Touch then
+aw.InputBegan:Connect(function(f)
+if f.UserInputType~=Enum.UserInputType.MouseButton1
+and f.UserInputType~=Enum.UserInputType.Touch then
 return
 end
-local z=math.clamp(
-(x.Position.X-aw.AbsolutePosition.X)/math.max(aw.AbsoluteSize.X,1),
+local g=math.clamp(
+(f.Position.X-aw.AbsolutePosition.X)/math.max(aw.AbsoluteSize.X,1),
 0,1
 )
-am:SetPosition(z*am.Duration,true)
+am:SetPosition(g*am.Duration,true)
 if am.Callbacks.Seek then
-aa.SafeCallback(am.Callbacks.Seek,z)
+aa.SafeCallback(am.Callbacks.Seek,g)
 end
 end)
 
