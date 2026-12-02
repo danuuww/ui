@@ -4,16 +4,24 @@ local Tween = Creator.Tween
 
 local Element = {}
 
--- Unified media player card:
---   Header row  : left title + top-right search bar
---   Single card : left rail (Recent / Playlist) | right scrollable list (5 rows visible)
---                 bottom transport bar (title, progress + times, loop / prev / play-pause / next)
--- Built as one element so WindUI lays it out as a single clean card without splitting
--- the rail, list and transport across vertical gaps.
+-- Unified media player card, modelled on the reference layout:
+--
+--   Piano Player                                  [ search ]
+--   ┌───────────────────────────────────────────────────────┐
+--   │ ( Recent )  │  song row                             │
+--   │   Playlist  │  song row                             │
+--   │   Settings  │  ... 5 rows visible, scrolls inside   │
+--   ├───────────────────────────────────────────────────────┤
+--   │ Now playing ................  loop prev [play] next   │
+--   │ progress ....................  1:24            3:05   │
+--   └───────────────────────────────────────────────────────┘
+--
+-- The active tab is marked by a sliding rounded indicator that hugs the list edge,
+-- so switching tabs feels continuous rather than a hard swap.
 function Element:New(Config)
     local NewElements = Config.Window and Config.Window.NewElements
     local CardRadius = Config.Radius or (NewElements and 16 or 12)
-    local RailWidth = Config.RailWidth or 112
+    local RailWidth = Config.RailWidth or 108
     local VisibleRows = Config.VisibleRows or 5
     local RowHeight = 39
     local RowGap = 1
@@ -22,17 +30,24 @@ function Element:New(Config)
     local BarHeight = 67
     local CardHeight = SplitHeight + 1 + BarHeight
 
+    local TAB_RECENT   = "recent"
+    local TAB_PLAYLIST = "playlist"
+    local TAB_SETTINGS = "settings"
+
     local Player = {
         __type = "MediaPlayer",
         Title = Config.Title or "Music Player",
-        Tab = "recent",          -- "recent" | "playlist"
-        SelectedPlaylist = nil,  -- name of opened playlist, nil = playlist directory view
+        Tab = TAB_RECENT,
+        SelectedPlaylist = nil,
         SearchQuery = "",
-        Songs = Config.Songs or {},         -- { Title, Subtitle, Duration, Seconds, Id }
-        Playlists = Config.Playlists or {}, -- { { Name = "...", Songs = { ... } }, ... }
+        Songs = Config.Songs or {},
+        Playlists = Config.Playlists or {},
         ActiveId = Config.ActiveId,
         Playing = Config.Playing == true,
         Loop = Config.Loop == true,
+        Shuffle = false,
+        Volume = 100,
+        Humanize = false,
         Position = Config.Position or 0,
         Duration = Config.Duration or 0,
         Callbacks = {
@@ -45,6 +60,8 @@ function Element:New(Config)
             OnSearch = Config.OnSearch,
             OnTabChange = Config.OnTabChange,
             OnAddPlaylist = Config.OnAddPlaylist,
+            OnAddSong = Config.OnAddSong,
+            OnSettingChange = Config.OnSettingChange,
         },
         UIElements = {},
     }
@@ -67,7 +84,24 @@ function Element:New(Config)
         return string.format("%d:%02d", math.floor(Seconds / 60), Seconds % 60)
     end
 
-    -- Outer wrapper (header + card)
+    local function makeThemedIcon(Parent, IconName, Size, ColorTag, X, Y, Anchor)
+        local Img, RSize, ROff = resolveIcon(IconName)
+        return New("ImageLabel", {
+            Image = Img,
+            ImageRectSize = RSize,
+            ImageRectOffset = ROff,
+            Size = UDim2.new(0, Size, 0, Size),
+            Position = UDim2.new(0, X or 0, 0.5, Y or 0),
+            AnchorPoint = Anchor or Vector2.new(0, 0.5),
+            BackgroundTransparency = 1,
+            ThemeTag = { ImageColor3 = ColorTag },
+            Parent = Parent,
+        })
+    end
+
+    ------------------------------------------------------------------
+    -- Wrapper
+    ------------------------------------------------------------------
     local Wrapper = New("Frame", {
         Size = UDim2.new(1, 0, 0, 0),
         AutomaticSize = "Y",
@@ -82,7 +116,7 @@ function Element:New(Config)
     })
 
     ------------------------------------------------------------------
-    -- Header Row: left title + right search box
+    -- Header: title left, search right
     ------------------------------------------------------------------
     local HeaderRow = New("Frame", {
         Size = UDim2.new(1, 0, 0, 30),
@@ -91,57 +125,43 @@ function Element:New(Config)
         Parent = Wrapper,
     })
 
-    local TitleLabel = New("TextLabel", {
+    New("TextLabel", {
         Text = Player.Title,
         TextSize = 20,
         FontFace = Font.new(Creator.Font, Enum.FontWeight.SemiBold),
         TextXAlignment = "Left",
         TextTruncate = "AtEnd",
         BackgroundTransparency = 1,
-        Size = UDim2.new(1, -166, 1, 0),
+        Size = UDim2.new(1, -178, 1, 0),
         Position = UDim2.new(0, 2, 0, 0),
-        ThemeTag = {
-            TextColor3 = "Text",
-        },
+        ThemeTag = { TextColor3 = "Text" },
         Parent = HeaderRow,
     })
 
     local SearchHolder = New("Frame", {
-        Size = UDim2.new(0, 156, 0, 28),
+        Size = UDim2.new(0, 168, 0, 28),
         Position = UDim2.new(1, 0, 0.5, 0),
         AnchorPoint = Vector2.new(1, 0.5),
         BackgroundTransparency = 1,
         Parent = HeaderRow,
     })
 
-    Creator.NewRoundFrame(9, "Squircle", {
+    -- Modest rounding: 8px reads as a soft pill without becoming a capsule.
+    local SearchRadius = 8
+    Creator.NewRoundFrame(SearchRadius, "Squircle", {
         Size = UDim2.new(1, 0, 1, 0),
         ThemeTag = { ImageColor3 = "ElementBackground" },
         ImageTransparency = 0.92,
         Parent = SearchHolder,
     })
-
-    Creator.NewRoundFrame(9, NewElements and "Glass-1" or "SquircleOutline", {
+    Creator.NewRoundFrame(SearchRadius, NewElements and "Glass-1" or "SquircleOutline", {
         Size = UDim2.new(1, 0, 1, 0),
-        ThemeTag = {
-            ImageColor3 = "SectionBoxBorder",
-        },
+        ThemeTag = { ImageColor3 = "SectionBoxBorder" },
         ImageTransparency = 0.82,
         Parent = SearchHolder,
     })
 
-    local SearchImg, SearchRectSize, SearchRectOff = resolveIcon("search")
-    New("ImageLabel", {
-        Image = SearchImg,
-        ImageRectSize = SearchRectSize,
-        ImageRectOffset = SearchRectOff,
-        Size = UDim2.new(0, 13, 0, 13),
-        Position = UDim2.new(0, 9, 0.5, 0),
-        AnchorPoint = Vector2.new(0, 0.5),
-        BackgroundTransparency = 1,
-        ThemeTag = { ImageColor3 = "Placeholder" },
-        Parent = SearchHolder,
-    })
+    makeThemedIcon(SearchHolder, "search", 13, "Placeholder", 9, 0)
 
     local SearchBox = New("TextBox", {
         Text = "",
@@ -162,16 +182,14 @@ function Element:New(Config)
     })
 
     ------------------------------------------------------------------
-    -- Unified Card
+    -- Card
     ------------------------------------------------------------------
     local Card = Creator.NewRoundFrame(CardRadius, "Squircle", {
         Name = "MediaPlayerCard",
         Size = UDim2.new(1, 0, 0, CardHeight),
         ClipsDescendants = true,
         LayoutOrder = 2,
-        ThemeTag = {
-            ImageColor3 = "ElementBackground",
-        },
+        ThemeTag = { ImageColor3 = "ElementBackground" },
         ImageTransparency = 0.93,
         Parent = Wrapper,
     })
@@ -180,16 +198,11 @@ function Element:New(Config)
         Name = "CardBorder",
         Size = UDim2.new(1, 0, 1, 0),
         ZIndex = 5,
-        ThemeTag = {
-            ImageColor3 = "SectionBoxBorder",
-        },
+        ThemeTag = { ImageColor3 = "SectionBoxBorder" },
         ImageTransparency = 0.78,
         Parent = Card,
     })
 
-    ------------------------------------------------------------------
-    -- Upper Split Area (Left Rail + Right List)
-    ------------------------------------------------------------------
     local SplitArea = New("Frame", {
         Name = "SplitArea",
         Size = UDim2.new(1, 0, 0, SplitHeight),
@@ -197,6 +210,9 @@ function Element:New(Config)
         Parent = Card,
     })
 
+    ------------------------------------------------------------------
+    -- Left rail: full-bleed column with a slightly darker wash
+    ------------------------------------------------------------------
     local RailPanel = New("Frame", {
         Name = "LeftRail",
         Size = UDim2.new(0, RailWidth, 1, 0),
@@ -205,11 +221,10 @@ function Element:New(Config)
         Parent = SplitArea,
     })
 
-    -- Subtle darker tint for the left rail so it separates visually inside the card.
     New("Frame", {
         Size = UDim2.new(1, 0, 1, 0),
         BorderSizePixel = 0,
-        BackgroundTransparency = 0.72,
+        BackgroundTransparency = 0.80,
         ThemeTag = { BackgroundColor3 = "Background" },
         Parent = RailPanel,
     })
@@ -222,27 +237,30 @@ function Element:New(Config)
         New("UIPadding", {
             PaddingTop = UDim.new(0, 8),
             PaddingLeft = UDim.new(0, 8),
-            PaddingRight = UDim.new(0, 8),
+            PaddingRight = UDim.new(0, 6),
             PaddingBottom = UDim.new(0, 8),
         }),
         New("UIListLayout", {
             FillDirection = "Vertical",
-            Padding = UDim.new(0, 4),
+            Padding = UDim.new(0, 3),
             SortOrder = "LayoutOrder",
         }),
     })
 
-    local function makeRailButton(Id, LabelText, IconName, Order)
+    local TAB_HEIGHT = 38
+    local TAB_GAP = 3
+
+    local function makeRailTab(Id, LabelText, IconName, Order)
         local Btn = New("TextButton", {
             Name = Id,
-            Size = UDim2.new(1, 0, 0, 34),
+            Size = UDim2.new(1, 0, 0, TAB_HEIGHT),
             BackgroundTransparency = 1,
             Text = "",
             LayoutOrder = Order,
             Parent = RailContent,
         })
 
-        local Bg = Creator.NewRoundFrame(8, "Squircle", {
+        local Bg = Creator.NewRoundFrame(9, "Squircle", {
             Name = "Bg",
             Size = UDim2.new(1, 0, 1, 0),
             ThemeTag = { ImageColor3 = "Text" },
@@ -250,26 +268,7 @@ function Element:New(Config)
             Parent = Btn,
         })
 
-        local Border = Creator.NewRoundFrame(8, "Glass-1.4", {
-            Name = "Border",
-            Size = UDim2.new(1, 0, 1, 0),
-            ThemeTag = { ImageColor3 = "Text" },
-            ImageTransparency = 1,
-            Parent = Btn,
-        })
-
-        local Img, RectSize, RectOff = resolveIcon(IconName)
-        local IconImg = New("ImageLabel", {
-            Image = Img,
-            ImageRectSize = RectSize,
-            ImageRectOffset = RectOff,
-            Size = UDim2.new(0, 14, 0, 14),
-            Position = UDim2.new(0, 10, 0.5, 0),
-            AnchorPoint = Vector2.new(0, 0.5),
-            BackgroundTransparency = 1,
-            ThemeTag = { ImageColor3 = "Placeholder" },
-            Parent = Btn,
-        })
+        local IconImg = makeThemedIcon(Btn, IconName, 15, "Placeholder", 11, 0)
 
         local TextLbl = New("TextLabel", {
             Text = LabelText,
@@ -278,69 +277,97 @@ function Element:New(Config)
             TextXAlignment = "Left",
             TextTruncate = "AtEnd",
             BackgroundTransparency = 1,
-            Size = UDim2.new(1, -34, 1, 0),
-            Position = UDim2.new(0, 30, 0, 0),
+            Size = UDim2.new(1, -36, 1, 0),
+            Position = UDim2.new(0, 33, 0, 0),
             ThemeTag = { TextColor3 = "Placeholder" },
             Parent = Btn,
         })
 
+        Btn.MouseEnter:Connect(function()
+            if Player.Tab ~= Id then
+                Tween(Bg, 0.12, { ImageTransparency = 0.95 }):Play()
+            end
+        end)
+        Btn.MouseLeave:Connect(function()
+            if Player.Tab ~= Id then
+                Tween(Bg, 0.12, { ImageTransparency = 1 }):Play()
+            end
+        end)
+
         return {
+            Id = Id,
             Button = Btn,
             Bg = Bg,
-            Border = Border,
             Icon = IconImg,
             Label = TextLbl,
+            Order = Order,
         }
     end
 
-    local RecentNav = makeRailButton("Recent", "Recent", "clock", 1)
-    local PlaylistNav = makeRailButton("Playlist", "Playlist", "folder", 2)
+    local RecentTab   = makeRailTab(TAB_RECENT, "Recent", "clock", 1)
+    local PlaylistTab = makeRailTab(TAB_PLAYLIST, "Playlist", "folder", 2)
+    local SettingsTab = makeRailTab(TAB_SETTINGS, "Settings", "settings", 3)
 
-    local function updateRailVisuals()
-        local isRecent = Player.Tab == "recent"
-        RecentNav.Bg.ImageTransparency = isRecent and 0.89 or 1
-        RecentNav.Border.ImageTransparency = isRecent and 0.80 or 1
-        Creator.AddThemeObject(RecentNav.Label, { TextColor3 = isRecent and "Text" or "Placeholder" })
-        Creator.AddThemeObject(RecentNav.Icon, { ImageColor3 = isRecent and "Text" or "Placeholder" })
+    local RailTabs = { RecentTab, PlaylistTab, SettingsTab }
 
-        local isPlaylist = Player.Tab == "playlist"
-        PlaylistNav.Bg.ImageTransparency = isPlaylist and 0.89 or 1
-        PlaylistNav.Border.ImageTransparency = isPlaylist and 0.80 or 1
-        Creator.AddThemeObject(PlaylistNav.Label, { TextColor3 = isPlaylist and "Text" or "Placeholder" })
-        Creator.AddThemeObject(PlaylistNav.Icon, { ImageColor3 = isPlaylist and "Text" or "Placeholder" })
+    -- Sliding indicator: a rounded pill that sits flush against the list edge and
+    -- animates between tabs, giving the "hugging the list" feel from the reference.
+    local Indicator = Creator.NewRoundFrame(9, "Squircle", {
+        Name = "TabIndicator",
+        Size = UDim2.new(1, 0, 0, TAB_HEIGHT),
+        Position = UDim2.new(0, 0, 0, 8),
+        ZIndex = 0,
+        ThemeTag = { ImageColor3 = "Text" },
+        ImageTransparency = 0.89,
+        Parent = RailPanel,
+    })
+    local IndicatorBorder = Creator.NewRoundFrame(9, "Glass-1.4", {
+        Name = "TabIndicatorBorder",
+        Size = UDim2.new(1, 0, 1, 0),
+        ZIndex = 0,
+        ThemeTag = { ImageColor3 = "Text" },
+        ImageTransparency = 0.80,
+        Parent = Indicator,
+    })
+    -- Accent sliver on the list-facing edge.
+    local IndicatorEdge = Creator.NewRoundFrame(2, "Squircle", {
+        Name = "TabIndicatorEdge",
+        Size = UDim2.new(0, 3, 1, -12),
+        Position = UDim2.new(1, -3, 0.5, 0),
+        AnchorPoint = Vector2.new(1, 0.5),
+        ZIndex = 1,
+        ThemeTag = { ImageColor3 = "Primary" },
+        ImageTransparency = 0,
+        Parent = Indicator,
+    })
+
+    local function moveIndicator(TabEntry, Animate)
+        local TargetY = 8 + ((TabEntry.Order - 1) * (TAB_HEIGHT + TAB_GAP))
+        local TargetPos = UDim2.new(0, 0, 0, TargetY)
+        if Animate then
+            Tween(Indicator, 0.22, { Position = TargetPos }):Play()
+        else
+            Indicator.Position = TargetPos
+        end
     end
 
-    -- Optional "+" button at the bottom of the rail when OnAddPlaylist is supplied.
-    if Player.Callbacks.OnAddPlaylist then
-        local AddBtn = New("TextButton", {
-            Size = UDim2.new(0, 28, 0, 28),
-            Position = UDim2.new(0.5, 0, 1, -10),
-            AnchorPoint = Vector2.new(0.5, 1),
-            BackgroundTransparency = 1,
-            Text = "",
-            Parent = RailPanel,
-        })
-        Creator.NewRoundFrame(8, "Squircle", {
-            Size = UDim2.new(1, 0, 1, 0),
-            ThemeTag = { ImageColor3 = "Text" },
-            ImageTransparency = 0.92,
-            Parent = AddBtn,
-        })
-        local PImg, PRSize, PROff = resolveIcon("plus")
-        New("ImageLabel", {
-            Image = PImg,
-            ImageRectSize = PRSize,
-            ImageRectOffset = PROff,
-            Size = UDim2.new(0, 14, 0, 14),
-            Position = UDim2.new(0.5, 0, 0.5, 0),
-            AnchorPoint = Vector2.new(0.5, 0.5),
-            BackgroundTransparency = 1,
-            ThemeTag = { ImageColor3 = "Placeholder" },
-            Parent = AddBtn,
-        })
-        AddBtn.MouseButton1Click:Connect(function()
-            Creator.SafeCallback(Player.Callbacks.OnAddPlaylist)
-        end)
+    local function updateRailVisuals(AnimateIndicator)
+        for _, Entry in ipairs(RailTabs) do
+            local IsActive = (Player.Tab == Entry.Id)
+            if IsActive then
+                -- The moving indicator carries the highlight, so the row itself stays clear.
+                Entry.Bg.ImageTransparency = 1
+                Creator.AddThemeObject(Entry.Label, { TextColor3 = "Text" })
+                Creator.AddThemeObject(Entry.Icon, { ImageColor3 = "Text" })
+            else
+                Creator.AddThemeObject(Entry.Label, { TextColor3 = "Placeholder" })
+                Creator.AddThemeObject(Entry.Icon, { ImageColor3 = "Placeholder" })
+            end
+        end
+        local ActiveEntry = (Player.Tab == TAB_PLAYLIST and PlaylistTab)
+            or (Player.Tab == TAB_SETTINGS and SettingsTab)
+            or RecentTab
+        moveIndicator(ActiveEntry, AnimateIndicator)
     end
 
     -- Vertical hairline between rail and list
@@ -353,7 +380,9 @@ function Element:New(Config)
         Parent = SplitArea,
     })
 
-    -- Right Pane: scrollable 5-row viewport
+    ------------------------------------------------------------------
+    -- Right pane: list / playlist / settings all share this viewport
+    ------------------------------------------------------------------
     local RightPane = New("Frame", {
         Name = "RightPane",
         Size = UDim2.new(1, -(RailWidth + 1), 1, 0),
@@ -390,7 +419,7 @@ function Element:New(Config)
     })
 
     ------------------------------------------------------------------
-    -- Horizontal Divider between SplitArea and Bottom MediaBar
+    -- Divider + bottom media bar
     ------------------------------------------------------------------
     New("Frame", {
         Size = UDim2.new(1, 0, 0, 1),
@@ -401,9 +430,6 @@ function Element:New(Config)
         Parent = Card,
     })
 
-    ------------------------------------------------------------------
-    -- Bottom Media Bar (docked inside the same card)
-    ------------------------------------------------------------------
     local BarFrame = New("Frame", {
         Name = "BottomMediaBar",
         Size = UDim2.new(1, 0, 0, BarHeight),
@@ -492,7 +518,6 @@ function Element:New(Config)
         Parent = BarFrame,
     })
 
-    -- Transport buttons on the right of the media bar
     local function makeTransportBtn(IconName, RightOffset, IsPrimary)
         local BtnSize = IsPrimary and 36 or 26
         local Btn = New("TextButton", {
@@ -512,11 +537,11 @@ function Element:New(Config)
             Parent = Btn,
         })
 
-        local Img, RectSize, RectOff = resolveIcon(IconName)
+        local Img, RSize, ROff = resolveIcon(IconName)
         local IconImg = New("ImageLabel", {
             Image = Img,
-            ImageRectSize = RectSize,
-            ImageRectOffset = RectOff,
+            ImageRectSize = RSize,
+            ImageRectOffset = ROff,
             Size = UDim2.new(0, IsPrimary and 15 or 13, 0, IsPrimary and 15 or 13),
             Position = UDim2.new(0.5, 0, 0.5, 0),
             AnchorPoint = Vector2.new(0.5, 0.5),
@@ -527,14 +552,10 @@ function Element:New(Config)
         })
 
         Btn.MouseEnter:Connect(function()
-            if not IsPrimary then
-                Tween(Bg, 0.12, { ImageTransparency = 0.88 }):Play()
-            end
+            if not IsPrimary then Tween(Bg, 0.12, { ImageTransparency = 0.88 }):Play() end
         end)
         Btn.MouseLeave:Connect(function()
-            if not IsPrimary then
-                Tween(Bg, 0.12, { ImageTransparency = 1 }):Play()
-            end
+            if not IsPrimary then Tween(Bg, 0.12, { ImageTransparency = 1 }):Play() end
         end)
 
         return { Button = Btn, Bg = Bg, Icon = IconImg }
@@ -546,28 +567,33 @@ function Element:New(Config)
     local NextCtl = makeTransportBtn("skip-forward", -10, false)
 
     ------------------------------------------------------------------
-    -- List rendering (songs OR playlists OR songs inside a playlist)
+    -- View builders (all rendered inside ListScroll)
     ------------------------------------------------------------------
-    local SongRows = {}
-
     local function clearScroll()
         for _, Child in ipairs(ListScroll:GetChildren()) do
             if not Child:IsA("UIListLayout") and not Child:IsA("UIPadding") then
                 Child:Destroy()
             end
         end
-        SongRows = {}
+    end
+
+    local function rowCount()
+        local N = 0
+        for _, C in ipairs(ListScroll:GetChildren()) do
+            if C:IsA("TextButton") then N += 1 end
+        end
+        return N
     end
 
     local function matchesQuery(Song)
-        local q = Player.SearchQuery
-        if q == "" then return true end
-        local t = tostring(Song.Title or ""):lower()
-        local s = tostring(Song.Subtitle or ""):lower()
-        return t:find(q, 1, true) ~= nil or s:find(q, 1, true) ~= nil
+        local Q = Player.SearchQuery
+        if Q == "" then return true end
+        local T = tostring(Song.Title or ""):lower()
+        local S = tostring(Song.Subtitle or ""):lower()
+        return T:find(Q, 1, true) ~= nil or S:find(Q, 1, true) ~= nil
     end
 
-    local function getSongId(Song, Index)
+    local function songId(Song, Index)
         return Song.Id or Song.Title or Index
     end
 
@@ -579,14 +605,13 @@ function Element:New(Config)
             BackgroundTransparency = 1,
             Parent = Parent,
         })
-        local heights = { 7, 14, 10, 6 }
-        for i, h in ipairs(heights) do
+        for I, H in ipairs({ 7, 14, 10, 6 }) do
             Creator.NewRoundFrame(99, "Squircle", {
-                Size = UDim2.new(0, 3, 0, h),
-                Position = UDim2.new(0, (i - 1) * 5, 1, 0),
+                Size = UDim2.new(0, 3, 0, H),
+                Position = UDim2.new(0, (I - 1) * 5, 1, 0),
                 AnchorPoint = Vector2.new(0, 1),
                 ThemeTag = { ImageColor3 = "Primary" },
-                ImageTransparency = i == 4 and 0.55 or 0,
+                ImageTransparency = I == 4 and 0.55 or 0,
                 Parent = Holder,
             })
         end
@@ -620,7 +645,7 @@ function Element:New(Config)
             })
             BackBtn.MouseButton1Click:Connect(function()
                 Player.SelectedPlaylist = nil
-                Player:RefreshList()
+                Player:RefreshList(true)
             end)
         end
 
@@ -629,7 +654,7 @@ function Element:New(Config)
             if matchesQuery(Song) then
                 Rendered += 1
                 Order += 1
-                local Id = getSongId(Song, Index)
+                local Id = songId(Song, Index)
                 local IsActive = (Player.ActiveId ~= nil and Player.ActiveId == Id)
 
                 local Row = New("TextButton", {
@@ -666,11 +691,11 @@ function Element:New(Config)
                         ImageTransparency = 0.15,
                         Parent = Row,
                     })
-                    local PImg, PRSize, PROff = resolveIcon(Player.Playing and "pause" or "play")
+                    local Img, RSize, ROff = resolveIcon(Player.Playing and "pause" or "play")
                     New("ImageLabel", {
-                        Image = PImg,
-                        ImageRectSize = PRSize,
-                        ImageRectOffset = PROff,
+                        Image = Img,
+                        ImageRectSize = RSize,
+                        ImageRectOffset = ROff,
                         Size = UDim2.new(0, 10, 0, 10),
                         Position = UDim2.new(0.5, 0, 0.5, 0),
                         AnchorPoint = Vector2.new(0.5, 0.5),
@@ -736,18 +761,7 @@ function Element:New(Config)
                         ImageTransparency = 0.88,
                         Parent = PlayBtn,
                     })
-                    local Img, RSize, ROff = resolveIcon("play")
-                    New("ImageLabel", {
-                        Image = Img,
-                        ImageRectSize = RSize,
-                        ImageRectOffset = ROff,
-                        Size = UDim2.new(0, 10, 0, 10),
-                        Position = UDim2.new(0.5, 0, 0.5, 0),
-                        AnchorPoint = Vector2.new(0.5, 0.5),
-                        BackgroundTransparency = 1,
-                        ThemeTag = { ImageColor3 = "Text" },
-                        Parent = PlayBtn,
-                    })
+                    makeThemedIcon(PlayBtn, "play", 10, "Text", 0, 0, Vector2.new(0.5, 0.5))
 
                     New("Frame", {
                         Size = UDim2.new(1, -16, 0, 1),
@@ -764,21 +778,14 @@ function Element:New(Config)
                 end
 
                 Row.MouseEnter:Connect(function()
-                    if not IsActive then
-                        Tween(Bg, 0.12, { ImageTransparency = 0.94 }):Play()
-                    end
+                    if not IsActive then Tween(Bg, 0.12, { ImageTransparency = 0.94 }):Play() end
                 end)
                 Row.MouseLeave:Connect(function()
-                    if not IsActive then
-                        Tween(Bg, 0.12, { ImageTransparency = 1 }):Play()
-                    end
+                    if not IsActive then Tween(Bg, 0.12, { ImageTransparency = 1 }):Play() end
                 end)
-
                 Row.MouseButton1Click:Connect(function()
                     Player:PlaySong(Song, Index)
                 end)
-
-                SongRows[Index] = Row
             end
         end
 
@@ -818,18 +825,7 @@ function Element:New(Config)
                 Parent = Row,
             })
 
-            local FImg, FRSize, FROff = resolveIcon("folder")
-            New("ImageLabel", {
-                Image = FImg,
-                ImageRectSize = FRSize,
-                ImageRectOffset = FROff,
-                Size = UDim2.new(0, 15, 0, 15),
-                Position = UDim2.new(0, 10, 0.5, 0),
-                AnchorPoint = Vector2.new(0, 0.5),
-                BackgroundTransparency = 1,
-                ThemeTag = { ImageColor3 = "Primary" },
-                Parent = Row,
-            })
+            makeThemedIcon(Row, "folder", 15, "Primary", 10, 0)
 
             New("TextLabel", {
                 Text = Name,
@@ -862,10 +858,9 @@ function Element:New(Config)
             Row.MouseLeave:Connect(function()
                 Tween(Bg, 0.12, { ImageTransparency = 1 }):Play()
             end)
-
             Row.MouseButton1Click:Connect(function()
                 Player.SelectedPlaylist = Name
-                Player:RefreshList()
+                Player:RefreshList(true)
             end)
         end
 
@@ -883,20 +878,271 @@ function Element:New(Config)
     end
 
     ------------------------------------------------------------------
+    -- Settings view: add song form + playback preferences
+    ------------------------------------------------------------------
+    local settingsState = {
+        SongTitle = "",
+        SongArtist = "",
+        SongUrl = "",
+    }
+
+    local function makeSettingLabel(Parent, Text, Y, Size, Weight, ColorTag)
+        return New("TextLabel", {
+            Text = Text,
+            TextSize = Size or 11,
+            FontFace = Font.new(Creator.Font, Weight or Enum.FontWeight.Medium),
+            TextXAlignment = "Left",
+            TextTruncate = "AtEnd",
+            BackgroundTransparency = 1,
+            Size = UDim2.new(1, 0, 0, 14),
+            Position = UDim2.new(0, 0, 0, Y),
+            ThemeTag = { TextColor3 = ColorTag or "Placeholder" },
+            Parent = Parent,
+        })
+    end
+
+    local function makeSettingInput(Parent, Placeholder, Y, OnText)
+        local Holder = New("Frame", {
+            Size = UDim2.new(1, 0, 0, 26),
+            Position = UDim2.new(0, 0, 0, Y),
+            BackgroundTransparency = 1,
+            Parent = Parent,
+        })
+        Creator.NewRoundFrame(7, "Squircle", {
+            Size = UDim2.new(1, 0, 1, 0),
+            ThemeTag = { ImageColor3 = "Text" },
+            ImageTransparency = 0.94,
+            Parent = Holder,
+        })
+        local Box = New("TextBox", {
+            Text = "",
+            PlaceholderText = Placeholder,
+            TextSize = 12,
+            FontFace = Font.new(Creator.Font, Enum.FontWeight.Regular),
+            TextXAlignment = "Left",
+            ClearTextOnFocus = false,
+            ClipsDescendants = true,
+            BackgroundTransparency = 1,
+            Size = UDim2.new(1, -16, 1, 0),
+            Position = UDim2.new(0, 8, 0, 0),
+            ThemeTag = {
+                TextColor3 = "Text",
+                PlaceholderColor3 = "Placeholder",
+            },
+            Parent = Holder,
+        })
+        Box:GetPropertyChangedSignal("Text"):Connect(function()
+            OnText(tostring(Box.Text or ""))
+        end)
+        return Box
+    end
+
+    local function makeSettingToggle(Parent, LabelText, Y, Initial, OnChanged)
+        local Row = New("TextButton", {
+            Size = UDim2.new(1, 0, 0, 30),
+            Position = UDim2.new(0, 0, 0, Y),
+            BackgroundTransparency = 1,
+            Text = "",
+            Parent = Parent,
+        })
+
+        local State = Initial == true
+
+        New("TextLabel", {
+            Text = LabelText,
+            TextSize = 12,
+            FontFace = Font.new(Creator.Font, Enum.FontWeight.Medium),
+            TextXAlignment = "Left",
+            BackgroundTransparency = 1,
+            Size = UDim2.new(1, -50, 1, 0),
+            ThemeTag = { TextColor3 = "Text" },
+            Parent = Row,
+        })
+
+        local Track = Creator.NewRoundFrame(99, "Squircle", {
+            Size = UDim2.new(0, 30, 0, 16),
+            Position = UDim2.new(1, -30, 0.5, 0),
+            AnchorPoint = Vector2.new(1, 0.5),
+            ThemeTag = { ImageColor3 = State and "Primary" or "Text" },
+            ImageTransparency = State and 0.15 or 0.80,
+            Parent = Row,
+        })
+
+        local Knob = Creator.NewRoundFrame(99, "Squircle", {
+            Size = UDim2.new(0, 12, 0, 12),
+            Position = UDim2.new(State and 1 or 0, State and -2 or 2, 0.5, 0),
+            AnchorPoint = Vector2.new(State and 1 or 0, 0.5),
+            ImageColor3 = Color3.new(1, 1, 1),
+            Parent = Track,
+        })
+
+        local function apply()
+            Creator.AddThemeObject(Track, { ImageColor3 = State and "Primary" or "Text" })
+            Track.ImageTransparency = State and 0.15 or 0.80
+            local Target = State and UDim2.new(1, -2, 0.5, 0) or UDim2.new(0, 2, 0.5, 0)
+            local TargetAnchor = State and Vector2.new(1, 0.5) or Vector2.new(0, 0.5)
+            Knob.AnchorPoint = TargetAnchor
+            Tween(Knob, 0.16, { Position = Target }):Play()
+        end
+
+        Row.MouseButton1Click:Connect(function()
+            State = not State
+            apply()
+            if OnChanged then OnChanged(State) end
+        end)
+
+        return Row
+    end
+
+    local function renderSettings()
+        clearScroll()
+
+        local Page = New("Frame", {
+            Size = UDim2.new(1, 0, 0, 0),
+            AutomaticSize = "Y",
+            BackgroundTransparency = 1,
+            Parent = ListScroll,
+        }, {
+            New("UIListLayout", {
+                FillDirection = "Vertical",
+                Padding = UDim.new(0, 8),
+                SortOrder = "LayoutOrder",
+            }),
+        })
+
+        -- Add song section
+        local AddSection = New("Frame", {
+            Size = UDim2.new(1, 0, 0, 0),
+            AutomaticSize = "Y",
+            BackgroundTransparency = 1,
+            LayoutOrder = 1,
+            Parent = Page,
+        }, {
+            New("UIListLayout", {
+                FillDirection = "Vertical",
+                Padding = UDim.new(0, 5),
+                SortOrder = "LayoutOrder",
+            }),
+        })
+
+        makeSettingLabel(AddSection, "ADD SONG", 0, 10, Enum.FontWeight.SemiBold, "Primary").LayoutOrder = 1
+
+        local TitleInput = makeSettingInput(AddSection, "Song title", 20, function(V)
+            settingsState.SongTitle = V
+        end)
+        TitleInput.LayoutOrder = 2
+
+        local ArtistInput = makeSettingInput(AddSection, "Artist", 20, function(V)
+            settingsState.SongArtist = V
+        end)
+        ArtistInput.LayoutOrder = 3
+
+        local CodeInput = makeSettingInput(AddSection, "Paste MIDI2LUA or piano code", 20, function(V)
+            settingsState.SongUrl = V
+        end)
+        CodeInput.LayoutOrder = 4
+
+        local AddRow = New("Frame", {
+            Size = UDim2.new(1, 0, 0, 26),
+            BackgroundTransparency = 1,
+            LayoutOrder = 5,
+            Parent = AddSection,
+        })
+
+        local AddBtn = New("TextButton", {
+            Size = UDim2.new(0, 96, 1, 0),
+            BackgroundTransparency = 1,
+            Text = "",
+            Parent = AddRow,
+        })
+        Creator.NewRoundFrame(7, "Squircle", {
+            Size = UDim2.new(1, 0, 1, 0),
+            ThemeTag = { ImageColor3 = "Primary" },
+            ImageTransparency = 0.10,
+            Parent = AddBtn,
+        })
+        New("TextLabel", {
+            Text = "Add Song",
+            TextSize = 12,
+            FontFace = Font.new(Creator.Font, Enum.FontWeight.SemiBold),
+            BackgroundTransparency = 1,
+            Size = UDim2.new(1, 0, 1, 0),
+            ThemeTag = { TextColor3 = "Text" },
+            Parent = AddBtn,
+        })
+        AddBtn.MouseButton1Click:Connect(function()
+            local T = settingsState.SongTitle:gsub("^%s+", ""):gsub("%s+$", "")
+            local C = settingsState.SongUrl:gsub("^%s+", ""):gsub("%s+$", "")
+            if T == "" or C == "" then return end
+            local Entry = {
+                Title = T,
+                Subtitle = settingsState.SongArtist,
+                Duration = "-",
+                Seconds = 0,
+                Code = C,
+            }
+            table.insert(Player.Songs, Entry)
+            Player:RefreshList(true)
+            TitleInput.Text = ""
+            ArtistInput.Text = ""
+            CodeInput.Text = ""
+            settingsState.SongTitle = ""
+            settingsState.SongArtist = ""
+            settingsState.SongUrl = ""
+            if Player.Callbacks.OnAddSong then
+                Creator.SafeCallback(Player.Callbacks.OnAddSong, Entry)
+            end
+        end)
+
+        -- Playback preferences
+        local PrefSection = New("Frame", {
+            Size = UDim2.new(1, 0, 0, 0),
+            AutomaticSize = "Y",
+            BackgroundTransparency = 1,
+            LayoutOrder = 2,
+            Parent = Page,
+        }, {
+            New("UIListLayout", {
+                FillDirection = "Vertical",
+                Padding = UDim.new(0, 3),
+                SortOrder = "LayoutOrder",
+            }),
+        })
+
+        makeSettingLabel(PrefSection, "PLAYBACK", 0, 10, Enum.FontWeight.SemiBold, "Primary").LayoutOrder = 1
+
+        makeSettingToggle(PrefSection, "Humanize timing", 14, Player.Humanize, function(V)
+            Player.Humanize = V
+            if Player.Callbacks.OnSettingChange then
+                Creator.SafeCallback(Player.Callbacks.OnSettingChange, "humanize", V)
+            end
+        end).LayoutOrder = 2
+
+        makeSettingToggle(PrefSection, "Shuffle queue", 14, Player.Shuffle, function(V)
+            Player.Shuffle = V
+            if Player.Callbacks.OnSettingChange then
+                Creator.SafeCallback(Player.Callbacks.OnSettingChange, "shuffle", V)
+            end
+        end).LayoutOrder = 3
+    end
+
+    ------------------------------------------------------------------
     -- Public API
     ------------------------------------------------------------------
-    function Player:RefreshList()
-        updateRailVisuals()
-        if Player.Tab == "playlist" then
+    function Player:RefreshList(AnimateIndicator)
+        updateRailVisuals(AnimateIndicator)
+        if Player.Tab == TAB_SETTINGS then
+            renderSettings()
+        elseif Player.Tab == TAB_PLAYLIST then
             if Player.SelectedPlaylist then
-                local foundSongs = {}
+                local Found = {}
                 for _, Pl in ipairs(Player.Playlists or {}) do
                     if (Pl.Name or tostring(Pl)) == Player.SelectedPlaylist then
-                        foundSongs = Pl.Songs or {}
+                        Found = Pl.Songs or {}
                         break
                     end
                 end
-                renderSongs(foundSongs, true, Player.SelectedPlaylist)
+                renderSongs(Found, true, Player.SelectedPlaylist)
             else
                 renderPlaylists()
             end
@@ -912,13 +1158,11 @@ function Element:New(Config)
 
     function Player:SetPlaylists(Playlists)
         Player.Playlists = Playlists or {}
-        if Player.Tab == "playlist" then
-            Player:RefreshList()
-        end
+        if Player.Tab == TAB_PLAYLIST then Player:RefreshList(true) end
     end
 
     function Player:PlaySong(Song, Index)
-        local Id = getSongId(Song, Index)
+        local Id = songId(Song, Index)
         Player.ActiveId = Id
         Player.Playing = true
         Player:SetNowPlaying(Song.Title, Song.Subtitle, Song.Seconds or Player.Duration, 0)
@@ -935,12 +1179,8 @@ function Element:New(Config)
             Label = Label .. " - " .. tostring(Subtitle)
         end
         NowTitle.Text = Label
-        if DurationSeconds ~= nil then
-            Player:SetDuration(DurationSeconds)
-        end
-        if PositionSeconds ~= nil then
-            Player:SetPosition(PositionSeconds, true)
-        end
+        if DurationSeconds ~= nil then Player:SetDuration(DurationSeconds) end
+        if PositionSeconds ~= nil then Player:SetPosition(PositionSeconds, true) end
     end
 
     function Player:SetDuration(Seconds)
@@ -977,28 +1217,38 @@ function Element:New(Config)
     end
 
     function Player:SelectTab(TabId)
-        Player.Tab = (TabId == "playlist") and "playlist" or "recent"
+        if TabId ~= TAB_RECENT and TabId ~= TAB_PLAYLIST and TabId ~= TAB_SETTINGS then
+            TabId = TAB_RECENT
+        end
+        Player.Tab = TabId
         Player.SelectedPlaylist = nil
-        Player:RefreshList()
+        Player:RefreshList(true)
         if Player.Callbacks.OnTabChange then
             Creator.SafeCallback(Player.Callbacks.OnTabChange, Player.Tab)
         end
     end
 
+    function Player:GetRowCount()
+        return rowCount()
+    end
+
     ------------------------------------------------------------------
     -- Wire events
     ------------------------------------------------------------------
-    RecentNav.Button.MouseButton1Click:Connect(function()
-        Player:SelectTab("recent")
+    RecentTab.Button.MouseButton1Click:Connect(function()
+        Player:SelectTab(TAB_RECENT)
     end)
-    PlaylistNav.Button.MouseButton1Click:Connect(function()
-        Player:SelectTab("playlist")
+    PlaylistTab.Button.MouseButton1Click:Connect(function()
+        Player:SelectTab(TAB_PLAYLIST)
+    end)
+    SettingsTab.Button.MouseButton1Click:Connect(function()
+        Player:SelectTab(TAB_SETTINGS)
     end)
 
     SearchBox:GetPropertyChangedSignal("Text"):Connect(function()
         Player.SearchQuery = tostring(SearchBox.Text or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
-        -- Typing while viewing the playlist directory jumps to songs so results appear.
-        if Player.Tab == "playlist" and not Player.SelectedPlaylist and Player.SearchQuery ~= "" then
+        if Player.Tab == TAB_SETTINGS then return end
+        if Player.Tab == TAB_PLAYLIST and not Player.SelectedPlaylist and Player.SearchQuery ~= "" then
             renderSongs(Player.Songs, false)
         else
             Player:RefreshList()
@@ -1044,6 +1294,7 @@ function Element:New(Config)
     Player.ElementFrame = Wrapper
     Player.UIElements.Wrapper = Wrapper
     Player.UIElements.Card = Card
+    Player.UIElements.Indicator = Indicator
 
     Player:SetDuration(Player.Duration)
     Player:SetPosition(Player.Position, true)
@@ -1052,7 +1303,7 @@ function Element:New(Config)
     if Config.NowTitle then
         Player:SetNowPlaying(Config.NowTitle, Config.NowSubtitle, Player.Duration, Player.Position)
     end
-    Player:RefreshList()
+    Player:RefreshList(false)
 
     return Player.__type, Player
 end
