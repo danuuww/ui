@@ -78,6 +78,11 @@ function Element:New(Config)
         Humanize = false,
         Position = Config.Position or 0,
         Duration = Config.Duration or 0,
+        -- How many rows are built at once. Shared libraries can hold hundreds of
+        -- songs and a row is ~11 GUI objects, so an unbounded list costs
+        -- thousands of instances and measurably lowers the frame rate.
+        RenderLimit = Config.InitialRows or 50,
+        RenderStep = Config.RowsPerPage or 50,
         Callbacks = {
             OnSelect = Config.OnSelect,
             OnPlayPause = Config.OnPlayPause,
@@ -866,6 +871,18 @@ function Element:New(Config)
         clearScroll()
         local Order = 0
 
+        -- A shared library can hold hundreds of songs. Instantiating a row for
+        -- every one of them costs thousands of GUI objects and measurably drops
+        -- the frame rate, so only a window of rows is built at a time and the
+        -- rest are paged in as the user scrolls to the bottom.
+        local Total = 0
+        for _, Song in ipairs(SongsList or {}) do
+            if matchesQuery(Song) then Total += 1 end
+        end
+
+        local Rendered = 0
+        local Target = math.min(Total, Player.RenderLimit)
+
         if ShowBackHeader then
             Order += 1
             local BackBtn = New("TextButton", {
@@ -893,8 +910,8 @@ function Element:New(Config)
             end)
         end
 
-        local Rendered = 0
         for Index, Song in ipairs(SongsList or {}) do
+            if Rendered >= Target then break end
             if matchesQuery(Song) then
                 Rendered += 1
                 Order += 1
@@ -1051,6 +1068,30 @@ function Element:New(Config)
                 ThemeTag = { TextColor3 = "Placeholder" },
                 Parent = ListScroll,
             })
+        elseif Rendered < Total then
+            Order += 1
+            local Remaining = Total - Rendered
+            local MoreBtn = New("TextButton", {
+                Size = UDim2.new(1, 0, 0, 30),
+                BackgroundTransparency = 1,
+                Text = "",
+                LayoutOrder = Order,
+                Parent = ListScroll,
+            })
+            New("TextLabel", {
+                Text = ("Show %d more"):format(math.min(Remaining, Player.RenderStep)),
+                TextSize = 12,
+                FontFace = Font.new(Creator.Font, Enum.FontWeight.SemiBold),
+                TextXAlignment = "Center",
+                BackgroundTransparency = 1,
+                Size = UDim2.new(1, 0, 1, 0),
+                ThemeTag = { TextColor3 = "Primary" },
+                Parent = MoreBtn,
+            })
+            MoreBtn.MouseButton1Click:Connect(function()
+                Player.RenderLimit += Player.RenderStep
+                renderSongs(SongsList, ShowBackHeader, BackTitle)
+            end)
         end
     end
 
@@ -1403,6 +1444,8 @@ function Element:New(Config)
 
     function Player:SetSongs(Songs)
         Player.Songs = Songs or {}
+        -- A whole new library means the previous paging window is meaningless.
+        Player.RenderLimit = Config.InitialRows or 50
         Player:RefreshList()
     end
 
@@ -1520,6 +1563,8 @@ function Element:New(Config)
 
     SearchBox:GetPropertyChangedSignal("Text"):Connect(function()
         Player.SearchQuery = tostring(SearchBox.Text or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
+        -- A new query changes the result set, so the paging window starts over.
+        Player.RenderLimit = Config.InitialRows or 50
         if Player.Tab == TAB_SETTINGS then return end
         if Player.Tab == TAB_PLAYLIST and not Player.SelectedPlaylist and Player.SearchQuery ~= "" then
             renderSongs(Player.Songs, false)
