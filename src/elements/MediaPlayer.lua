@@ -1,3 +1,9 @@
+local cloneref = (cloneref or clonereference or function(instance)
+    return instance
+end)
+
+local UserInputService = cloneref(game:GetService("UserInputService"))
+
 local Creator = require("../modules/Creator")
 local New = Creator.New
 local Tween = Creator.Tween
@@ -30,6 +36,26 @@ function Element:New(Config)
     local BarHeight = 67
     local CardHeight = SplitHeight + 1 + BarHeight
 
+    -- Transport cluster geometry. Declared before the bar frame because the
+    -- bar labels reserve ClusterWidth so text can never slide under the
+    -- buttons. Measured inwards from the right edge so it is width-independent.
+    --   [shuffle 26] 8 [prev 26] 10 [play 36] 10 [next 26] 8 [loop 26] 10(edge)
+    local EDGE_PAD = 10
+    local BTN_SMALL = 26
+    local BTN_PLAY = 36
+    local GAP = 8
+    local GAP_PLAY = 10
+
+    local LoopOffset = -EDGE_PAD
+    local NextOffset = LoopOffset - BTN_SMALL - GAP
+    local PlayOffset = NextOffset - BTN_SMALL - GAP_PLAY
+    local PrevOffset = PlayOffset - BTN_PLAY - GAP_PLAY
+    local ShuffleOffset = PrevOffset - BTN_SMALL - GAP
+
+    local ClusterWidth = math.abs(ShuffleOffset) + BTN_SMALL
+    local BarTextLeft = 12
+    local BarTextRight = ClusterWidth + 6
+
     local TAB_RECENT   = "recent"
     local TAB_PLAYLIST = "playlist"
     local TAB_SETTINGS = "settings"
@@ -45,7 +71,7 @@ function Element:New(Config)
         ActiveId = Config.ActiveId,
         Playing = Config.Playing == true,
         Loop = Config.Loop == true,
-        Shuffle = false,
+        Shuffle = Config.Shuffle == true,
         Volume = 100,
         Humanize = false,
         Position = Config.Position or 0,
@@ -56,6 +82,7 @@ function Element:New(Config)
             OnPrev = Config.OnPrev,
             OnNext = Config.OnNext,
             OnLoop = Config.OnLoop,
+            OnShuffle = Config.OnShuffle,
             OnSeek = Config.OnSeek,
             OnSearch = Config.OnSearch,
             OnTabChange = Config.OnTabChange,
@@ -100,6 +127,81 @@ function Element:New(Config)
             ThemeTag = { ImageColor3 = ColorTag },
             Parent = Parent,
         })
+    end
+
+    -- Long titles used to be cut off with "..." which made two songs by the same
+    -- artist look identical. Instead the text scrolls, but only when it actually
+    -- overflows and only when told to, so the list stays calm: the now-playing
+    -- title always scrolls, and a row scrolls on hover or when it is the active
+    -- song. Short titles never move at all.
+    --
+    -- The label is reparented into a clipping frame of the same size and allowed
+    -- to grow to its natural width. Without the clip the text would bleed over
+    -- the duration label and the play button next to it.
+    local function attachMarquee(Label, AutoStart)
+        local OriginalParent = Label.Parent
+        if not OriginalParent then return end
+
+        local Clip = New("Frame", {
+            Size = Label.Size,
+            Position = Label.Position,
+            AnchorPoint = Label.AnchorPoint,
+            BackgroundTransparency = 1,
+            ClipsDescendants = true,
+            ZIndex = Label.ZIndex,
+            LayoutOrder = Label.LayoutOrder,
+            Parent = OriginalParent,
+        })
+
+        Label.Size = UDim2.new(1, 0, 1, 0)
+        Label.Position = UDim2.new(0, 0, 0, 0)
+        Label.AnchorPoint = Vector2.new(0, 0)
+        Label.AutomaticSize = "X"
+        Label.TextTruncate = "None"
+        Label.TextXAlignment = "Left"
+        Label.Parent = Clip
+
+        local RunToken = 0
+        local Overflow = 0
+
+        local function halt()
+            RunToken += 1
+            Tween(Label, 0.12, { Position = UDim2.new(0, 0, 0, 0) }):Play()
+        end
+
+        local function start()
+            RunToken += 1
+            local Token = RunToken
+            task.spawn(function()
+                -- TextBounds and AbsoluteSize settle a frame after layout.
+                task.wait(0.12)
+                if Token ~= RunToken or not Label.Parent then return end
+
+                Overflow = Label.AbsoluteSize.X - Clip.AbsoluteSize.X
+                if Overflow <= 6 then return end
+
+                task.wait(0.55)
+                while Token == RunToken and Label.Parent do
+                    local Travel = math.min(Overflow, 240)
+                    local Duration = math.max(Travel / 32, 1.3)
+                    Tween(Label, Duration, { Position = UDim2.new(0, -Travel, 0, 0) }):Play()
+                    task.wait(Duration + 0.65)
+                    if Token ~= RunToken or not Label.Parent then return end
+                    Tween(Label, Duration, { Position = UDim2.new(0, 0, 0, 0) }):Play()
+                    task.wait(Duration + 0.85)
+                end
+            end)
+        end
+
+        -- Text changes (e.g. switching songs in place) reset the scroll position.
+        Label:GetPropertyChangedSignal("Text"):Connect(function()
+            halt()
+            if AutoStart then start() end
+        end)
+
+        if AutoStart then task.defer(start) end
+
+        return { Start = start, Halt = halt, Clip = Clip }
     end
 
     ------------------------------------------------------------------
@@ -457,15 +559,21 @@ function Element:New(Config)
         TextXAlignment = "Left",
         TextTruncate = "AtEnd",
         BackgroundTransparency = 1,
-        Size = UDim2.new(1, -158, 0, 18),
-        Position = UDim2.new(0, 12, 0, 9),
+        -- Stops short of the shuffle button so the scrolling title can never run
+        -- underneath the transport cluster.
+        Size = UDim2.new(1, -(BarTextLeft + BarTextRight), 0, 18),
+        Position = UDim2.new(0, BarTextLeft, 0, 9),
         ThemeTag = { TextColor3 = "Text" },
         Parent = BarFrame,
     })
+    local NowTitleMarquee = attachMarquee(NowTitle, true)
 
     local TrackHolder = New("Frame", {
-        Size = UDim2.new(1, -162, 0, 12),
-        Position = UDim2.new(0, 12, 0, 29),
+        Name = "SeekTrack",
+        -- 22px tall even though the bar is 4px, so touch users get a real hit
+        -- target. The bar is centred inside, so the visual stays identical.
+        Size = UDim2.new(1, -(BarTextLeft + BarTextRight), 0, 22),
+        Position = UDim2.new(0, BarTextLeft, 0, 24),
         BackgroundTransparency = 1,
         Parent = BarFrame,
     })
@@ -504,7 +612,7 @@ function Element:New(Config)
         TextXAlignment = "Left",
         BackgroundTransparency = 1,
         Size = UDim2.new(0, 50, 0, 14),
-        Position = UDim2.new(0, 12, 0, 44),
+        Position = UDim2.new(0, BarTextLeft, 0, 46),
         ThemeTag = { TextColor3 = "Placeholder" },
         Parent = BarFrame,
     })
@@ -516,7 +624,9 @@ function Element:New(Config)
         TextXAlignment = "Right",
         BackgroundTransparency = 1,
         Size = UDim2.new(0, 50, 0, 14),
-        Position = UDim2.new(1, -150, 0, 44),
+        -- Right edge lines up with the seek track, which stops where the
+        -- transport cluster begins.
+        Position = UDim2.new(1, -BarTextRight, 0, 46),
         AnchorPoint = Vector2.new(1, 0),
         ThemeTag = { TextColor3 = "Placeholder" },
         Parent = BarFrame,
@@ -530,6 +640,7 @@ function Element:New(Config)
             AnchorPoint = Vector2.new(1, 0.5),
             BackgroundTransparency = 1,
             Text = "",
+            AutoButtonColor = false,
             Parent = BarFrame,
         })
 
@@ -565,10 +676,13 @@ function Element:New(Config)
         return { Button = Btn, Bg = Bg, Icon = IconImg }
     end
 
-    local LoopCtl = makeTransportBtn("repeat", -114, false)
-    local PrevCtl = makeTransportBtn("skip-back", -84, false)
-    local PlayCtl = makeTransportBtn("play", -42, true)
-    local NextCtl = makeTransportBtn("skip-forward", -10, false)
+    -- Offsets are declared at the top of the bar so the labels above could
+    -- reserve the same footprint. Only the button factory lives here.
+    local LoopCtl = makeTransportBtn("repeat", LoopOffset, false)
+    local NextCtl = makeTransportBtn("skip-forward", NextOffset, false)
+    local PlayCtl = makeTransportBtn("play", PlayOffset, true)
+    local PrevCtl = makeTransportBtn("skip-back", PrevOffset, false)
+    local ShuffleCtl = makeTransportBtn("shuffle", ShuffleOffset, false)
 
     ------------------------------------------------------------------
     -- View builders (all rendered inside ListScroll)
@@ -589,16 +703,140 @@ function Element:New(Config)
         return N
     end
 
+    local function songId(Song, Index)
+        return Song.Id or Song.Title or Index
+    end
+
+    ------------------------------------------------------------------
+    -- Song metadata
+    --
+    -- Shared songs only carry a single "title" string. The BluuHub song
+    -- repository writes "Artist - Song (Detect Tempo Max)", but the direction of
+    -- that dash is not consistent: some entries are "Song - Artist". Splitting
+    -- automatically therefore guesses wrong roughly half the time, so the split
+    -- is only done when the caller supplies an explicit Artist field.
+    --
+    -- What can be done safely is strip the processing notes that midi2lua
+    -- appends, because those are a closed set of known phrases. Everything else
+    -- is left untouched and simply scrolls when it does not fit.
+    ------------------------------------------------------------------
+    local NOISE_PATTERNS = {
+        "detect tempo[^)]*",
+        "detect tempo",
+        "piano cover[^)]*",
+        "piano tutorial",
+        "piano karaoke[^)]*",
+        "karaoke[^)]*",
+        "sheet music[^)]*",
+        "tutorial",
+        "very easy",
+        "easy",
+        "trimmed",
+        "original key",
+        "female key",
+        "male key",
+        "with lyrics",
+    }
+
+    local function isNoisePhrase(Body)
+        local Low = Body:lower()
+        for _, Pattern in ipairs(NOISE_PATTERNS) do
+            if Low:find(Pattern) then return true end
+        end
+        return false
+    end
+
+    -- Removes trailing "(...)", "[...]" groups that contain only processing
+    -- notes. Repeats because some titles stack two of them.
+    local function cleanSongTitle(Title)
+        local Result = tostring(Title or "")
+        local Changed = true
+        while Changed do
+            Changed = false
+            local Prefix, Body = Result:match("^(.-)%s*[%(%[]([^%]%)]*)[]%)]%s*$")
+            if Prefix and Body and isNoisePhrase(Body) then
+                Result = Prefix
+                Changed = true
+            end
+        end
+        return (Result:gsub("%s+$", ""))
+    end
+
+    -- First meaningful trailing "(...)" group, used as a subtitle when the
+    -- caller did not provide an artist. "Detect Tempo" notes are meaningless to
+    -- a listener, but "Piano Cover by Riyandi Kusuma" is genuinely useful.
+    local function deriveDescriptor(Title)
+        local Groups = {}
+        for Body in tostring(Title or ""):gmatch("[%(%[]([^%]%)]*)[]%)]") do
+            Groups[#Groups + 1] = Body
+        end
+        for Index = #Groups, 1, -1 do
+            local Body = Groups[Index]:gsub("^%s+", ""):gsub("%s+$", "")
+            if Body ~= "" and not isNoisePhrase(Body) then
+                return Body
+            end
+        end
+        return nil
+    end
+
+    local function songArtist(Song)
+        local Explicit = Song.Artist or Song.artist or Song.Subtitle or Song.subtitle
+        if Explicit and Explicit ~= "" then return tostring(Explicit) end
+
+        local Descriptor = deriveDescriptor(Song.Title or Song.title)
+        if Descriptor then return Descriptor end
+
+        -- Fallback: real data is better than an empty line.
+        local Bits = {}
+        local Bpm = tonumber(Song.Bpm or Song.bpm)
+        if Bpm then Bits[#Bits + 1] = Bpm .. " BPM" end
+        local Genre = Song.Genre or Song.genre
+        if Genre and Genre ~= "" then Bits[#Bits + 1] = tostring(Genre) end
+        if #Bits > 0 then return table.concat(Bits, "  ·  ") end
+        return ""
+    end
+
+    -- Duration is absent from shared songs, but every event stream is a list of
+    -- rests with beat counts, so the real length is derivable.
+    local function songSeconds(Song)
+        local Direct = tonumber(Song.Seconds or Song.seconds)
+        if Direct and Direct > 0 then return Direct end
+
+        local Events = Song.Events or Song.events or Song.ev
+        if type(Events) == "table" then
+            local Bpm = tonumber(Song.Bpm or Song.bpm) or 120
+            local Beats = 0
+            for _, Event in ipairs(Events) do
+                if type(Event) == "table" and Event.t == "r" then
+                    Beats += tonumber(Event.b) or 0
+                end
+            end
+            if Beats > 0 then return Beats * 60 / Bpm end
+        end
+        return 0
+    end
+
+    local function songDuration(Song)
+        local Given = Song.Duration or Song.DurationText or Song.dur
+        if Given and tostring(Given) ~= "" then return tostring(Given) end
+        local Seconds = songSeconds(Song)
+        if Seconds > 0 then return formatTime(Seconds) end
+        return ""
+    end
+
     local function matchesQuery(Song)
         local Q = Player.SearchQuery
         if Q == "" then return true end
-        local T = tostring(Song.Title or ""):lower()
-        local S = tostring(Song.Subtitle or ""):lower()
-        return T:find(Q, 1, true) ~= nil or S:find(Q, 1, true) ~= nil
-    end
-
-    local function songId(Song, Index)
-        return Song.Id or Song.Title or Index
+        local Fields = {
+            Song.Title or Song.title,
+            Song.Artist or Song.artist,
+            Song.Subtitle or Song.subtitle,
+            Song.Genre or Song.genre,
+        }
+        for _, Field in ipairs(Fields) do
+            if Field and tostring(Field):lower():find(Q, 1, true) then return true end
+        end
+        return false
     end
 
     local function createEqualizer(Parent)
@@ -705,7 +943,7 @@ function Element:New(Config)
                 -- Reserve exactly the width the trailing controls occupy so the title
                 -- and subtitle can never run underneath the duration or play button.
                 local RightReserve = IsActive and 34 or 74
-                New("TextLabel", {
+                local RowTitle = New("TextLabel", {
                     Text = tostring(Song.Title or ""),
                     TextSize = 13,
                     FontFace = Font.new(Creator.Font, Enum.FontWeight.SemiBold),
@@ -717,9 +955,11 @@ function Element:New(Config)
                     ThemeTag = { TextColor3 = "Text" },
                     Parent = Row,
                 })
+                -- Only the active row scrolls on its own; the rest wait for hover.
+                local TitleScroll = attachMarquee(RowTitle, IsActive)
 
-                New("TextLabel", {
-                    Text = tostring(Song.Subtitle or ""),
+                local RowSubtitle = New("TextLabel", {
+                    Text = tostring(songArtist(Song) or ""),
                     TextSize = 11,
                     FontFace = Font.new(Creator.Font, Enum.FontWeight.Regular),
                     TextXAlignment = "Left",
@@ -730,12 +970,13 @@ function Element:New(Config)
                     ThemeTag = { TextColor3 = "Placeholder" },
                     Parent = Row,
                 })
+                local SubScroll = attachMarquee(RowSubtitle, false)
 
                 if IsActive then
                     createEqualizer(Row)
                 else
                     New("TextLabel", {
-                        Text = tostring(Song.Duration or ""),
+                        Text = songDuration(Song),
                         TextSize = 12,
                         FontFace = Font.new(Creator.Font, Enum.FontWeight.Medium),
                         TextXAlignment = "Right",
@@ -780,9 +1021,17 @@ function Element:New(Config)
 
                 Row.MouseEnter:Connect(function()
                     if not IsActive then Tween(Bg, 0.12, { ImageTransparency = 0.94 }):Play() end
+                    if not IsActive then
+                        TitleScroll.Start()
+                        SubScroll.Start()
+                    end
                 end)
                 Row.MouseLeave:Connect(function()
                     if not IsActive then Tween(Bg, 0.12, { ImageTransparency = 1 }):Play() end
+                    if not IsActive then
+                        TitleScroll.Halt()
+                        SubScroll.Halt()
+                    end
                 end)
                 Row.MouseButton1Click:Connect(function()
                     Player:PlaySong(Song, Index)
@@ -1164,8 +1413,15 @@ function Element:New(Config)
         local Id = songId(Song, Index)
         Player.ActiveId = Id
         Player.Playing = true
-        Player:SetNowPlaying(Song.Title, Song.Subtitle, Song.Seconds or Player.Duration, 0)
+        local Seconds = songSeconds(Song)
+        Player:SetNowPlaying(
+            cleanSongTitle(Song.Title or Song.title),
+            songArtist(Song),
+            Seconds > 0 and Seconds or Player.Duration,
+            0
+        )
         Player:SetPlaying(true)
+        Player:SetShuffle(Player.Shuffle)
         Player:RefreshList()
         if Player.Callbacks.OnSelect then
             Creator.SafeCallback(Player.Callbacks.OnSelect, Song, Index)
@@ -1175,7 +1431,7 @@ function Element:New(Config)
     function Player:SetNowPlaying(Title, Subtitle, DurationSeconds, PositionSeconds)
         local Label = tostring(Title or "Ready to play")
         if Subtitle and Subtitle ~= "" then
-            Label = Label .. " - " .. tostring(Subtitle)
+            Label = Label .. "  ·  " .. tostring(Subtitle)
         end
         NowTitle.Text = Label
         if DurationSeconds ~= nil then Player:SetDuration(DurationSeconds) end
@@ -1218,6 +1474,13 @@ function Element:New(Config)
         LoopCtl.Icon.ImageRectOffset = ROff
         Creator.AddThemeObject(LoopCtl.Icon, {
             ImageColor3 = Player.Loop and "Primary" or "Text",
+        })
+    end
+
+    function Player:SetShuffle(IsShuffle)
+        Player.Shuffle = IsShuffle == true
+        Creator.AddThemeObject(ShuffleCtl.Icon, {
+            ImageColor3 = Player.Shuffle and "Primary" or "Text",
         })
     end
 
@@ -1280,19 +1543,88 @@ function Element:New(Config)
         Player:SetLoop(not Player.Loop)
         if Player.Callbacks.OnLoop then Creator.SafeCallback(Player.Callbacks.OnLoop, Player.Loop) end
     end)
-
-    TrackHolder.InputBegan:Connect(function(Input)
-        if Input.UserInputType ~= Enum.UserInputType.MouseButton1
-            and Input.UserInputType ~= Enum.UserInputType.Touch then
-            return
+    ShuffleCtl.Button.MouseButton1Click:Connect(function()
+        Player:SetShuffle(not Player.Shuffle)
+        if Player.Callbacks.OnShuffle then Creator.SafeCallback(Player.Callbacks.OnShuffle, Player.Shuffle) end
+        if Player.Callbacks.OnSettingChange then
+            Creator.SafeCallback(Player.Callbacks.OnSettingChange, "shuffle", Player.Shuffle)
         end
-        local Frac = math.clamp(
-            (Input.Position.X - TrackHolder.AbsolutePosition.X) / math.max(TrackHolder.AbsoluteSize.X, 1),
-            0, 1
-        )
+    end)
+
+    -- Seek bar: click to jump, drag to scrub. Touch targets need more room than
+    -- the 4px visual bar, so the holder stays 20px tall and the bar is centred
+    -- inside it. InputChanged is used instead of InputBegan only, which is what
+    -- made the old slider click-only on both PC and mobile.
+    local ScrubConnection = nil
+    local ScrubEndConnection = nil
+    local ScrubToken = 0
+
+    local function seekToScreenX(ScreenX)
+        local Width = math.max(TrackHolder.AbsoluteSize.X, 1)
+        local Frac = math.clamp((ScreenX - TrackHolder.AbsolutePosition.X) / Width, 0, 1)
         Player:SetPosition(Frac * Player.Duration, true)
         if Player.Callbacks.OnSeek then
             Creator.SafeCallback(Player.Callbacks.OnSeek, Frac)
+        end
+    end
+
+    local function endScrub()
+        ScrubToken += 1
+        if ScrubConnection then
+            ScrubConnection:Disconnect()
+            ScrubConnection = nil
+        end
+        if ScrubEndConnection then
+            ScrubEndConnection:Disconnect()
+            ScrubEndConnection = nil
+        end
+        Tween(TrackKnob, 0.10, { Size = UDim2.new(0, 10, 0, 10) }):Play()
+    end
+
+    TrackHolder.InputBegan:Connect(function(Input)
+        local IsTouch = Input.UserInputType == Enum.UserInputType.Touch
+        if not IsTouch and Input.UserInputType ~= Enum.UserInputType.MouseButton1 then
+            return
+        end
+
+        ScrubToken += 1
+        local Token = ScrubToken
+
+        Tween(TrackKnob, 0.10, { Size = UDim2.new(0, 13, 0, 13) }):Play()
+        seekToScreenX(Input.Position.X)
+
+        if ScrubConnection then ScrubConnection:Disconnect() end
+        ScrubConnection = UserInputService.InputChanged:Connect(function(Moved)
+            if Token ~= ScrubToken then return end
+            -- Touch keeps the same InputObject while dragging; the mouse reports a
+            -- separate MouseMovement object, so each needs its own match rule.
+            if IsTouch then
+                if Moved ~= Input then return end
+            elseif Moved.UserInputType ~= Enum.UserInputType.MouseMovement then
+                return
+            end
+            seekToScreenX(Moved.Position.X)
+        end)
+
+        if ScrubEndConnection then ScrubEndConnection:Disconnect() end
+        ScrubEndConnection = UserInputService.InputEnded:Connect(function(Ended)
+            if IsTouch then
+                if Ended ~= Input then return end
+            elseif Ended.UserInputType ~= Enum.UserInputType.MouseButton1 then
+                return
+            end
+            endScrub()
+        end)
+    end)
+
+    TrackHolder.MouseEnter:Connect(function()
+        if not ScrubConnection then
+            Tween(TrackKnob, 0.10, { Size = UDim2.new(0, 12, 0, 12) }):Play()
+        end
+    end)
+    TrackHolder.MouseLeave:Connect(function()
+        if not ScrubConnection then
+            Tween(TrackKnob, 0.10, { Size = UDim2.new(0, 10, 0, 10) }):Play()
         end
     end)
 
@@ -1305,6 +1637,7 @@ function Element:New(Config)
     Player:SetPosition(Player.Position, true)
     Player:SetPlaying(Player.Playing)
     Player:SetLoop(Player.Loop)
+    Player:SetShuffle(Player.Shuffle)
     if Config.NowTitle then
         Player:SetNowPlaying(Config.NowTitle, Config.NowSubtitle, Player.Duration, Player.Position)
     end
