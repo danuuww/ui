@@ -10184,7 +10184,7 @@ LayoutOrder=x,
 Parent=l,
 })
 
-local A=aa.NewRoundFrame(11,"Squircle",{
+local A=aa.NewRoundFrame(15,"Squircle",{
 Name="Bg",
 Size=UDim2.new(1,0,1,0),
 ThemeTag={ImageColor3="Text"},
@@ -10238,7 +10238,7 @@ local x={r,u,v}
 
 
 
-local z=aa.NewRoundFrame(11,"Squircle",{
+local z=aa.NewRoundFrame(15,"Squircle",{
 Name="TabIndicator",
 Size=UDim2.new(1,-2,0,m),
 Position=UDim2.new(0,1,0,8),
@@ -10573,7 +10573,7 @@ Parent=B,
 
 
 
-local aD=aa.NewRoundFrame(11,"Squircle",{
+local aD=aa.NewRoundFrame(15,"Squircle",{
 Size=UDim2.new(1,0,1,0),
 ThemeTag={ImageColor3="Text"},
 ImageTransparency=_ and 0.88 or 1,

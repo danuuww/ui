@@ -266,7 +266,7 @@ function Element:New(Config)
             Parent = RailContent,
         })
 
-        local Bg = Creator.NewRoundFrame(11, "Squircle", {
+        local Bg = Creator.NewRoundFrame(15, "Squircle", {
             Name = "Bg",
             Size = UDim2.new(1, 0, 1, 0),
             ThemeTag = { ImageColor3 = "Text" },
@@ -320,7 +320,7 @@ function Element:New(Config)
     -- Sliding indicator: a rounded pill that sits flush against the list edge and
     -- animates between tabs, giving the "hugging the list" feel from the reference.
     -- A single soft pill is enough; the extra glass outline read as a dirty shadow.
-    local Indicator = Creator.NewRoundFrame(11, "Squircle", {
+    local Indicator = Creator.NewRoundFrame(15, "Squircle", {
         Name = "TabIndicator",
         Size = UDim2.new(1, -2, 0, TAB_HEIGHT),
         Position = UDim2.new(0, 1, 0, 8),
@@ -655,7 +655,7 @@ function Element:New(Config)
 
                 -- Single rounded surface for both states; no second outline layer,
                 -- which used to leave a visible hard edge around the highlight.
-                local Bg = Creator.NewRoundFrame(11, "Squircle", {
+                local Bg = Creator.NewRoundFrame(15, "Squircle", {
                     Size = UDim2.new(1, 0, 1, 0),
                     ThemeTag = { ImageColor3 = "Text" },
                     ImageTransparency = IsActive and 0.88 or 1,
