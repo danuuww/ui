@@ -220,14 +220,30 @@ function Creator.SetTheme(Theme)
 end
 
 function Creator.AddFontObject(Object)
-	table.insert(Creator.FontObjects, Object)
-	Creator.UpdateFont(Creator.Font)
+	if Creator.FontObjects[Object] then
+		return
+	end
+	Creator.FontObjects[Object] = true
+	-- Registry entries must die with their instance. Without this, every
+	-- destroyed row stays in the table forever and each font or theme pass
+	-- iterates a growing pile of dead objects.
+	Object.Destroying:Connect(function()
+		Creator.FontObjects[Object] = nil
+	end)
+	-- Apply the current font to this object only. Re-applying to every
+	-- registered object here made building a large UI quadratic: each new
+	-- label re-set the font on all labels created before it.
+	if Object.FontFace then
+		Object.FontFace = Font.new(Creator.Font, Object.FontFace.Weight, Object.FontFace.Style)
+	end
 end
 
 function Creator.UpdateFont(FontId)
 	Creator.Font = FontId
-	for _, Obj in next, Creator.FontObjects do
-		Obj.FontFace = Font.new(FontId, Obj.FontFace.Weight, Obj.FontFace.Style)
+	for Obj in pairs(Creator.FontObjects) do
+		if Obj.FontFace then
+			Obj.FontFace = Font.new(FontId, Obj.FontFace.Weight, Obj.FontFace.Style)
+		end
 	end
 end
 
@@ -313,6 +329,12 @@ function Creator.AddThemeObject(Object, Properties)
 		end
 	else
 		Creator.Objects[Object] = { Object = Object, Properties = Properties }
+		-- Same leak as the font registry: themed instances that get destroyed
+		-- (every rebuilt list row) must leave the registry, or theme passes
+		-- keep walking dead objects and the table grows without bound.
+		Object.Destroying:Connect(function()
+			Creator.Objects[Object] = nil
+		end)
 	end
 
 	Creator.UpdateTheme(Object, false)
@@ -625,14 +647,15 @@ function Creator.Drag(mainFrame, dragFrames, ondrag)
 		end
 
 		local delta = input.Position - dragStart
-		Creator.Tween(mainFrame, 0.02, {
-			Position = UDim2.new(
-				startPos.X.Scale,
-				startPos.X.Offset + delta.X,
-				startPos.Y.Scale,
-				startPos.Y.Offset + delta.Y
-			),
-		}):Play()
+		-- Set the position directly. Creating a fresh Tween for every mouse
+		-- move event churns dozens of tween objects per second while dragging
+		-- and is a visible source of drag lag.
+		mainFrame.Position = UDim2.new(
+			startPos.X.Scale,
+			startPos.X.Offset + delta.X,
+			startPos.Y.Scale,
+			startPos.Y.Offset + delta.Y
+		)
 	end
 
 	for _, dragFrame in pairs(dragFrames) do
