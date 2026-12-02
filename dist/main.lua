@@ -10640,6 +10640,22 @@ Parent=ak.Parent,
 
 
 
+local function resolveIcon(ao)
+local ap,aq=pcall(aa.Icon,ao)
+if not ap or type(aq)~="table"then
+return"",nil,nil
+end
+local ar=aq[1]
+local as=aq[2]
+if type(as)~="table"then
+return(type(ar)=="string"and ar)or"",nil,nil
+end
+return(type(ar)=="string"and ar)or"",as.ImageRectSize,as.ImageRectPosition
+end
+
+
+
+
 local ao=ae("Frame",{
 Size=UDim2.new(0,56,0,56),
 Position=UDim2.new(0,14,0,12),
@@ -10654,11 +10670,11 @@ ImageColor3=Color3.fromRGB(244,241,236),
 Parent=ao,
 })
 
-local aq=aa.Icon(ak.CoverIcon or"solar:music-note-bold")
+local aq,ar,as=resolveIcon(ak.CoverIcon or"solar:music-note-bold")
 ae("ImageLabel",{
-Image=aq[1],
-ImageRectSize=aq[2].ImageRectSize,
-ImageRectOffset=aq[2].ImageRectPosition,
+Image=aq,
+ImageRectSize=ar,
+ImageRectOffset=as,
 Size=UDim2.new(0,30,0,30),
 Position=UDim2.new(0.5,0,0.5,0),
 AnchorPoint=Vector2.new(0.5,0.5),
@@ -10667,7 +10683,7 @@ ImageColor3=Color3.fromRGB(28,24,24),
 Parent=ap,
 })
 
-local ar=ae("TextLabel",{
+local at=ae("TextLabel",{
 Text=am.Title,
 TextSize=16,
 FontFace=Font.new(aa.Font,Enum.FontWeight.SemiBold),
@@ -10682,7 +10698,7 @@ TextColor3="Text",
 Parent=an,
 })
 
-local as=ae("TextLabel",{
+local au=ae("TextLabel",{
 Text=am.Subtitle,
 TextSize=13,
 FontFace=Font.new(aa.Font,Enum.FontWeight.Regular),
@@ -10700,7 +10716,7 @@ Parent=an,
 
 
 
-local at=ae("TextLabel",{
+local av=ae("TextLabel",{
 Text="0:00",
 TextSize=12,
 FontFace=Font.new(aa.Font,Enum.FontWeight.Medium),
@@ -10714,7 +10730,7 @@ TextColor3="Placeholder",
 Parent=an,
 })
 
-local au=ae("Frame",{
+local aw=ae("Frame",{
 Size=UDim2.new(1,-300,0,6),
 Position=UDim2.new(0,126,0,58),
 BackgroundTransparency=1,
@@ -10726,28 +10742,28 @@ Name="TrackBg",
 Size=UDim2.new(1,0,1,0),
 ThemeTag={ImageColor3="Text"},
 ImageTransparency=0.78,
-Parent=au,
+Parent=aw,
 })
 
-local av=aa.NewRoundFrame(99,"Squircle",{
+local ax=aa.NewRoundFrame(99,"Squircle",{
 Name="TrackFill",
 Size=UDim2.new(0,0,1,0),
 ThemeTag={ImageColor3="Primary"},
 ImageTransparency=0,
-Parent=au,
+Parent=aw,
 })
 
-local aw=aa.NewRoundFrame(99,"Squircle",{
+local ay=aa.NewRoundFrame(99,"Squircle",{
 Name="Knob",
 Size=UDim2.new(0,11,0,11),
 Position=UDim2.new(0,0,0.5,0),
 AnchorPoint=Vector2.new(0.5,0.5),
 ThemeTag={ImageColor3="Primary"},
 ImageTransparency=0,
-Parent=au,
+Parent=aw,
 })
 
-local ax=ae("TextLabel",{
+local az=ae("TextLabel",{
 Text="0:00",
 TextSize=12,
 FontFace=Font.new(aa.Font,Enum.FontWeight.Medium),
@@ -10766,161 +10782,168 @@ Parent=an,
 
 
 
-local function makeControl(ay,az,aA)
-local aB=aA and 40 or 30
-local b=ae("TextButton",{
-Size=UDim2.new(0,aB,0,aB),
-Position=UDim2.new(1,az,0.5,0),
+local function makeControl(aA,aB,b)
+local d=b and 40 or 30
+local f=ae("TextButton",{
+Size=UDim2.new(0,d,0,d),
+Position=UDim2.new(1,aB,0.5,0),
 AnchorPoint=Vector2.new(1,0.5),
 BackgroundTransparency=1,
 Text="",
 Parent=an,
 })
 
-local d=aa.NewRoundFrame(aA and 99 or 8,"Squircle",{
+local g=aa.NewRoundFrame(b and 99 or 8,"Squircle",{
 Name="Bg",
 Size=UDim2.new(1,0,1,0),
 ThemeTag={
-ImageColor3=aA and"Text"or"Button",
+ImageColor3=b and"Text"or"Button",
 },
-ImageTransparency=aA and 0 or 1,
-Parent=b,
+ImageTransparency=b and 0 or 1,
+Parent=f,
 })
 
-local f=aa.Icon(ay)
-local g=ae("ImageLabel",{
-Image=f[1],
-ImageRectSize=f[2].ImageRectSize,
-ImageRectOffset=f[2].ImageRectPosition,
-Size=UDim2.new(0,aA and 18 or 15,0,aA and 18 or 15),
+local h,j,l=resolveIcon(aA)
+local m=ae("ImageLabel",{
+Image=h,
+ImageRectSize=j,
+ImageRectOffset=l,
+Size=UDim2.new(0,b and 18 or 15,0,b and 18 or 15),
 Position=UDim2.new(0.5,0,0.5,0),
 AnchorPoint=Vector2.new(0.5,0.5),
 BackgroundTransparency=1,
 ThemeTag={
-ImageColor3=aA and"Accent"or"Placeholder",
+ImageColor3=b and"Accent"or"Placeholder",
 },
-Parent=b,
+Parent=f,
 })
 
-b.MouseEnter:Connect(function()
-if not aA then
-af(d,0.12,{ImageTransparency=0.86}):Play()
+f.MouseEnter:Connect(function()
+if not b then
+af(g,0.12,{ImageTransparency=0.86}):Play()
 end
 end)
-b.MouseLeave:Connect(function()
-if not aA then
-af(d,0.12,{ImageTransparency=1}):Play()
+f.MouseLeave:Connect(function()
+if not b then
+af(g,0.12,{ImageTransparency=1}):Play()
 end
 end)
 
-return{Button=b,Bg=d,Icon=g}
+return{Button=f,Bg=g,Icon=m}
 end
 
-local ay=makeControl("solar:repeat-bold",-206,false)
-local az=makeControl("solar:skip-back-bold",-158,false)
-local aA=makeControl("solar:pause-bold",-70,true)
-local aB=makeControl("solar:skip-forward-bold",-126,false)
 
-local b,d,f=ay.Button,ay.Bg,ay.Icon
-local g=az.Button local
-h, j, l=aA.Button, aA.Bg, aA.Icon
-local m=aB.Button
+
+
+local aA=makeControl
+
+local aB=aA("solar:repeat-bold",-206,false)
+local b=aA("solar:skip-back-bold",-158,false)
+local d=aA("solar:pause-bold",-70,true)
+local f=aA("solar:skip-forward-bold",-126,false)
+
+local g,h,j=aB.Button,aB.Bg,aB.Icon
+local l=b.Button local
+m, p, r=d.Button, d.Bg, d.Icon local u=
+f.Button
+local v=NextCtl.Button
 
 am.UIElements.Container=an
 am.UIElements.Cover=ap
-am.UIElements.Title=ar
-am.UIElements.Subtitle=as
-am.UIElements.Elapsed=at
-am.UIElements.Duration=ax
-am.UIElements.TrackHolder=au
-am.UIElements.TrackFill=av
-am.UIElements.Knob=aw
-am.UIElements.LoopButton=b
-am.UIElements.PrevButton=g
-am.UIElements.PlayButton=h
-am.UIElements.NextButton=m
+am.UIElements.Title=at
+am.UIElements.Subtitle=au
+am.UIElements.Elapsed=av
+am.UIElements.Duration=az
+am.UIElements.TrackHolder=aw
+am.UIElements.TrackFill=ax
+am.UIElements.Knob=ay
+am.UIElements.LoopButton=g
+am.UIElements.PrevButton=l
+am.UIElements.PlayButton=m
+am.UIElements.NextButton=v
 am.ElementFrame=an
 
-local function formatTime(p)
-p=math.max(0,math.floor(tonumber(p)or 0))
-return string.format("%d:%02d",math.floor(p/60),p%60)
+local function formatTime(x)
+x=math.max(0,math.floor(tonumber(x)or 0))
+return string.format("%d:%02d",math.floor(x/60),x%60)
 end
 
-function am.SetTitle(p,r)
-am.Title=tostring(r or"")
-ar.Text=am.Title
+function am.SetTitle(x,z)
+am.Title=tostring(z or"")
+at.Text=am.Title
 end
 
-function am.SetSubtitle(p,r)
-am.Subtitle=tostring(r or"")
-as.Text=am.Subtitle
+function am.SetSubtitle(x,z)
+am.Subtitle=tostring(z or"")
+au.Text=am.Subtitle
 end
 
-function am.SetDuration(p,r)
-am.Duration=tonumber(r)or 0
-ax.Text=formatTime(am.Duration)
+function am.SetDuration(x,z)
+am.Duration=tonumber(z)or 0
+az.Text=formatTime(am.Duration)
 end
 
-function am.SetPosition(p,r,u)
-am.Position=tonumber(r)or 0
-at.Text=formatTime(am.Position)
-local v=am.Duration>0
+function am.SetPosition(x,z,A)
+am.Position=tonumber(z)or 0
+av.Text=formatTime(am.Position)
+local B=am.Duration>0
 and math.clamp(am.Position/am.Duration,0,1)
 or 0
-if u then
-av.Size=UDim2.new(v,0,1,0)
-aw.Position=UDim2.new(v,0,0.5,0)
+if A then
+ax.Size=UDim2.new(B,0,1,0)
+ay.Position=UDim2.new(B,0,0.5,0)
 else
-af(av,0.15,{Size=UDim2.new(v,0,1,0)}):Play()
-af(aw,0.15,{Position=UDim2.new(v,0,0.5,0)}):Play()
+af(ax,0.15,{Size=UDim2.new(B,0,1,0)}):Play()
+af(ay,0.15,{Position=UDim2.new(B,0,0.5,0)}):Play()
 end
 end
 
-function am.SetPlaying(p,r)
-am.Playing=r==true
-local u=aa.Icon(am.Playing and"solar:pause-bold"or"solar:play-bold")
-l.Image=u[1]
-l.ImageRectSize=u[2].ImageRectSize
-l.ImageRectOffset=u[2].ImageRectPosition
+function am.SetPlaying(x,z)
+am.Playing=z==true
+local A,B,C=
+resolveIcon(am.Playing and"solar:pause-bold"or"solar:play-bold")
+r.Image=A
+r.ImageRectSize=B
+r.ImageRectOffset=C
 end
 
-function am.SetLoop(p,r)
-am.Loop=r==true
-aa.AddThemeObject(f,{
+function am.SetLoop(x,z)
+am.Loop=z==true
+aa.AddThemeObject(j,{
 ImageColor3=am.Loop and"Primary"or"Placeholder",
 })
-d.ImageTransparency=am.Loop and 0.86 or 1
+h.ImageTransparency=am.Loop and 0.86 or 1
 end
 
-h.MouseButton1Click:Connect(function()
+m.MouseButton1Click:Connect(function()
 am:SetPlaying(not am.Playing)
 if am.Callbacks.PlayPause then
 aa.SafeCallback(am.Callbacks.PlayPause,am.Playing)
 end
 end)
-g.MouseButton1Click:Connect(function()
+l.MouseButton1Click:Connect(function()
 if am.Callbacks.Prev then aa.SafeCallback(am.Callbacks.Prev)end
 end)
-m.MouseButton1Click:Connect(function()
+v.MouseButton1Click:Connect(function()
 if am.Callbacks.Next then aa.SafeCallback(am.Callbacks.Next)end
 end)
-b.MouseButton1Click:Connect(function()
+g.MouseButton1Click:Connect(function()
 am:SetLoop(not am.Loop)
 if am.Callbacks.Loop then aa.SafeCallback(am.Callbacks.Loop,am.Loop)end
 end)
 
-au.InputBegan:Connect(function(p)
-if p.UserInputType~=Enum.UserInputType.MouseButton1
-and p.UserInputType~=Enum.UserInputType.Touch then
+aw.InputBegan:Connect(function(x)
+if x.UserInputType~=Enum.UserInputType.MouseButton1
+and x.UserInputType~=Enum.UserInputType.Touch then
 return
 end
-local r=math.clamp(
-(p.Position.X-au.AbsolutePosition.X)/math.max(au.AbsoluteSize.X,1),
+local z=math.clamp(
+(x.Position.X-aw.AbsolutePosition.X)/math.max(aw.AbsoluteSize.X,1),
 0,1
 )
-am:SetPosition(r*am.Duration,true)
+am:SetPosition(z*am.Duration,true)
 if am.Callbacks.Seek then
-aa.SafeCallback(am.Callbacks.Seek,r)
+aa.SafeCallback(am.Callbacks.Seek,z)
 end
 end)
 

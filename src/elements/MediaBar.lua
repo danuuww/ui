@@ -38,6 +38,22 @@ function Element:New(Config)
         Parent = Config.Parent,
     })
 
+    -- Icon lookup goes through Creator.Icon, but that helper can return a table with
+    -- no rect entry depending on the pack. Everything here degrades to an empty image
+    -- rather than erroring, so the bar always constructs.
+    local function resolveIcon(IconId)
+        local Ok, Data = pcall(Creator.Icon, IconId)
+        if not Ok or type(Data) ~= "table" then
+            return "", nil, nil
+        end
+        local Image = Data[1]
+        local Rect = Data[2]
+        if type(Rect) ~= "table" then
+            return (type(Image) == "string" and Image) or "", nil, nil
+        end
+        return (type(Image) == "string" and Image) or "", Rect.ImageRectSize, Rect.ImageRectPosition
+    end
+
     ------------------------------------------------------------------
     -- Left: cover + text
     ------------------------------------------------------------------
@@ -55,11 +71,11 @@ function Element:New(Config)
         Parent = CoverHolder,
     })
 
-    local CoverIconData = Creator.Icon(Config.CoverIcon or "solar:music-note-bold")
+    local CoverImage, CoverRectSize, CoverRectOffset = resolveIcon(Config.CoverIcon or "solar:music-note-bold")
     local CoverIcon = New("ImageLabel", {
-        Image = CoverIconData[1],
-        ImageRectSize = CoverIconData[2].ImageRectSize,
-        ImageRectOffset = CoverIconData[2].ImageRectPosition,
+        Image = CoverImage,
+        ImageRectSize = CoverRectSize,
+        ImageRectOffset = CoverRectOffset,
         Size = UDim2.new(0, 30, 0, 30),
         Position = UDim2.new(0.5, 0, 0.5, 0),
         AnchorPoint = Vector2.new(0.5, 0.5),
@@ -188,11 +204,11 @@ function Element:New(Config)
             Parent = Button,
         })
 
-        local IconData = Creator.Icon(IconId)
+        local CtrlImage, CtrlRectSize, CtrlRectOffset = resolveIcon(IconId)
         local IconLabel = New("ImageLabel", {
-            Image = IconData[1],
-            ImageRectSize = IconData[2].ImageRectSize,
-            ImageRectOffset = IconData[2].ImageRectPosition,
+            Image = CtrlImage,
+            ImageRectSize = CtrlRectSize,
+            ImageRectOffset = CtrlRectOffset,
             Size = UDim2.new(0, IsPrimary and 18 or 15, 0, IsPrimary and 18 or 15),
             Position = UDim2.new(0.5, 0, 0.5, 0),
             AnchorPoint = Vector2.new(0.5, 0.5),
@@ -217,14 +233,20 @@ function Element:New(Config)
         return { Button = Button, Bg = Bg, Icon = IconLabel }
     end
 
-    local LoopCtl = makeControl("solar:repeat-bold", -206, false)
-    local PrevCtl = makeControl("solar:skip-back-bold", -158, false)
-    local PlayCtl = makeControl("solar:pause-bold", -70, true)
-    local NextCtl = makeControl("solar:skip-forward-bold", -126, false)
+    -- Distinct names from the parameters on purpose: the bundler renames locals to
+    -- short identifiers, and reusing a parameter name here made it pass the control
+    -- table to Creator.Icon instead of the icon string.
+    local MakeControl = makeControl
 
-    local LoopBtn, LoopBg, LoopIcon = LoopCtl.Button, LoopCtl.Bg, LoopCtl.Icon
-    local PrevBtn = PrevCtl.Button
-    local PlayBtn, PlayBg, PlayIcon = PlayCtl.Button, PlayCtl.Bg, PlayCtl.Icon
+    local LoopControl  = MakeControl("solar:repeat-bold", -206, false)
+    local PrevControl  = MakeControl("solar:skip-back-bold", -158, false)
+    local PlayControl  = MakeControl("solar:pause-bold", -70, true)
+    local NextControl  = MakeControl("solar:skip-forward-bold", -126, false)
+
+    local LoopBtn, LoopBg, LoopIcon = LoopControl.Button, LoopControl.Bg, LoopControl.Icon
+    local PrevBtn = PrevControl.Button
+    local PlayBtn, PlayBg, PlayIcon = PlayControl.Button, PlayControl.Bg, PlayControl.Icon
+    local NextBtn = NextControl.Button
     local NextBtn = NextCtl.Button
 
     Bar.UIElements.Container = Container
@@ -279,10 +301,11 @@ function Element:New(Config)
 
     function Bar:SetPlaying(IsPlaying)
         Bar.Playing = IsPlaying == true
-        local IconData = Creator.Icon(Bar.Playing and "solar:pause-bold" or "solar:play-bold")
-        PlayIcon.Image = IconData[1]
-        PlayIcon.ImageRectSize = IconData[2].ImageRectSize
-        PlayIcon.ImageRectOffset = IconData[2].ImageRectPosition
+        local NewImage, NewRectSize, NewRectOffset =
+            resolveIcon(Bar.Playing and "solar:pause-bold" or "solar:play-bold")
+        PlayIcon.Image = NewImage
+        PlayIcon.ImageRectSize = NewRectSize
+        PlayIcon.ImageRectOffset = NewRectOffset
     end
 
     function Bar:SetLoop(IsLoop)
