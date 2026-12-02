@@ -165,10 +165,12 @@ function Element:New(Config)
     ------------------------------------------------------------------
     -- Right: transport
     ------------------------------------------------------------------
+    -- Returns a table, not multiple values: the bundler's variable merging
+    -- mishandles multi-return assignments and silently dropped nodes here.
     local function makeControl(IconId, XOffset, IsPrimary)
-        local Size = IsPrimary and 40 or 30
+        local ControlSize = IsPrimary and 40 or 30
         local Button = New("TextButton", {
-            Size = UDim2.new(0, Size, 0, Size),
+            Size = UDim2.new(0, ControlSize, 0, ControlSize),
             Position = UDim2.new(1, XOffset, 0.5, 0),
             AnchorPoint = Vector2.new(1, 0.5),
             BackgroundTransparency = 1,
@@ -187,7 +189,7 @@ function Element:New(Config)
         })
 
         local IconData = Creator.Icon(IconId)
-        local Icon = New("ImageLabel", {
+        local IconLabel = New("ImageLabel", {
             Image = IconData[1],
             ImageRectSize = IconData[2].ImageRectSize,
             ImageRectOffset = IconData[2].ImageRectPosition,
@@ -212,13 +214,18 @@ function Element:New(Config)
             end
         end)
 
-        return Button, Bg, Icon
+        return { Button = Button, Bg = Bg, Icon = IconLabel }
     end
 
-    local LoopBtn, LoopBg, LoopIcon = makeControl("solar:repeat-bold", -206, false)
-    local PrevBtn = makeControl("solar:skip-back-bold", -158, false)
-    local PlayBtn, PlayBg, PlayIcon = makeControl("solar:pause-bold", -70, true)
-    local NextBtn = makeControl("solar:skip-forward-bold", -126, false)
+    local LoopCtl = makeControl("solar:repeat-bold", -206, false)
+    local PrevCtl = makeControl("solar:skip-back-bold", -158, false)
+    local PlayCtl = makeControl("solar:pause-bold", -70, true)
+    local NextCtl = makeControl("solar:skip-forward-bold", -126, false)
+
+    local LoopBtn, LoopBg, LoopIcon = LoopCtl.Button, LoopCtl.Bg, LoopCtl.Icon
+    local PrevBtn = PrevCtl.Button
+    local PlayBtn, PlayBg, PlayIcon = PlayCtl.Button, PlayCtl.Bg, PlayCtl.Icon
+    local NextBtn = NextCtl.Button
 
     Bar.UIElements.Container = Container
     Bar.UIElements.Cover = Cover

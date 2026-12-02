@@ -10764,6 +10764,8 @@ Parent=an,
 
 
 
+
+
 local function makeControl(ay,az,aA)
 local aB=aA and 40 or 30
 local b=ae("TextButton",{
@@ -10811,13 +10813,18 @@ af(d,0.12,{ImageTransparency=1}):Play()
 end
 end)
 
-return b,d,g
+return{Button=b,Bg=d,Icon=g}
 end
 
-local ay,az,aA=makeControl("solar:repeat-bold",-206,false)
-local aB=makeControl("solar:skip-back-bold",-158,false)local
-b, d, f=makeControl("solar:pause-bold",-70,true)
-local g=makeControl("solar:skip-forward-bold",-126,false)
+local ay=makeControl("solar:repeat-bold",-206,false)
+local az=makeControl("solar:skip-back-bold",-158,false)
+local aA=makeControl("solar:pause-bold",-70,true)
+local aB=makeControl("solar:skip-forward-bold",-126,false)
+
+local b,d,f=ay.Button,ay.Bg,ay.Icon
+local g=az.Button local
+h, j, l=aA.Button, aA.Bg, aA.Icon
+local m=aB.Button
 
 am.UIElements.Container=an
 am.UIElements.Cover=ap
@@ -10828,92 +10835,92 @@ am.UIElements.Duration=ax
 am.UIElements.TrackHolder=au
 am.UIElements.TrackFill=av
 am.UIElements.Knob=aw
-am.UIElements.LoopButton=ay
-am.UIElements.PrevButton=aB
-am.UIElements.PlayButton=b
-am.UIElements.NextButton=g
+am.UIElements.LoopButton=b
+am.UIElements.PrevButton=g
+am.UIElements.PlayButton=h
+am.UIElements.NextButton=m
 am.ElementFrame=an
 
-local function formatTime(h)
-h=math.max(0,math.floor(tonumber(h)or 0))
-return string.format("%d:%02d",math.floor(h/60),h%60)
+local function formatTime(p)
+p=math.max(0,math.floor(tonumber(p)or 0))
+return string.format("%d:%02d",math.floor(p/60),p%60)
 end
 
-function am.SetTitle(h,j)
-am.Title=tostring(j or"")
+function am.SetTitle(p,r)
+am.Title=tostring(r or"")
 ar.Text=am.Title
 end
 
-function am.SetSubtitle(h,j)
-am.Subtitle=tostring(j or"")
+function am.SetSubtitle(p,r)
+am.Subtitle=tostring(r or"")
 as.Text=am.Subtitle
 end
 
-function am.SetDuration(h,j)
-am.Duration=tonumber(j)or 0
+function am.SetDuration(p,r)
+am.Duration=tonumber(r)or 0
 ax.Text=formatTime(am.Duration)
 end
 
-function am.SetPosition(h,j,l)
-am.Position=tonumber(j)or 0
+function am.SetPosition(p,r,u)
+am.Position=tonumber(r)or 0
 at.Text=formatTime(am.Position)
-local m=am.Duration>0
+local v=am.Duration>0
 and math.clamp(am.Position/am.Duration,0,1)
 or 0
-if l then
-av.Size=UDim2.new(m,0,1,0)
-aw.Position=UDim2.new(m,0,0.5,0)
+if u then
+av.Size=UDim2.new(v,0,1,0)
+aw.Position=UDim2.new(v,0,0.5,0)
 else
-af(av,0.15,{Size=UDim2.new(m,0,1,0)}):Play()
-af(aw,0.15,{Position=UDim2.new(m,0,0.5,0)}):Play()
+af(av,0.15,{Size=UDim2.new(v,0,1,0)}):Play()
+af(aw,0.15,{Position=UDim2.new(v,0,0.5,0)}):Play()
 end
 end
 
-function am.SetPlaying(h,j)
-am.Playing=j==true
-local l=aa.Icon(am.Playing and"solar:pause-bold"or"solar:play-bold")
-f.Image=l[1]
-f.ImageRectSize=l[2].ImageRectSize
-f.ImageRectOffset=l[2].ImageRectPosition
+function am.SetPlaying(p,r)
+am.Playing=r==true
+local u=aa.Icon(am.Playing and"solar:pause-bold"or"solar:play-bold")
+l.Image=u[1]
+l.ImageRectSize=u[2].ImageRectSize
+l.ImageRectOffset=u[2].ImageRectPosition
 end
 
-function am.SetLoop(h,j)
-am.Loop=j==true
-aa.AddThemeObject(aA,{
+function am.SetLoop(p,r)
+am.Loop=r==true
+aa.AddThemeObject(f,{
 ImageColor3=am.Loop and"Primary"or"Placeholder",
 })
-az.ImageTransparency=am.Loop and 0.86 or 1
+d.ImageTransparency=am.Loop and 0.86 or 1
 end
 
-b.MouseButton1Click:Connect(function()
+h.MouseButton1Click:Connect(function()
 am:SetPlaying(not am.Playing)
 if am.Callbacks.PlayPause then
 aa.SafeCallback(am.Callbacks.PlayPause,am.Playing)
 end
 end)
-aB.MouseButton1Click:Connect(function()
+g.MouseButton1Click:Connect(function()
 if am.Callbacks.Prev then aa.SafeCallback(am.Callbacks.Prev)end
 end)
-g.MouseButton1Click:Connect(function()
+m.MouseButton1Click:Connect(function()
 if am.Callbacks.Next then aa.SafeCallback(am.Callbacks.Next)end
 end)
-ay.MouseButton1Click:Connect(function()
+b.MouseButton1Click:Connect(function()
 am:SetLoop(not am.Loop)
 if am.Callbacks.Loop then aa.SafeCallback(am.Callbacks.Loop,am.Loop)end
 end)
 
-au.InputBegan:Connect(function(h)
-if h.UserInputType~=Enum.UserInputType.MouseButton1
-and h.UserInputType~=Enum.UserInputType.Touch then
+au.InputBegan:Connect(function(p)
+if p.UserInputType~=Enum.UserInputType.MouseButton1
+and p.UserInputType~=Enum.UserInputType.Touch then
 return
 end
-local j=math.clamp(
-(h.Position.X-au.AbsolutePosition.X)/math.max(au.AbsoluteSize.X,1),
+local r=math.clamp(
+(p.Position.X-au.AbsolutePosition.X)/math.max(au.AbsoluteSize.X,1),
 0,1
 )
-am:SetPosition(j*am.Duration,true)
+am:SetPosition(r*am.Duration,true)
 if am.Callbacks.Seek then
-aa.SafeCallback(am.Callbacks.Seek,j)
+aa.SafeCallback(am.Callbacks.Seek,r)
 end
 end)
 
