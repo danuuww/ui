@@ -10065,7 +10065,7 @@ Parent=aA,
 })
 
 
-local b=8
+local b=12
 aa.NewRoundFrame(b,"Squircle",{
 Size=UDim2.new(1,0,1,0),
 ThemeTag={ImageColor3="ElementBackground"},
@@ -10083,7 +10083,7 @@ makeThemedIcon(aB,"search",13,"Placeholder",9,0)
 
 local d=ae("TextBox",{
 Text="",
-PlaceholderText=ak.SearchPlaceholder or"Cari musik...",
+PlaceholderText=ak.SearchPlaceholder or"Search songs...",
 TextSize=12,
 FontFace=Font.new(aa.Font,Enum.FontWeight.Regular),
 TextXAlignment="Left",
@@ -10115,7 +10115,7 @@ Parent=az,
 aa.NewRoundFrame(am,al and"Glass-1"or"SquircleOutline",{
 Name="CardBorder",
 Size=UDim2.new(1,0,1,0),
-ZIndex=5,
+ZIndex=0,
 ThemeTag={ImageColor3="SectionBoxBorder"},
 ImageTransparency=0.78,
 Parent=f,
@@ -10150,6 +10150,7 @@ Parent=h,
 local j=ae("Frame",{
 Size=UDim2.new(1,0,1,0),
 BackgroundTransparency=1,
+ZIndex=2,
 Parent=h,
 },{
 ae("UIPadding",{
@@ -10174,6 +10175,7 @@ Name=p,
 Size=UDim2.new(1,0,0,l),
 BackgroundTransparency=1,
 Text="",
+ZIndex=3,
 LayoutOrder=v,
 Parent=j,
 })
@@ -10247,18 +10249,6 @@ ThemeTag={ImageColor3="Text"},
 ImageTransparency=0.80,
 Parent=x,
 })
-
-aa.NewRoundFrame(2,"Squircle",{
-Name="TabIndicatorEdge",
-Size=UDim2.new(0,3,1,-12),
-Position=UDim2.new(1,-3,0.5,0),
-AnchorPoint=Vector2.new(1,0.5),
-ZIndex=1,
-ThemeTag={ImageColor3="Primary"},
-ImageTransparency=0,
-Parent=x,
-})
-
 local function moveIndicator(z,A)
 local B=8+((z.Order-1)*(l+m))
 local C=UDim2.new(0,0,0,B)
@@ -11129,6 +11119,12 @@ end
 
 function ay.SetLoop(aD,aE)
 ay.Loop=aE==true
+
+
+local aF,aG,aH=resolveIcon(ay.Loop and"repeat-1"or"repeat")
+M.Icon.Image=aF
+M.Icon.ImageRectSize=aG
+M.Icon.ImageRectOffset=aH
 aa.AddThemeObject(M.Icon,{
 ImageColor3=ay.Loop and"Primary"or"Text",
 })

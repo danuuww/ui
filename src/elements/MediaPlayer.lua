@@ -147,7 +147,7 @@ function Element:New(Config)
     })
 
     -- Modest rounding: 8px reads as a soft pill without becoming a capsule.
-    local SearchRadius = 8
+    local SearchRadius = 12
     Creator.NewRoundFrame(SearchRadius, "Squircle", {
         Size = UDim2.new(1, 0, 1, 0),
         ThemeTag = { ImageColor3 = "ElementBackground" },
@@ -165,7 +165,7 @@ function Element:New(Config)
 
     local SearchBox = New("TextBox", {
         Text = "",
-        PlaceholderText = Config.SearchPlaceholder or "Cari musik...",
+        PlaceholderText = Config.SearchPlaceholder or "Search songs...",
         TextSize = 12,
         FontFace = Font.new(Creator.Font, Enum.FontWeight.Regular),
         TextXAlignment = "Left",
@@ -197,7 +197,7 @@ function Element:New(Config)
     Creator.NewRoundFrame(CardRadius, NewElements and "Glass-1" or "SquircleOutline", {
         Name = "CardBorder",
         Size = UDim2.new(1, 0, 1, 0),
-        ZIndex = 5,
+        ZIndex = 0,
         ThemeTag = { ImageColor3 = "SectionBoxBorder" },
         ImageTransparency = 0.78,
         Parent = Card,
@@ -232,6 +232,7 @@ function Element:New(Config)
     local RailContent = New("Frame", {
         Size = UDim2.new(1, 0, 1, 0),
         BackgroundTransparency = 1,
+        ZIndex = 2,
         Parent = RailPanel,
     }, {
         New("UIPadding", {
@@ -256,6 +257,7 @@ function Element:New(Config)
             Size = UDim2.new(1, 0, 0, TAB_HEIGHT),
             BackgroundTransparency = 1,
             Text = "",
+            ZIndex = 3,
             LayoutOrder = Order,
             Parent = RailContent,
         })
@@ -329,18 +331,6 @@ function Element:New(Config)
         ImageTransparency = 0.80,
         Parent = Indicator,
     })
-    -- Accent sliver on the list-facing edge.
-    local IndicatorEdge = Creator.NewRoundFrame(2, "Squircle", {
-        Name = "TabIndicatorEdge",
-        Size = UDim2.new(0, 3, 1, -12),
-        Position = UDim2.new(1, -3, 0.5, 0),
-        AnchorPoint = Vector2.new(1, 0.5),
-        ZIndex = 1,
-        ThemeTag = { ImageColor3 = "Primary" },
-        ImageTransparency = 0,
-        Parent = Indicator,
-    })
-
     local function moveIndicator(TabEntry, Animate)
         local TargetY = 8 + ((TabEntry.Order - 1) * (TAB_HEIGHT + TAB_GAP))
         local TargetPos = UDim2.new(0, 0, 0, TargetY)
@@ -1211,6 +1201,12 @@ function Element:New(Config)
 
     function Player:SetLoop(IsLoop)
         Player.Loop = IsLoop == true
+        -- Two distinct glyphs: plain repeat when off, "repeat one" when on, so the
+        -- state is readable without relying on colour alone.
+        local Img, RSize, ROff = resolveIcon(Player.Loop and "repeat-1" or "repeat")
+        LoopCtl.Icon.Image = Img
+        LoopCtl.Icon.ImageRectSize = RSize
+        LoopCtl.Icon.ImageRectOffset = ROff
         Creator.AddThemeObject(LoopCtl.Icon, {
             ImageColor3 = Player.Loop and "Primary" or "Text",
         })
