@@ -78,10 +78,11 @@ function Element:New(Config)
         Humanize = false,
         Position = Config.Position or 0,
         Duration = Config.Duration or 0,
-        -- How many rows are built at once. Shared libraries can hold hundreds of
-        -- songs and a row is ~11 GUI objects, so an unbounded list costs
-        -- thousands of instances and measurably lowers the frame rate.
-        RenderLimit = Config.InitialRows or 50,
+        -- How many rows are built at once. A row costs about 11 GUI instances,
+        -- and they are created synchronously, so a large first page shows up as
+        -- a startup hitch. 15 is about three screens of content: enough to
+        -- scroll naturally, small enough to build instantly.
+        RenderLimit = Config.InitialRows or 15,
         RenderStep = Config.RowsPerPage or 50,
         Callbacks = {
             OnSelect = Config.OnSelect,
@@ -137,15 +138,16 @@ function Element:New(Config)
     end
 
     -- Long titles used to be cut off with "..." which made two songs by the same
-    -- artist look identical. Instead the text scrolls, but only when it actually
-    -- overflows and only when told to, so the list stays calm: the now-playing
-    -- title always scrolls, and a row scrolls on hover or when it is the active
-    -- song. Short titles never move at all.
+    -- artist look identical. Instead the text scrolls, but only while hovered.
     --
-    -- The label is reparented into a clipping frame of the same size and allowed
-    -- to grow to its natural width. Without the clip the text would bleed over
-    -- the duration label and the play button next to it.
-    local function attachMarquee(Label, AutoStart)
+    -- Cost control is the whole point of this function. A list can hold hundreds
+    -- of rows, and the first version of this used AutomaticSize on every label,
+    -- which forces Roblox to re-run layout for all of them every single frame.
+    -- That was the CPU spike. Now the label has a fixed oversized width and the
+    -- clip frame hides the overflow, so layout runs once and never again.
+    --
+    -- No task or tween is created until the user actually hovers a row.
+    local function attachMarquee(Label)
         local OriginalParent = Label.Parent
         if not OriginalParent then return end
 
@@ -160,53 +162,44 @@ function Element:New(Config)
             Parent = OriginalParent,
         })
 
-        Label.Size = UDim2.new(1, 0, 1, 0)
+        -- Fixed width wide enough for any title. The clip trims what does not
+        -- fit, so no layout pass is ever needed to discover the text length.
+        Label.Size = UDim2.new(0, 2000, 1, 0)
         Label.Position = UDim2.new(0, 0, 0, 0)
         Label.AnchorPoint = Vector2.new(0, 0)
-        Label.AutomaticSize = "X"
         Label.TextTruncate = "None"
         Label.TextXAlignment = "Left"
+        Label.TextWrapped = false
+        Label.RichText = false
         Label.Parent = Clip
 
+        local TextWidth = 0
         local RunToken = 0
-        local Overflow = 0
 
         local function halt()
             RunToken += 1
-            Tween(Label, 0.12, { Position = UDim2.new(0, 0, 0, 0) }):Play()
+            Label.Position = UDim2.new(0, 0, 0, 0)
         end
 
         local function start()
             RunToken += 1
             local Token = RunToken
+
+            -- TextBounds is a pure string measurement, not a layout query, so
+            -- reading it costs nothing per frame.
+            TextWidth = Label.TextBounds.X
+            local Visible = Clip.AbsoluteSize.X
+            if Visible <= 0 or TextWidth - Visible <= 6 then return end
+
+            local Travel = math.min(TextWidth - Visible, 240)
+            local Duration = math.max(Travel / 32, 1.3)
+
             task.spawn(function()
-                -- TextBounds and AbsoluteSize settle a frame after layout.
-                task.wait(0.12)
+                task.wait(0.3)
                 if Token ~= RunToken or not Label.Parent then return end
-
-                Overflow = Label.AbsoluteSize.X - Clip.AbsoluteSize.X
-                if Overflow <= 6 then return end
-
-                task.wait(0.55)
-                while Token == RunToken and Label.Parent do
-                    local Travel = math.min(Overflow, 240)
-                    local Duration = math.max(Travel / 32, 1.3)
-                    Tween(Label, Duration, { Position = UDim2.new(0, -Travel, 0, 0) }):Play()
-                    task.wait(Duration + 0.65)
-                    if Token ~= RunToken or not Label.Parent then return end
-                    Tween(Label, Duration, { Position = UDim2.new(0, 0, 0, 0) }):Play()
-                    task.wait(Duration + 0.85)
-                end
+                Tween(Label, Duration, { Position = UDim2.new(0, -Travel, 0, 0) }):Play()
             end)
         end
-
-        -- Text changes (e.g. switching songs in place) reset the scroll position.
-        Label:GetPropertyChangedSignal("Text"):Connect(function()
-            halt()
-            if AutoStart then start() end
-        end)
-
-        if AutoStart then task.defer(start) end
 
         return { Start = start, Halt = halt, Clip = Clip }
     end
@@ -573,7 +566,7 @@ function Element:New(Config)
         ThemeTag = { TextColor3 = "Text" },
         Parent = BarFrame,
     })
-    local NowTitleMarquee = attachMarquee(NowTitle, true)
+    local NowTitleMarquee = attachMarquee(NowTitle)
 
     local TrackHolder = New("Frame", {
         Name = "SeekTrack",
@@ -974,8 +967,10 @@ function Element:New(Config)
                     ThemeTag = { TextColor3 = "Text" },
                     Parent = Row,
                 })
-                -- Only the active row scrolls on its own; the rest wait for hover.
-                local TitleScroll = attachMarquee(RowTitle, IsActive)
+                -- Nothing scrolls on its own: an active row in a 200 song list
+                -- would otherwise start an animation loop the moment the list
+                -- renders. Scrolling is strictly a hover affordance.
+                local TitleScroll = attachMarquee(RowTitle)
 
                 local RowSubtitle = New("TextLabel", {
                     Text = tostring(songArtist(Song) or ""),
@@ -989,7 +984,7 @@ function Element:New(Config)
                     ThemeTag = { TextColor3 = "Placeholder" },
                     Parent = Row,
                 })
-                local SubScroll = attachMarquee(RowSubtitle, false)
+                local SubScroll = attachMarquee(RowSubtitle)
 
                 if IsActive then
                     createEqualizer(Row)
@@ -1040,17 +1035,13 @@ function Element:New(Config)
 
                 Row.MouseEnter:Connect(function()
                     if not IsActive then Tween(Bg, 0.12, { ImageTransparency = 0.94 }):Play() end
-                    if not IsActive then
-                        TitleScroll.Start()
-                        SubScroll.Start()
-                    end
+                    TitleScroll.Start()
+                    SubScroll.Start()
                 end)
                 Row.MouseLeave:Connect(function()
                     if not IsActive then Tween(Bg, 0.12, { ImageTransparency = 1 }):Play() end
-                    if not IsActive then
-                        TitleScroll.Halt()
-                        SubScroll.Halt()
-                    end
+                    TitleScroll.Halt()
+                    SubScroll.Halt()
                 end)
                 Row.MouseButton1Click:Connect(function()
                     Player:PlaySong(Song, Index)
@@ -1445,7 +1436,7 @@ function Element:New(Config)
     function Player:SetSongs(Songs)
         Player.Songs = Songs or {}
         -- A whole new library means the previous paging window is meaningless.
-        Player.RenderLimit = Config.InitialRows or 50
+        Player.RenderLimit = Config.InitialRows or 15
         Player:RefreshList()
     end
 
@@ -1564,7 +1555,7 @@ function Element:New(Config)
     SearchBox:GetPropertyChangedSignal("Text"):Connect(function()
         Player.SearchQuery = tostring(SearchBox.Text or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
         -- A new query changes the result set, so the paging window starts over.
-        Player.RenderLimit = Config.InitialRows or 50
+        Player.RenderLimit = Config.InitialRows or 15
         if Player.Tab == TAB_SETTINGS then return end
         if Player.Tab == TAB_PLAYLIST and not Player.SelectedPlaylist and Player.SearchQuery ~= "" then
             renderSongs(Player.Songs, false)

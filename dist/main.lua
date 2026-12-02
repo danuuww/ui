@@ -4,7 +4,7 @@
     | |/ |/ / / _ \/ _  / /_/ // /  
     |__/|__/_/_//_/\_,_/\____/___/
     
-    v1.6.64  |  2026-12-02  |  Roblox UI Library for scripts
+    v1.6.64  |  2026-12-03  |  Roblox UI Library for scripts
     
     To view the source code, see the `src/` folder on the official GitHub repository.
     
@@ -9999,7 +9999,8 @@ Duration=am.Duration or 0,
 
 
 
-RenderLimit=am.InitialRows or 50,
+
+RenderLimit=am.InitialRows or 15,
 RenderStep=am.RowsPerPage or 50,
 Callbacks={
 OnSelect=am.OnSelect,
@@ -10063,11 +10064,12 @@ end
 
 
 
-local function attachMarquee(x,z)
-local A=x.Parent
-if not A then return end
 
-local B=ah("Frame",{
+local function attachMarquee(x)
+local z=x.Parent
+if not z then return end
+
+local A=ah("Frame",{
 Size=x.Size,
 Position=x.Position,
 AnchorPoint=x.AnchorPoint,
@@ -10075,58 +10077,49 @@ BackgroundTransparency=1,
 ClipsDescendants=true,
 ZIndex=x.ZIndex,
 LayoutOrder=x.LayoutOrder,
-Parent=A,
+Parent=z,
 })
 
-x.Size=UDim2.new(1,0,1,0)
+
+
+x.Size=UDim2.new(0,2000,1,0)
 x.Position=UDim2.new(0,0,0,0)
 x.AnchorPoint=Vector2.new(0,0)
-x.AutomaticSize="X"
 x.TextTruncate="None"
 x.TextXAlignment="Left"
-x.Parent=B
+x.TextWrapped=false
+x.RichText=false
+x.Parent=A
 
+local B=0
 local C=0
-local F=0
 
 local function halt()
 C+=1
-aj(x,0.12,{Position=UDim2.new(0,0,0,0)}):Play()
+x.Position=UDim2.new(0,0,0,0)
 end
 
 local function start()
 C+=1
-local G=C
-task.spawn(function()
+local F=C
 
-task.wait(0.12)
-if G~=C or not x.Parent then return end
 
-F=x.AbsoluteSize.X-B.AbsoluteSize.X
-if F<=6 then return end
 
-task.wait(0.55)
-while G==C and x.Parent do
-local H=math.min(F,240)
+B=x.TextBounds.X
+local G=A.AbsoluteSize.X
+if G<=0 or B-G<=6 then return end
+
+local H=math.min(B-G,240)
 local J=math.max(H/32,1.3)
+
+task.spawn(function()
+task.wait(0.3)
+if F~=C or not x.Parent then return end
 aj(x,J,{Position=UDim2.new(0,-H,0,0)}):Play()
-task.wait(J+0.65)
-if G~=C or not x.Parent then return end
-aj(x,J,{Position=UDim2.new(0,0,0,0)}):Play()
-task.wait(J+0.85)
-end
 end)
 end
 
-
-x:GetPropertyChangedSignal"Text":Connect(function()
-halt()
-if z then start()end
-end)
-
-if z then task.defer(start)end
-
-return{Start=start,Halt=halt,Clip=B}
+return{Start=start,Halt=halt,Clip=A}
 end
 
 
@@ -10491,7 +10484,7 @@ Position=UDim2.new(0,l,0,9),
 ThemeTag={TextColor3="Text"},
 Parent=W,
 })
-attachMarquee(X,true)
+attachMarquee(X)
 
 local Y=ah("Frame",{
 Name="SeekTrack",
@@ -10893,7 +10886,9 @@ ThemeTag={TextColor3="Text"},
 Parent=aW,
 })
 
-local a0=attachMarquee(a_,aV)
+
+
+local a0=attachMarquee(a_)
 
 local a1=ah("TextLabel",{
 Text=tostring(songArtist(aT)or""),
@@ -10907,7 +10902,7 @@ Position=UDim2.new(0,aY,0,21),
 ThemeTag={TextColor3="Placeholder"},
 Parent=aW,
 })
-local a2=attachMarquee(a1,false)
+local a2=attachMarquee(a1)
 
 if aV then
 createEqualizer(aW)
@@ -10958,17 +10953,13 @@ end
 
 aW.MouseEnter:Connect(function()
 if not aV then aj(aX,0.12,{ImageTransparency=0.94}):Play()end
-if not aV then
 a0.Start()
 a2.Start()
-end
 end)
 aW.MouseLeave:Connect(function()
 if not aV then aj(aX,0.12,{ImageTransparency=1}):Play()end
-if not aV then
 a0.Halt()
 a2.Halt()
-end
 end)
 aW.MouseButton1Click:Connect(function()
 v:PlaySong(aT,aS)
@@ -11363,7 +11354,7 @@ end
 function v.SetSongs(aM,aN)
 v.Songs=aN or{}
 
-v.RenderLimit=am.InitialRows or 50
+v.RenderLimit=am.InitialRows or 15
 v:RefreshList()
 end
 
@@ -11482,7 +11473,7 @@ end)
 F:GetPropertyChangedSignal"Text":Connect(function()
 v.SearchQuery=tostring(F.Text or""):lower():gsub("^%s+",""):gsub("%s+$","")
 
-v.RenderLimit=am.InitialRows or 50
+v.RenderLimit=am.InitialRows or 15
 if v.Tab==u then return end
 if v.Tab==r and not v.SelectedPlaylist and v.SearchQuery~=""then
 renderSongs(v.Songs,false)
