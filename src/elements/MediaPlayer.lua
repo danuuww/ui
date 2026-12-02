@@ -84,6 +84,9 @@ function Element:New(Config)
         return string.format("%d:%02d", math.floor(Seconds / 60), Seconds % 60)
     end
 
+    -- Centred by default: callers that want a left-aligned icon pass an explicit
+    -- Anchor. Using (0, 0.5) here made icons bleed out of their button by half a
+    -- width, which is what overlapped the song rows.
     local function makeThemedIcon(Parent, IconName, Size, ColorTag, X, Y, Anchor)
         local Img, RSize, ROff = resolveIcon(IconName)
         return New("ImageLabel", {
@@ -91,8 +94,8 @@ function Element:New(Config)
             ImageRectSize = RSize,
             ImageRectOffset = ROff,
             Size = UDim2.new(0, Size, 0, Size),
-            Position = UDim2.new(0, X or 0, 0.5, Y or 0),
-            AnchorPoint = Anchor or Vector2.new(0, 0.5),
+            Position = UDim2.new(0.5, X or 0, 0.5, Y or 0),
+            AnchorPoint = Anchor or Vector2.new(0.5, 0.5),
             BackgroundTransparency = 1,
             ThemeTag = { ImageColor3 = ColorTag },
             Parent = Parent,
@@ -161,7 +164,7 @@ function Element:New(Config)
         Parent = SearchHolder,
     })
 
-    makeThemedIcon(SearchHolder, "search", 13, "Placeholder", 9, 0)
+    makeThemedIcon(SearchHolder, "search", 13, "Placeholder", 9, 0, Vector2.new(0, 0.5))
 
     local SearchBox = New("TextBox", {
         Text = "",
@@ -270,7 +273,7 @@ function Element:New(Config)
             Parent = Btn,
         })
 
-        local IconImg = makeThemedIcon(Btn, IconName, 15, "Placeholder", 11, 0)
+        local IconImg = makeThemedIcon(Btn, IconName, 15, "Placeholder", 11, 0, Vector2.new(0, 0.5))
 
         local TextLbl = New("TextLabel", {
             Text = LabelText,
@@ -812,7 +815,7 @@ function Element:New(Config)
                 Parent = Row,
             })
 
-            makeThemedIcon(Row, "folder", 15, "Primary", 10, 0)
+            makeThemedIcon(Row, "folder", 15, "Primary", 10, 0, Vector2.new(0, 0.5))
 
             New("TextLabel", {
                 Text = Name,

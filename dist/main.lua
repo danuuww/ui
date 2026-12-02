@@ -10002,6 +10002,9 @@ az=math.max(0,math.floor(tonumber(az)or 0))
 return string.format("%d:%02d",math.floor(az/60),az%60)
 end
 
+
+
+
 local function makeThemedIcon(az,aA,aB,b,d,f,g)
 local h,j,l=resolveIcon(aA)
 return ae("ImageLabel",{
@@ -10009,8 +10012,8 @@ Image=h,
 ImageRectSize=j,
 ImageRectOffset=l,
 Size=UDim2.new(0,aB,0,aB),
-Position=UDim2.new(0,d or 0,0.5,f or 0),
-AnchorPoint=g or Vector2.new(0,0.5),
+Position=UDim2.new(0.5,d or 0,0.5,f or 0),
+AnchorPoint=g or Vector2.new(0.5,0.5),
 BackgroundTransparency=1,
 ThemeTag={ImageColor3=b},
 Parent=az,
@@ -10079,7 +10082,7 @@ ImageTransparency=0.82,
 Parent=aB,
 })
 
-makeThemedIcon(aB,"search",13,"Placeholder",9,0)
+makeThemedIcon(aB,"search",13,"Placeholder",9,0,Vector2.new(0,0.5))
 
 local d=ae("TextBox",{
 Text="",
@@ -10188,7 +10191,7 @@ ImageTransparency=1,
 Parent=x,
 })
 
-local A=makeThemedIcon(x,u,15,"Placeholder",11,0)
+local A=makeThemedIcon(x,u,15,"Placeholder",11,0,Vector2.new(0,0.5))
 
 local B=ae("TextLabel",{
 Text=r,
@@ -10730,7 +10733,7 @@ ImageTransparency=1,
 Parent=aH,
 })
 
-makeThemedIcon(aH,"folder",15,"Primary",10,0)
+makeThemedIcon(aH,"folder",15,"Primary",10,0,Vector2.new(0,0.5))
 
 ae("TextLabel",{
 Text=aF,
