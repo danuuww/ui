@@ -4,7 +4,7 @@
     | |/ |/ / / _ \/ _  / /_/ // /  
     |__/|__/_/_//_/\_,_/\____/___/
     
-    v1.6.64  |  2026-06-01  |  Roblox UI Library for scripts
+    v1.6.64  |  2026-12-02  |  Roblox UI Library for scripts
     
     To view the source code, see the `src/` folder on the official GitHub repository.
     
@@ -9916,6 +9916,1017 @@ return ak.__type,ak
 end
 
 return af end function a.V()
+local aa=a.load'c'
+local ae=aa.New
+local af=aa.Tween
+
+local ah={}
+
+function ah.New(aj,ak)local al=
+ak.Window
+
+local am={
+__type="ProgressBar",
+Value=math.clamp(tonumber(ak.Value)or 0,0,1),
+Height=ak.Height or 5,
+Radius=ak.Radius or 99,
+ShowKnob=ak.ShowKnob~=false,
+Callback=ak.Callback,
+UIElements={},
+}
+
+
+
+local an=ae("Frame",{
+Size=UDim2.new(1,0,0,ak.Height or 5),
+BackgroundTransparency=1,
+Parent=ak.Parent,
+})
+
+local ao=aa.NewRoundFrame(am.Radius,"Squircle",{
+Size=UDim2.new(1,0,1,0),
+ThemeTag={
+ImageColor3="Outline",
+},
+ImageTransparency=0.84,
+Parent=an,
+Name="Track",
+})
+
+local ap=aa.NewRoundFrame(am.Radius,"Squircle",{
+Size=UDim2.new(am.Value,0,1,0),
+ThemeTag={
+ImageColor3="Primary",
+},
+ImageTransparency=0,
+Parent=an,
+Name="Fill",
+})
+
+local aq
+if am.ShowKnob then
+aq=aa.NewRoundFrame(99,"Squircle",{
+Size=UDim2.new(0,13,0,13),
+AnchorPoint=Vector2.new(0.5,0.5),
+Position=UDim2.new(am.Value,0,0.5,0),
+ThemeTag={
+ImageColor3="Primary",
+},
+ImageTransparency=0,
+Parent=an,
+Name="Knob",
+})
+end
+
+am.UIElements.Container=an
+am.UIElements.Track=ao
+am.UIElements.Fill=ap
+am.UIElements.Knob=aq
+am.ElementFrame=an
+
+function am.Set(ar,as,at)
+as=math.clamp(tonumber(as)or 0,0,1)
+am.Value=as
+local au=at and 0 or 0.18
+if au>0 then
+af(ap,au,{Size=UDim2.new(as,0,1,0)}):Play()
+if aq then
+af(aq,au,{Position=UDim2.new(as,0,0.5,0)}):Play()
+end
+else
+ap.Size=UDim2.new(as,0,1,0)
+if aq then
+aq.Position=UDim2.new(as,0,0.5,0)
+end
+end
+end
+
+function am.Get(ar)
+return am.Value
+end
+
+if am.Callback then
+an.InputBegan:Connect(function(ar)
+if ar.UserInputType~=Enum.UserInputType.MouseButton1
+and ar.UserInputType~=Enum.UserInputType.Touch then
+return
+end
+local as=math.clamp(
+(ar.Position.X-an.AbsolutePosition.X)/math.max(an.AbsoluteSize.X,1),
+0,1
+)
+am:Set(as)
+aa.SafeCallback(am.Callback,as)
+end)
+end
+
+return am.__type,am
+end
+
+return ah end function a.W()
+
+local aa=a.load'c'
+local ae=aa.New
+local af=aa.Tween
+
+local ah={}
+
+
+
+
+function ah.New(aj,ak)
+local al=9
+local am={
+__type="RailNav",
+Items={},
+Active=ak.Default,
+Callback=ak.Callback,
+UIElements={},
+}
+
+local an=ae("Frame",{
+Size=UDim2.new(1,0,0,0),
+AutomaticSize="Y",
+BackgroundTransparency=1,
+Parent=ak.Parent,
+},{
+ae("UIListLayout",{
+FillDirection="Vertical",
+Padding=UDim.new(0,4),
+SortOrder="LayoutOrder",
+}),
+})
+
+am.UIElements.Container=an
+am.UIElements.Items={}
+am.ElementFrame=an
+
+local function makeItem(ao)
+local ap=(am.Active==ao.Id)
+
+
+
+local aq=ae("Frame",{
+Size=UDim2.new(1,0,0,0),
+AutomaticSize="Y",
+BackgroundTransparency=1,
+LayoutOrder=ao.Order or(#am.UIElements.Items+1),
+Parent=an,
+},{
+ae("UIListLayout",{
+FillDirection="Vertical",
+Padding=UDim.new(0,2),
+SortOrder="LayoutOrder",
+}),
+})
+
+local ar=ae("TextButton",{
+Size=UDim2.new(1,0,0,42),
+BackgroundTransparency=1,
+Text="",
+LayoutOrder=1,
+Parent=aq,
+})
+
+local as=aa.NewRoundFrame(al,"Squircle",{
+Name="Bg",
+Size=UDim2.new(1,0,1,0),
+ThemeTag={
+ImageColor3=ap and"Accent"or"Text",
+},
+ImageTransparency=ap and 0.9 or 1,
+Parent=ar,
+})
+
+local at=aa.NewRoundFrame(4,"Squircle",{
+Name="Marker",
+Size=UDim2.new(0,3,0,ap and 22 or 0),
+Position=UDim2.new(0,0,0.5,0),
+AnchorPoint=Vector2.new(0,0.5),
+ThemeTag={
+ImageColor3="Primary",
+},
+ImageTransparency=ap and 0 or 1,
+Parent=ar,
+})
+
+local au
+if ao.Icon and ao.Icon~=""then
+local av=aa.Icon(ao.Icon)
+au=ae("ImageLabel",{
+Image=av[1],
+ImageRectSize=av[2].ImageRectSize,
+ImageRectOffset=av[2].ImageRectPosition,
+Size=UDim2.new(0,17,0,17),
+Position=UDim2.new(0,12,0.5,0),
+AnchorPoint=Vector2.new(0,0.5),
+BackgroundTransparency=1,
+ThemeTag={
+ImageColor3=ap and"Primary"or"Icon",
+},
+Parent=ar,
+})
+end
+
+local av=ae("TextLabel",{
+Text=ao.Title or"",
+TextSize=16,
+FontFace=Font.new(aa.Font,Enum.FontWeight.Medium),
+TextXAlignment="Left",
+BackgroundTransparency=1,
+Size=UDim2.new(1,-(au and 45 or 26),1,0),
+Position=UDim2.new(0,au and 37 or 12,0,0),
+TextTruncate="AtEnd",
+ThemeTag={
+TextColor3=ap and"Text"or"Placeholder",
+},
+Parent=ar,
+})
+
+
+local aw=ae("Frame",{
+Size=UDim2.new(1,-16,0,0),
+AutomaticSize="Y",
+BackgroundTransparency=1,
+Visible=false,
+LayoutOrder=2,
+Parent=aq,
+},{
+ae("UIListLayout",{
+FillDirection="Vertical",
+Padding=UDim.new(0,2),
+SortOrder="LayoutOrder",
+}),
+})
+
+local ax={
+Id=ao.Id,
+Holder=aq,
+Row=ar,
+Bg=as,
+Marker=at,
+Label=av,
+Icon=au,
+SubContainer=aw,
+SubItems={},
+Active=ap,
+}
+am.UIElements.Items[ao.Id]=ax
+table.insert(am.Items,ax)
+
+local function applyActive(ay)
+ax.Active=ay
+as.ImageTransparency=ay and 0.9 or 1
+at.Size=UDim2.new(0,3,0,ay and 22 or 0)
+at.ImageTransparency=ay and 0 or 1
+
+
+aa.AddThemeObject(av,{
+TextColor3=ay and"Text"or"Placeholder",
+})
+if au then
+aa.AddThemeObject(au,{
+ImageColor3=ay and"Primary"or"Icon",
+})
+end
+end
+ax.ApplyActive=applyActive
+
+ar.MouseEnter:Connect(function()
+if not ax.Active then
+af(as,0.12,{ImageTransparency=0.96}):Play()
+end
+end)
+ar.MouseLeave:Connect(function()
+if not ax.Active then
+af(as,0.12,{ImageTransparency=1}):Play()
+end
+end)
+
+ar.MouseButton1Click:Connect(function()
+am:Select(ao.Id)
+end)
+
+return ax
+end
+
+function am.Select(ao,ap,aq)
+for ar,as in pairs(am.UIElements.Items)do
+as.ApplyActive(as.Id==ap)
+end
+am.Active=ap
+
+
+for ar,as in pairs(am.UIElements.Items)do
+as.SubContainer.Visible=(as.Id==ap)and next(as.SubItems)~=nil
+end
+
+if not aq and am.Callback then
+aa.SafeCallback(am.Callback,ap)
+end
+end
+
+function am.SetSubItems(ao,ap,aq,ar)
+local as=am.UIElements.Items[ap]
+if not as then return end
+
+for at,au in ipairs(as.SubContainer:GetChildren())do
+if au:IsA"TextButton"then
+au:Destroy()
+end
+end
+as.SubItems={}
+
+for at,au in ipairs(aq or{})do
+local av=ae("TextButton",{
+Size=UDim2.new(1,0,0,30),
+BackgroundTransparency=1,
+Text="",
+LayoutOrder=at,
+Parent=as.SubContainer,
+},{
+ae("TextLabel",{
+Text=tostring(au),
+TextSize=14,
+FontFace=Font.new(aa.Font,Enum.FontWeight.Medium),
+TextXAlignment="Left",
+TextTruncate="AtEnd",
+BackgroundTransparency=1,
+Size=UDim2.new(1,-8,1,0),
+Position=UDim2.new(0,8,0,0),
+ThemeTag={
+TextColor3="Placeholder",
+},
+}),
+})
+
+local aw=av:FindFirstChildOfClass"TextLabel"
+av.MouseEnter:Connect(function()
+aa.AddThemeObject(aw,{TextColor3="Text"})
+end)
+av.MouseLeave:Connect(function()
+aa.AddThemeObject(aw,{TextColor3="Placeholder"})
+end)
+av.MouseButton1Click:Connect(function()
+if ar then
+aa.SafeCallback(ar,au,ap)
+end
+end)
+
+table.insert(as.SubItems,av)
+end
+
+as.SubContainer.Visible=(am.Active==ap)and#aq>0
+end
+
+for ao,ap in ipairs(ak.Items or{})do
+ap.Order=ao
+makeItem(ap)
+end
+
+if am.Active then
+am:Select(am.Active,true)
+end
+
+return am.__type,am
+end
+
+return ah end function a.X()
+
+local aa=a.load'c'
+local ae=aa.New
+local af=aa.Tween
+
+local ah={}
+
+
+
+
+function ah.New(aj,ak)
+local al=9
+
+local am={
+__type="TrackRow",
+Title=ak.Title or"",
+Subtitle=ak.Subtitle or"",
+Duration=ak.Duration or"",
+Index=ak.Index,
+Active=ak.Active==true,
+Callback=ak.Callback,
+UIElements={},
+}
+
+local an=ae("TextButton",{
+Size=UDim2.new(1,0,0,52),
+BackgroundTransparency=1,
+Text="",
+Parent=ak.Parent,
+})
+
+local ao=aa.NewRoundFrame(al,"Squircle",{
+Name="Bg",
+Size=UDim2.new(1,0,1,0),
+ThemeTag={
+ImageColor3=am.Active and"Accent"or"Text",
+},
+ImageTransparency=am.Active and 0.88 or 1,
+Parent=an,
+})
+
+local ap=ae("TextLabel",{
+Text=am.Index and(tostring(am.Index)..".")or"",
+TextSize=14,
+FontFace=Font.new(aa.Font,Enum.FontWeight.Medium),
+TextXAlignment="Center",
+BackgroundTransparency=1,
+Size=UDim2.new(0,26,1,0),
+Position=UDim2.new(0,8,0,0),
+ThemeTag={
+TextColor3=am.Active and"Primary"or"Placeholder",
+},
+Parent=an,
+})
+
+local aq=ae("TextLabel",{
+Text=am.Title,
+TextSize=17,
+FontFace=Font.new(aa.Font,Enum.FontWeight.SemiBold),
+TextXAlignment="Left",
+TextTruncate="AtEnd",
+BackgroundTransparency=1,
+Size=UDim2.new(1,-220,0,22),
+Position=UDim2.new(0,40,0,7),
+ThemeTag={
+TextColor3="Text",
+},
+Parent=an,
+})
+
+local ar=ae("TextLabel",{
+Text=am.Subtitle,
+TextSize=13,
+FontFace=Font.new(aa.Font,Enum.FontWeight.Regular),
+TextXAlignment="Left",
+TextTruncate="AtEnd",
+BackgroundTransparency=1,
+Size=UDim2.new(1,-220,0,17),
+Position=UDim2.new(0,40,0,29),
+ThemeTag={
+TextColor3="Placeholder",
+},
+TextTransparency=0.15,
+Parent=an,
+})
+
+local as=ae("TextLabel",{
+Text=am.Duration,
+TextSize=14,
+FontFace=Font.new(aa.Font,Enum.FontWeight.Medium),
+TextXAlignment="Right",
+BackgroundTransparency=1,
+Size=UDim2.new(0,70,1,0),
+Position=UDim2.new(1,-122,0,0),
+ThemeTag={
+TextColor3="Placeholder",
+},
+Parent=an,
+})
+
+local at=ae("TextButton",{
+Size=UDim2.new(0,34,0,34),
+Position=UDim2.new(1,-44,0.5,0),
+AnchorPoint=Vector2.new(0,0.5),
+BackgroundTransparency=1,
+Text="",
+Parent=an,
+})
+
+local au=aa.NewRoundFrame(8,"Squircle",{
+Name="PlayBg",
+Size=UDim2.new(1,0,1,0),
+ThemeTag={
+ImageColor3="Button",
+},
+ImageTransparency=0.72,
+Parent=at,
+})
+
+local av=aa.Icon(am.Active and"solar:pause-bold"or"solar:play-bold")
+local aw=ae("ImageLabel",{
+Image=av[1],
+ImageRectSize=av[2].ImageRectSize,
+ImageRectOffset=av[2].ImageRectPosition,
+Size=UDim2.new(0,14,0,14),
+Position=UDim2.new(0.5,0,0.5,0),
+AnchorPoint=Vector2.new(0.5,0.5),
+BackgroundTransparency=1,
+ThemeTag={
+ImageColor3=am.Active and"Primary"or"Text",
+},
+Parent=at,
+})
+
+am.UIElements.Container=an
+am.UIElements.Bg=ao
+am.UIElements.Number=ap
+am.UIElements.Title=aq
+am.UIElements.Subtitle=ar
+am.UIElements.Duration=as
+am.UIElements.PlayButton=at
+am.UIElements.PlayBg=au
+am.UIElements.PlayIcon=aw
+am.ElementFrame=an
+
+function am.SetActive(ax,ay)
+am.Active=ay
+aa.AddThemeObject(ao,{ImageColor3=ay and"Accent"or"Text"})
+ao.ImageTransparency=ay and 0.88 or 1
+aa.AddThemeObject(ap,{TextColor3=ay and"Primary"or"Placeholder"})
+aa.AddThemeObject(aw,{ImageColor3=ay and"Primary"or"Text"})
+local az=aa.Icon(ay and"solar:pause-bold"or"solar:play-bold")
+aw.Image=az[1]
+aw.ImageRectSize=az[2].ImageRectSize
+aw.ImageRectOffset=az[2].ImageRectPosition
+end
+
+function am.SetTitle(ax,ay)
+am.Title=tostring(ay or"")
+aq.Text=am.Title
+end
+
+function am.SetSubtitle(ax,ay)
+am.Subtitle=tostring(ay or"")
+ar.Text=am.Subtitle
+end
+
+function am.SetDuration(ax,ay)
+am.Duration=tostring(ay or"")
+as.Text=am.Duration
+end
+
+an.MouseEnter:Connect(function()
+if not am.Active then
+af(ao,0.12,{ImageTransparency=0.94}):Play()
+af(au,0.12,{ImageTransparency=0.6}):Play()
+end
+end)
+an.MouseLeave:Connect(function()
+if not am.Active then
+af(ao,0.12,{ImageTransparency=1}):Play()
+af(au,0.12,{ImageTransparency=0.72}):Play()
+end
+end)
+
+local function fire()
+if am.Callback then
+aa.SafeCallback(am.Callback,am)
+end
+end
+
+an.MouseButton1Click:Connect(fire)
+at.MouseButton1Click:Connect(fire)
+
+return am.__type,am
+end
+
+return ah end function a.Y()
+
+local aa=a.load'c'
+local ae=aa.New
+
+local af={}
+
+
+
+function af.New(ah,aj)local ak=
+aj.Radius or 12
+local al=aj.MaxHeight or 320
+
+local am={
+__type="TrackList",
+Items={},
+Rows={},
+ActiveIndex=nil,
+OnSelect=aj.OnSelect,
+UIElements={},
+}
+
+local an=ae("Frame",{
+Size=UDim2.new(1,0,0,al),
+BackgroundTransparency=1,
+Parent=aj.Parent,
+})
+
+local ao=ae("ScrollingFrame",{
+Name="Scroll",
+Size=UDim2.new(1,0,1,0),
+BackgroundTransparency=1,
+BorderSizePixel=0,
+ScrollBarThickness=4,
+ScrollBarImageTransparency=0.45,
+CanvasSize=UDim2.new(0,0,0,0),
+AutomaticCanvasSize="Y",
+ScrollingDirection=Enum.ScrollingDirection.Y,
+Parent=an,
+},{
+ae("UIListLayout",{
+FillDirection="Vertical",
+Padding=UDim.new(0,2),
+SortOrder="LayoutOrder",
+}),
+})
+
+am.UIElements.Container=an
+am.UIElements.Scroll=ao
+am.ElementFrame=an
+
+function am.SetMaxHeight(ap,aq)
+al=aq
+an.Size=UDim2.new(1,0,0,aq)
+end
+
+function am.Clear(ap)
+for aq,ar in ipairs(am.Rows)do
+if ar.Destroy then
+pcall(ar.Destroy,ar)
+end
+end
+am.Rows={}
+am.Items={}
+am.ActiveIndex=nil
+end
+
+function am.SetActive(ap,aq)
+am.ActiveIndex=aq
+for ar,as in ipairs(am.Rows)do
+as:SetActive(ar==aq)
+end
+end
+
+
+function am.SetItems(ap,aq)
+am:Clear()
+
+for ar,as in ipairs(aq or{})do local
+at, au=a.load'X':New{
+Parent=ao,
+Index=ar,
+Title=as.Title or tostring(as),
+Subtitle=as.Subtitle or"",
+Duration=as.Duration or"",
+Active=(ar==am.ActiveIndex),
+Callback=function(at)
+am:SetActive(ar)
+if am.OnSelect then
+aa.SafeCallback(am.OnSelect,as,ar,at)
+end
+end,
+}
+au.LayoutOrder=ar
+am.Rows[ar]=au
+am.Items[ar]=as
+end
+
+if am.ActiveIndex then
+am:SetActive(am.ActiveIndex)
+end
+end
+
+return am.__type,am
+end
+
+return af end function a.Z()
+
+local aa=a.load'c'
+local ae=aa.New
+local af=aa.Tween
+
+local ah={}
+
+
+
+
+function ah.New(aj,ak)
+local al=12
+
+local am={
+__type="MediaBar",
+Title=ak.Title or"Nothing playing",
+Subtitle=ak.Subtitle or"",
+Position=ak.Position or 0,
+Duration=ak.Duration or 0,
+Loop=ak.Loop==true,
+Playing=ak.Playing==true,
+Callbacks={
+Prev=ak.OnPrev,
+Next=ak.OnNext,
+PlayPause=ak.OnPlayPause,
+Loop=ak.OnLoop,
+Seek=ak.OnSeek,
+},
+UIElements={},
+}
+
+local an=aa.NewRoundFrame(al,"Squircle",{
+Name="MediaBar",
+Size=UDim2.new(1,0,0,92),
+ThemeTag={
+ImageColor3="Accent",
+},
+ImageTransparency=0.94,
+Parent=ak.Parent,
+})
+
+
+
+
+local ao=ae("Frame",{
+Size=UDim2.new(0,56,0,56),
+Position=UDim2.new(0,14,0,12),
+BackgroundTransparency=1,
+Parent=an,
+})
+
+local ap=aa.NewRoundFrame(8,"Squircle",{
+Name="Cover",
+Size=UDim2.new(1,0,1,0),
+ImageColor3=Color3.fromRGB(244,241,236),
+Parent=ao,
+})
+
+local aq=aa.Icon(ak.CoverIcon or"solar:music-note-bold")
+ae("ImageLabel",{
+Image=aq[1],
+ImageRectSize=aq[2].ImageRectSize,
+ImageRectOffset=aq[2].ImageRectPosition,
+Size=UDim2.new(0,30,0,30),
+Position=UDim2.new(0.5,0,0.5,0),
+AnchorPoint=Vector2.new(0.5,0.5),
+BackgroundTransparency=1,
+ImageColor3=Color3.fromRGB(28,24,24),
+Parent=ap,
+})
+
+local ar=ae("TextLabel",{
+Text=am.Title,
+TextSize=16,
+FontFace=Font.new(aa.Font,Enum.FontWeight.SemiBold),
+TextXAlignment="Left",
+TextTruncate="AtEnd",
+BackgroundTransparency=1,
+Size=UDim2.new(1,-300,0,20),
+Position=UDim2.new(0,82,0,14),
+ThemeTag={
+TextColor3="Text",
+},
+Parent=an,
+})
+
+local as=ae("TextLabel",{
+Text=am.Subtitle,
+TextSize=13,
+FontFace=Font.new(aa.Font,Enum.FontWeight.Regular),
+TextXAlignment="Left",
+TextTruncate="AtEnd",
+BackgroundTransparency=1,
+Size=UDim2.new(1,-300,0,16),
+Position=UDim2.new(0,82,0,33),
+ThemeTag={
+TextColor3="Placeholder",
+},
+Parent=an,
+})
+
+
+
+
+local at=ae("TextLabel",{
+Text="0:00",
+TextSize=12,
+FontFace=Font.new(aa.Font,Enum.FontWeight.Medium),
+TextXAlignment="Left",
+BackgroundTransparency=1,
+Size=UDim2.new(0,40,0,14),
+Position=UDim2.new(0,82,0,54),
+ThemeTag={
+TextColor3="Placeholder",
+},
+Parent=an,
+})
+
+local au=ae("Frame",{
+Size=UDim2.new(1,-300,0,6),
+Position=UDim2.new(0,126,0,58),
+BackgroundTransparency=1,
+Parent=an,
+})
+
+aa.NewRoundFrame(99,"Squircle",{
+Name="TrackBg",
+Size=UDim2.new(1,0,1,0),
+ThemeTag={ImageColor3="Text"},
+ImageTransparency=0.78,
+Parent=au,
+})
+
+local av=aa.NewRoundFrame(99,"Squircle",{
+Name="TrackFill",
+Size=UDim2.new(0,0,1,0),
+ThemeTag={ImageColor3="Primary"},
+ImageTransparency=0,
+Parent=au,
+})
+
+local aw=aa.NewRoundFrame(99,"Squircle",{
+Name="Knob",
+Size=UDim2.new(0,11,0,11),
+Position=UDim2.new(0,0,0.5,0),
+AnchorPoint=Vector2.new(0.5,0.5),
+ThemeTag={ImageColor3="Primary"},
+ImageTransparency=0,
+Parent=au,
+})
+
+local ax=ae("TextLabel",{
+Text="0:00",
+TextSize=12,
+FontFace=Font.new(aa.Font,Enum.FontWeight.Medium),
+TextXAlignment="Right",
+BackgroundTransparency=1,
+Size=UDim2.new(0,44,0,14),
+Position=UDim2.new(1,-186,0,54),
+ThemeTag={
+TextColor3="Placeholder",
+},
+Parent=an,
+})
+
+
+
+
+local function makeControl(ay,az,aA)
+local aB=aA and 40 or 30
+local b=ae("TextButton",{
+Size=UDim2.new(0,aB,0,aB),
+Position=UDim2.new(1,az,0.5,0),
+AnchorPoint=Vector2.new(1,0.5),
+BackgroundTransparency=1,
+Text="",
+Parent=an,
+})
+
+local d=aa.NewRoundFrame(aA and 99 or 8,"Squircle",{
+Name="Bg",
+Size=UDim2.new(1,0,1,0),
+ThemeTag={
+ImageColor3=aA and"Text"or"Button",
+},
+ImageTransparency=aA and 0 or 1,
+Parent=b,
+})
+
+local f=aa.Icon(ay)
+local g=ae("ImageLabel",{
+Image=f[1],
+ImageRectSize=f[2].ImageRectSize,
+ImageRectOffset=f[2].ImageRectPosition,
+Size=UDim2.new(0,aA and 18 or 15,0,aA and 18 or 15),
+Position=UDim2.new(0.5,0,0.5,0),
+AnchorPoint=Vector2.new(0.5,0.5),
+BackgroundTransparency=1,
+ThemeTag={
+ImageColor3=aA and"Accent"or"Placeholder",
+},
+Parent=b,
+})
+
+b.MouseEnter:Connect(function()
+if not aA then
+af(d,0.12,{ImageTransparency=0.86}):Play()
+end
+end)
+b.MouseLeave:Connect(function()
+if not aA then
+af(d,0.12,{ImageTransparency=1}):Play()
+end
+end)
+
+return b,d,g
+end
+
+local ay,az,aA=makeControl("solar:repeat-bold",-206,false)
+local aB=makeControl("solar:skip-back-bold",-158,false)local
+b, d, f=makeControl("solar:pause-bold",-70,true)
+local g=makeControl("solar:skip-forward-bold",-126,false)
+
+am.UIElements.Container=an
+am.UIElements.Cover=ap
+am.UIElements.Title=ar
+am.UIElements.Subtitle=as
+am.UIElements.Elapsed=at
+am.UIElements.Duration=ax
+am.UIElements.TrackHolder=au
+am.UIElements.TrackFill=av
+am.UIElements.Knob=aw
+am.UIElements.LoopButton=ay
+am.UIElements.PrevButton=aB
+am.UIElements.PlayButton=b
+am.UIElements.NextButton=g
+am.ElementFrame=an
+
+local function formatTime(h)
+h=math.max(0,math.floor(tonumber(h)or 0))
+return string.format("%d:%02d",math.floor(h/60),h%60)
+end
+
+function am.SetTitle(h,j)
+am.Title=tostring(j or"")
+ar.Text=am.Title
+end
+
+function am.SetSubtitle(h,j)
+am.Subtitle=tostring(j or"")
+as.Text=am.Subtitle
+end
+
+function am.SetDuration(h,j)
+am.Duration=tonumber(j)or 0
+ax.Text=formatTime(am.Duration)
+end
+
+function am.SetPosition(h,j,l)
+am.Position=tonumber(j)or 0
+at.Text=formatTime(am.Position)
+local m=am.Duration>0
+and math.clamp(am.Position/am.Duration,0,1)
+or 0
+if l then
+av.Size=UDim2.new(m,0,1,0)
+aw.Position=UDim2.new(m,0,0.5,0)
+else
+af(av,0.15,{Size=UDim2.new(m,0,1,0)}):Play()
+af(aw,0.15,{Position=UDim2.new(m,0,0.5,0)}):Play()
+end
+end
+
+function am.SetPlaying(h,j)
+am.Playing=j==true
+local l=aa.Icon(am.Playing and"solar:pause-bold"or"solar:play-bold")
+f.Image=l[1]
+f.ImageRectSize=l[2].ImageRectSize
+f.ImageRectOffset=l[2].ImageRectPosition
+end
+
+function am.SetLoop(h,j)
+am.Loop=j==true
+aa.AddThemeObject(aA,{
+ImageColor3=am.Loop and"Primary"or"Placeholder",
+})
+az.ImageTransparency=am.Loop and 0.86 or 1
+end
+
+b.MouseButton1Click:Connect(function()
+am:SetPlaying(not am.Playing)
+if am.Callbacks.PlayPause then
+aa.SafeCallback(am.Callbacks.PlayPause,am.Playing)
+end
+end)
+aB.MouseButton1Click:Connect(function()
+if am.Callbacks.Prev then aa.SafeCallback(am.Callbacks.Prev)end
+end)
+g.MouseButton1Click:Connect(function()
+if am.Callbacks.Next then aa.SafeCallback(am.Callbacks.Next)end
+end)
+ay.MouseButton1Click:Connect(function()
+am:SetLoop(not am.Loop)
+if am.Callbacks.Loop then aa.SafeCallback(am.Callbacks.Loop,am.Loop)end
+end)
+
+au.InputBegan:Connect(function(h)
+if h.UserInputType~=Enum.UserInputType.MouseButton1
+and h.UserInputType~=Enum.UserInputType.Touch then
+return
+end
+local j=math.clamp(
+(h.Position.X-au.AbsolutePosition.X)/math.max(au.AbsoluteSize.X,1),
+0,1
+)
+am:SetPosition(j*am.Duration,true)
+if am.Callbacks.Seek then
+aa.SafeCallback(am.Callbacks.Seek,j)
+end
+end)
+
+am:SetDuration(am.Duration)
+am:SetPosition(am.Position,true)
+am:SetPlaying(am.Playing)
+am:SetLoop(am.Loop)
+
+return am.__type,am
+end
+
+return ah end function a._()
+
 return{
 Elements={
 Paragraph=a.load'C',
@@ -9932,6 +10943,11 @@ Divider=a.load'K',
 Space=a.load'S',
 Image=a.load'T',
 Group=a.load'U',
+ProgressBar=a.load'V',
+RailNav=a.load'W',
+TrackRow=a.load'X',
+TrackList=a.load'Y',
+MediaBar=a.load'Z',
 
 },
 Load=function(aa,ae,af,ah,aj,ak,al,am,an)
@@ -10056,7 +11072,7 @@ end
 end
 end
 end,
-}end function a.W()
+}end function a.aa()
 
 local aa=(cloneref or clonereference or function(aa)
 return aa
@@ -10496,7 +11512,7 @@ end
 
 
 
-local az=a.load'V'
+local az=a.load'_'
 
 az.Load(
 aq,
@@ -11098,7 +12114,7 @@ an.OnChangeFunc(ap)
 end
 end
 
-return an end function a.X()
+return an end function a.ab()
 
 local aa={}
 
@@ -11107,7 +12123,7 @@ local ae=a.load'c'
 local af=ae.New
 local ah=ae.Tween
 
-local aj=a.load'W'
+local aj=a.load'aa'
 
 function aa.New(ak,al,am,an,ao)
 local ap={
@@ -11276,7 +12292,7 @@ return ap
 end
 
 
-return aa end function a.Y()
+return aa end function a.ac()
 return{
 Tab="table-of-contents",
 Paragraph="type",
@@ -11288,7 +12304,7 @@ Input="text-cursor-input",
 Dropdown="chevrons-up-down",
 Code="terminal",
 Colorpicker="palette",
-}end function a.Z()
+}end function a.ad()
 local aa=(cloneref or clonereference or function(aa)
 return aa
 end)
@@ -11312,7 +12328,7 @@ Radius=22,
 Width=400,
 MaxHeight=380,
 
-Icons=a.load'Y',
+Icons=a.load'ac',
 }
 
 local ao=ah("TextBox",{
@@ -11823,7 +12839,7 @@ end)
 return an
 end
 
-return ae end function a._()
+return ae end function a.ae()
 
 
 
@@ -14109,8 +15125,8 @@ if au.OpenButton and typeof(au.OpenButton)=="table"then
 au:EditOpenButton(au.OpenButton)
 end
 
-local aF=a.load'W'
-local aG=a.load'X'
+local aF=a.load'aa'
+local aG=a.load'ab'
 local aH=aF.Init(au,at.WindUI,at.WindUI.TooltipGui)
 
 aH:OnChange(function(aI)
@@ -14579,7 +15595,7 @@ end
 end)
 
 if not au.HideSearchBar then
-local O=a.load'Z'
+local O=a.load'ad'
 local P=false
 
 local Q=ao("Search","search",au.UIElements.SideBarContainer,true)
@@ -14901,7 +15917,7 @@ aa:SetTheme"Dark"
 aa:SetLanguage(ao.Language)
 
 function aa.CreateWindow(av,aw)
-local ax=a.load'_'
+local ax=a.load'ae'
 
 if not ak:IsStudio()and writefile then
 if not isfolder"WindUI"then
