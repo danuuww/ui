@@ -10304,6 +10304,24 @@ SortOrder="LayoutOrder",
 local M=38
 local N=3
 
+
+
+
+
+
+local function playBgTween(O,P,Q,R)
+if O.BgTween then
+O.BgTween:Cancel()
+O.BgTween=nil
+end
+if R then
+O.BgTween=aj(P,0.12,{ImageTransparency=Q})
+O.BgTween:Play()
+else
+P.ImageTransparency=Q
+end
+end
+
 local function makeRailTab(O,P,Q,R)
 local S=ah("TextButton",{
 Name=O,
@@ -10339,14 +10357,16 @@ ThemeTag={TextColor3="Placeholder"},
 Parent=S,
 })
 
+local W={}
+
 S.MouseEnter:Connect(function()
 if v.Tab~=O then
-aj(T,0.12,{ImageTransparency=0.95}):Play()
+playBgTween(W,T,0.95,true)
 end
 end)
 S.MouseLeave:Connect(function()
 if v.Tab~=O then
-aj(T,0.12,{ImageTransparency=1}):Play()
+playBgTween(W,T,1,true)
 end
 end)
 
@@ -10357,6 +10377,7 @@ Bg=T,
 Icon=U,
 Label=V,
 Order=R,
+TweenHolder=W,
 }
 end
 
@@ -10394,33 +10415,43 @@ ImageTransparency=0.92,
 Parent=S,
 })
 
-local function moveIndicator(U,V)
-local W=(U.Order-1)*(M+N)
-local X=UDim2.new(0,0,0,W)
-if V then
-aj(T,0.22,{Position=X}):Play()
+local U
+
+local function moveIndicator(V,W)
+local X=(V.Order-1)*(M+N)
+local Y=UDim2.new(0,0,0,X)
+if U then
+U:Cancel()
+U=nil
+end
+if W then
+U=aj(T,0.22,{Position=Y})
+U:Play()
 else
-T.Position=X
+T.Position=Y
 end
 end
 
-local function updateRailVisuals(U)
-for V,W in ipairs(R)do
-local X=(v.Tab==W.Id)
-if X then
+local function updateRailVisuals(V)
+for W,X in ipairs(R)do
+local Y=(v.Tab==X.Id)
 
-W.Bg.ImageTransparency=1
-af.AddThemeObject(W.Label,{TextColor3="Text"})
-af.AddThemeObject(W.Icon,{ImageColor3="Text"})
+
+
+
+playBgTween(X.TweenHolder,X.Bg,1,false)
+if Y then
+af.AddThemeObject(X.Label,{TextColor3="Text"})
+af.AddThemeObject(X.Icon,{ImageColor3="Text"})
 else
-af.AddThemeObject(W.Label,{TextColor3="Placeholder"})
-af.AddThemeObject(W.Icon,{ImageColor3="Placeholder"})
+af.AddThemeObject(X.Label,{TextColor3="Placeholder"})
+af.AddThemeObject(X.Icon,{ImageColor3="Placeholder"})
 end
 end
-local V=(v.Tab==r and P)
+local W=(v.Tab==r and P)
 or(v.Tab==u and Q)
 or O
-moveIndicator(V,U)
+moveIndicator(W,V)
 end
 
 
@@ -10436,7 +10467,7 @@ Parent=H,
 
 
 
-local U=ah("Frame",{
+local V=ah("Frame",{
 Name="RightPane",
 Size=UDim2.new(1,-(ap+1),1,0),
 Position=UDim2.new(0,ap+1,0,0),
@@ -10445,7 +10476,7 @@ ClipsDescendants=true,
 Parent=H,
 })
 
-local V=ah("ScrollingFrame",{
+local W=ah("ScrollingFrame",{
 Name="ListScroll",
 Size=UDim2.new(1,0,1,0),
 BackgroundTransparency=1,
@@ -10456,7 +10487,7 @@ ThemeTag={ScrollBarImageColor3="Text"},
 CanvasSize=UDim2.new(0,0,0,0),
 AutomaticCanvasSize="Y",
 ScrollingDirection=Enum.ScrollingDirection.Y,
-Parent=U,
+Parent=V,
 },{
 ah("UIPadding",{
 PaddingTop=UDim.new(0,at),
@@ -10483,7 +10514,7 @@ ThemeTag={BackgroundColor3="Text"},
 Parent=G,
 })
 
-local W=ah("Frame",{
+local X=ah("Frame",{
 Name="BottomMediaBar",
 Size=UDim2.new(1,0,0,av),
 Position=UDim2.new(0,0,0,au+1),
@@ -10496,10 +10527,10 @@ Size=UDim2.new(1,0,1,0),
 BorderSizePixel=0,
 BackgroundTransparency=0.72,
 ThemeTag={BackgroundColor3="Background"},
-Parent=W,
+Parent=X,
 })
 
-local X=ah("TextLabel",{
+local Y=ah("TextLabel",{
 Text="Ready to play",
 TextSize=13,
 FontFace=Font.new(af.Font,Enum.FontWeight.SemiBold),
@@ -10511,18 +10542,18 @@ BackgroundTransparency=1,
 Size=UDim2.new(1,-(l+m),0,18),
 Position=UDim2.new(0,l,0,9),
 ThemeTag={TextColor3="Text"},
-Parent=W,
+Parent=X,
 })
-local Y=attachMarquee(X)
+local _=attachMarquee(Y)
 
-local _=ah("Frame",{
+local aC=ah("Frame",{
 Name="SeekTrack",
 
 
 Size=UDim2.new(1,-(l+m),0,22),
 Position=UDim2.new(0,l,0,24),
 BackgroundTransparency=1,
-Parent=W,
+Parent=X,
 })
 
 af.NewRoundFrame(99,"Squircle",{
@@ -10531,28 +10562,28 @@ Position=UDim2.new(0,0,0.5,0),
 AnchorPoint=Vector2.new(0,0.5),
 ThemeTag={ImageColor3="Text"},
 ImageTransparency=0.78,
-Parent=_,
+Parent=aC,
 })
 
-local aC=af.NewRoundFrame(99,"Squircle",{
+local aD=af.NewRoundFrame(99,"Squircle",{
 Size=UDim2.new(0,0,0,4),
 Position=UDim2.new(0,0,0.5,0),
 AnchorPoint=Vector2.new(0,0.5),
 ThemeTag={ImageColor3="Text"},
 ImageTransparency=0.05,
-Parent=_,
+Parent=aC,
 })
 
-local aD=af.NewRoundFrame(99,"Squircle",{
+local aE=af.NewRoundFrame(99,"Squircle",{
 Size=UDim2.new(0,10,0,10),
 Position=UDim2.new(0,0,0.5,0),
 AnchorPoint=Vector2.new(0.5,0.5),
 ThemeTag={ImageColor3="Text"},
 ImageTransparency=0,
-Parent=_,
+Parent=aC,
 })
 
-local aE=ah("TextLabel",{
+local aF=ah("TextLabel",{
 Text="0:00",
 TextSize=11,
 FontFace=Font.new(af.Font,Enum.FontWeight.Medium),
@@ -10561,10 +10592,10 @@ BackgroundTransparency=1,
 Size=UDim2.new(0,50,0,14),
 Position=UDim2.new(0,l,0,46),
 ThemeTag={TextColor3="Placeholder"},
-Parent=W,
+Parent=X,
 })
 
-local aF=ah("TextLabel",{
+local aG=ah("TextLabel",{
 Text="0:00",
 TextSize=11,
 FontFace=Font.new(af.Font,Enum.FontWeight.Medium),
@@ -10576,60 +10607,60 @@ Size=UDim2.new(0,50,0,14),
 Position=UDim2.new(1,-m,0,46),
 AnchorPoint=Vector2.new(1,0),
 ThemeTag={TextColor3="Placeholder"},
-Parent=W,
+Parent=X,
 })
 
-local function makeTransportBtn(aG,aH,aI)
-local aJ=aI and 36 or 26
-local aK=ah("TextButton",{
-Size=UDim2.new(0,aJ,0,aJ),
-Position=UDim2.new(1,aH,0.5,0),
+local function makeTransportBtn(aH,aI,aJ)
+local aK=aJ and 36 or 26
+local aL=ah("TextButton",{
+Size=UDim2.new(0,aK,0,aK),
+Position=UDim2.new(1,aI,0.5,0),
 AnchorPoint=Vector2.new(1,0.5),
 BackgroundTransparency=1,
 Text="",
 AutoButtonColor=false,
-Parent=W,
+Parent=X,
 })
 
-local aL=af.NewRoundFrame(aI and 99 or 7,"Squircle",{
+local aM=af.NewRoundFrame(aJ and 99 or 7,"Squircle",{
 Size=UDim2.new(1,0,1,0),
-ImageColor3=aI and Color3.new(1,1,1)or nil,
-ThemeTag=not aI and{ImageColor3="Text"}or nil,
-ImageTransparency=aI and 0 or 1,
-Parent=aK,
+ImageColor3=aJ and Color3.new(1,1,1)or nil,
+ThemeTag=not aJ and{ImageColor3="Text"}or nil,
+ImageTransparency=aJ and 0 or 1,
+Parent=aL,
 })
 
-local aM,aN,aO=resolveIcon(aG)
-local aP=ah("ImageLabel",{
-Image=aM,
-ImageRectSize=aN,
-ImageRectOffset=aO,
-Size=UDim2.new(0,aI and 15 or 13,0,aI and 15 or 13),
+local aN,aO,aP=resolveIcon(aH)
+local aQ=ah("ImageLabel",{
+Image=aN,
+ImageRectSize=aO,
+ImageRectOffset=aP,
+Size=UDim2.new(0,aJ and 15 or 13,0,aJ and 15 or 13),
 Position=UDim2.new(0.5,0,0.5,0),
 AnchorPoint=Vector2.new(0.5,0.5),
 BackgroundTransparency=1,
-ImageColor3=aI and Color3.fromRGB(18,12,12)or nil,
-ThemeTag=not aI and{ImageColor3="Text"}or nil,
-Parent=aK,
+ImageColor3=aJ and Color3.fromRGB(18,12,12)or nil,
+ThemeTag=not aJ and{ImageColor3="Text"}or nil,
+Parent=aL,
 })
 
-aK.MouseEnter:Connect(function()
-if not aI then aj(aL,0.12,{ImageTransparency=0.88}):Play()end
+aL.MouseEnter:Connect(function()
+if not aJ then aj(aM,0.12,{ImageTransparency=0.88}):Play()end
 end)
-aK.MouseLeave:Connect(function()
-if not aI then aj(aL,0.12,{ImageTransparency=1}):Play()end
+aL.MouseLeave:Connect(function()
+if not aJ then aj(aM,0.12,{ImageTransparency=1}):Play()end
 end)
 
-return{Button=aK,Bg=aL,Icon=aP}
+return{Button=aL,Bg=aM,Icon=aQ}
 end
 
 
 
-local aG=makeTransportBtn("repeat",h,false)
-local aH=makeTransportBtn("skip-back",g,false)
-local aI=makeTransportBtn("play",f,true)
-local aJ=makeTransportBtn("skip-forward",d,false)
-local aK=makeTransportBtn("shuffle",b,false)
+local aH=makeTransportBtn("repeat",h,false)
+local aI=makeTransportBtn("skip-back",g,false)
+local aJ=makeTransportBtn("play",f,true)
+local aK=makeTransportBtn("skip-forward",d,false)
+local aL=makeTransportBtn("shuffle",b,false)
 
 
 
@@ -10648,7 +10679,7 @@ local aK=makeTransportBtn("shuffle",b,false)
 
 
 
-local aL={
+local aM={
 "detect tempo[^)]*",
 "detect tempo",
 "piano cover[^)]*",
@@ -10666,119 +10697,119 @@ local aL={
 "with lyrics",
 }
 
-local function isNoisePhrase(aM)
-local aN=aM:lower()
-for aO,aP in ipairs(aL)do
-if aN:find(aP)then return true end
+local function isNoisePhrase(aN)
+local aO=aN:lower()
+for aP,aQ in ipairs(aM)do
+if aO:find(aQ)then return true end
 end
 return false
 end
 
 
 
-local function cleanSongTitle(aM)
-local aN=tostring(aM or"")
-local aO=true
-while aO do
-aO=false
-local aP,aQ=aN:match"^(.-)%s*[%(%[]([^%]%)]*)[]%)]%s*$"
-if aP and aQ and isNoisePhrase(aQ)then
-aN=aP
-aO=true
+local function cleanSongTitle(aN)
+local aO=tostring(aN or"")
+local aP=true
+while aP do
+aP=false
+local aQ,aR=aO:match"^(.-)%s*[%(%[]([^%]%)]*)[]%)]%s*$"
+if aQ and aR and isNoisePhrase(aR)then
+aO=aQ
+aP=true
 end
 end
-return(aN:gsub("%s+$",""))
+return(aO:gsub("%s+$",""))
 end
 
 
 
 
-local function deriveDescriptor(aM)
-local aN={}
-for aO in tostring(aM or""):gmatch"[%(%[]([^%]%)]*)[]%)]"do
-aN[#aN+1]=aO
+local function deriveDescriptor(aN)
+local aO={}
+for aP in tostring(aN or""):gmatch"[%(%[]([^%]%)]*)[]%)]"do
+aO[#aO+1]=aP
 end
-for aO=#aN,1,-1 do
-local aP=aN[aO]:gsub("^%s+",""):gsub("%s+$","")
-if aP~=""and not isNoisePhrase(aP)then
-return aP
+for aP=#aO,1,-1 do
+local aQ=aO[aP]:gsub("^%s+",""):gsub("%s+$","")
+if aQ~=""and not isNoisePhrase(aQ)then
+return aQ
 end
 end
 return nil
 end
 
-local function deriveArtist(aM)
-local aN=aM.Artist or aM.artist or aM.Subtitle or aM.subtitle
-if aN and aN~=""then return tostring(aN)end
+local function deriveArtist(aN)
+local aO=aN.Artist or aN.artist or aN.Subtitle or aN.subtitle
+if aO and aO~=""then return tostring(aO)end
 
-local aO=deriveDescriptor(aM.Title or aM.title)
-if aO then return aO end
+local aP=deriveDescriptor(aN.Title or aN.title)
+if aP then return aP end
 
 
-local aP={}
-local aQ=tonumber(aM.Bpm or aM.bpm)
-if aQ then aP[#aP+1]=aQ.." BPM"end
-local aR=aM.Genre or aM.genre
-if aR and aR~=""then aP[#aP+1]=tostring(aR)end
-if#aP>0 then return table.concat(aP,"  ·  ")end
+local aQ={}
+local aR=tonumber(aN.Bpm or aN.bpm)
+if aR then aQ[#aQ+1]=aR.." BPM"end
+local aS=aN.Genre or aN.genre
+if aS and aS~=""then aQ[#aQ+1]=tostring(aS)end
+if#aQ>0 then return table.concat(aQ,"  ·  ")end
 return""
 end
 
 
 
-local function deriveSeconds(aM)
-local aN=tonumber(aM.Seconds or aM.seconds)
-if aN and aN>0 then return aN end
+local function deriveSeconds(aN)
+local aO=tonumber(aN.Seconds or aN.seconds)
+if aO and aO>0 then return aO end
 
-local aO=aM.Events or aM.events or aM.ev
-if type(aO)=="table"then
-local aP=tonumber(aM.Bpm or aM.bpm)or 120
-local aQ=0
-for aR,aS in ipairs(aO)do
-if type(aS)=="table"and aS.t=="r"then
-aQ+=tonumber(aS.b)or 0
+local aP=aN.Events or aN.events or aN.ev
+if type(aP)=="table"then
+local aQ=tonumber(aN.Bpm or aN.bpm)or 120
+local aR=0
+for aS,aT in ipairs(aP)do
+if type(aT)=="table"and aT.t=="r"then
+aR+=tonumber(aT.b)or 0
 end
 end
-if aQ>0 then return aQ*60/aP end
+if aR>0 then return aR*60/aQ end
 end
 return 0
 end
 
-local aM=setmetatable({},{__mode="k"})
+local aN=setmetatable({},{__mode="k"})
 
-local function songMeta(aN)
-local aO=aM[aN]
-if aO then return aO end
+local function songMeta(aO)
+local aP=aN[aO]
+if aP then return aP end
 
-local aP=tostring(aN.Title or aN.title or"")
-local aQ=cleanSongTitle(aP)
-local aR=deriveArtist(aN)
-local aS=deriveSeconds(aN)
-local aT=aN.Duration or aN.DurationText or aN.dur
-local aU=""
-if aT and tostring(aT)~=""then
-aU=tostring(aT)
-elseif aS>0 then
-aU=formatTime(aS)
+local aQ=tostring(aO.Title or aO.title or"")
+local aR=cleanSongTitle(aQ)
+local aS=deriveArtist(aO)
+local aT=deriveSeconds(aO)
+local aU=aO.Duration or aO.DurationText or aO.dur
+local aV=""
+if aU and tostring(aU)~=""then
+aV=tostring(aU)
+elseif aT>0 then
+aV=formatTime(aT)
 end
 
-aO={
-Id=aN.Id or aN.id or aP,
-Title=aQ,
-Artist=aR,
-Seconds=aS,
-DurationText=aU,
+aP={
+Id=aO.Id or aO.id or aQ,
+Title=aR,
+Artist=aS,
+Seconds=aT,
+DurationText=aV,
 
 
-Blob=(aQ.." "..aR.." "..aP.." "..tostring(aN.Genre or aN.genre or"")):lower(),
+Blob=(aR.." "..aS.." "..aQ.." "..tostring(aO.Genre or aO.genre or"")):lower(),
 }
-aM[aN]=aO
-return aO
+aN[aO]=aP
+return aP
 end
 
-local function matchesQuery(aN,aO)
-if aO==""then return true end
-return songMeta(aN).Blob:find(aO,1,true)~=nil
+local function matchesQuery(aO,aP)
+if aP==""then return true end
+return songMeta(aO).Blob:find(aP,1,true)~=nil
 end
 
 
@@ -10790,15 +10821,15 @@ end
 
 
 
-local function makeHolder(aN,aO)
+local function makeHolder(aO,aP)
 return ah("Frame",{
-Name=aN,
+Name=aO,
 Size=UDim2.new(1,0,0,0),
 AutomaticSize="Y",
 BackgroundTransparency=1,
-LayoutOrder=aO,
+LayoutOrder=aP,
 Visible=false,
-Parent=V,
+Parent=W,
 },{
 ah("UIListLayout",{
 FillDirection="Vertical",
@@ -10808,160 +10839,187 @@ SortOrder="LayoutOrder",
 })
 end
 
-local aN=makeHolder("RecentView",1)
-local aO=makeHolder("PlaylistListView",2)
-local aP=makeHolder("SettingsView",4)
-local aQ=makeHolder("SearchView",5)
-local aR={}
-local aS={aN,aO,aP,aQ}
+local aO=makeHolder("RecentView",1)
+local aP=makeHolder("PlaylistListView",2)
+local aQ=makeHolder("SettingsView",4)
+local aR=makeHolder("SearchView",5)
+local aS={}
+local aT={aO,aP,aQ,aR}
 
-local function showHolder(aT)
-for aU,aV in ipairs(aS)do
-aV.Visible=(aV==aT)
+local function showHolder(aU)
+for aV,aW in ipairs(aT)do
+aW.Visible=(aW==aU)
 end
-for aU,aV in pairs(aR)do
-aV.Holder.Visible=(aV.Holder==aT)
+for aV,aW in pairs(aS)do
+aW.Holder.Visible=(aW.Holder==aU)
 end
-V.CanvasPosition=Vector2.zero
+W.CanvasPosition=Vector2.zero
 end
 
 
 
 
-local aT={}
 local aU={}
+local aV={}
 
-local function clearHolder(aV)
-local aW=aU[aV]
-if aW then
-for aX,aY in ipairs(aW)do
-local aZ=aT[aY.Id]
-if aZ then
-for a_=#aZ,1,-1 do
-if aZ[a_]==aY then table.remove(aZ,a_)end
+local function unregisterRow(aW)
+local aX=aU[aW.Id]
+if aX then
+for aY=#aX,1,-1 do
+if aX[aY]==aW then table.remove(aX,aY)end
 end
-if#aZ==0 then aT[aY.Id]=nil end
+if#aX==0 then aU[aW.Id]=nil end
 end
-end
-aU[aV]=nil
-end
-for aX,aY in ipairs(aV:GetChildren())do
-if not aY:IsA"UIListLayout"then
-aY:Destroy()
+local aY=aV[aW.Holder]
+if aY then
+for aZ=#aY,1,-1 do
+if aY[aZ]==aW then table.remove(aY,aZ)end
 end
 end
 end
 
-local function createEqualizer(aV)
-local aW=ah("Frame",{
+local function clearHolder(aW)
+local aX=aV[aW]
+if aX then
+for aY,aZ in ipairs(aX)do
+local a_=aU[aZ.Id]
+if a_ then
+for a0=#a_,1,-1 do
+if a_[a0]==aZ then table.remove(a_,a0)end
+end
+if#a_==0 then aU[aZ.Id]=nil end
+end
+end
+aV[aW]=nil
+end
+for aY,aZ in ipairs(aW:GetChildren())do
+if not aZ:IsA"UIListLayout"then
+aZ:Destroy()
+end
+end
+end
+
+local function createEqualizer(aW)
+local aX=ah("Frame",{
 Size=UDim2.new(0,22,0,16),
 Position=UDim2.new(1,-12,0.5,0),
 AnchorPoint=Vector2.new(1,0.5),
 BackgroundTransparency=1,
-Parent=aV,
-})
-for aX,aY in ipairs{7,14,10,6}do
-af.NewRoundFrame(99,"Squircle",{
-Size=UDim2.new(0,3,0,aY),
-Position=UDim2.new(0,(aX-1)*5,1,0),
-AnchorPoint=Vector2.new(0,1),
-ThemeTag={ImageColor3="Primary"},
-ImageTransparency=aX==4 and 0.55 or 0,
 Parent=aW,
 })
-end
-return aW
-end
-
-
-
-
-local function applyRowState(aV)
-local aW=(v.ActiveId~=nil and v.ActiveId==aV.Id)
-aV.Bg.ImageTransparency=aW and 0.88 or 1
-aV.ActiveCluster.Visible=aW
-aV.InactiveCluster.Visible=not aW
-
-local aX=aW and 34 or 10
-local aY=aW and 34 or 74
-aV.TitleClip.Position=UDim2.new(0,aX,0,4)
-aV.TitleClip.Size=UDim2.new(1,-(aX+aY),0,17)
-aV.SubClip.Position=UDim2.new(0,aX,0,21)
-aV.SubClip.Size=UDim2.new(1,-(aX+aY),0,14)
-
-if aW then
-local aZ,a_,a0=resolveIcon(v.Playing and"pause"or"play")
-aV.RingIcon.Image=aZ
-aV.RingIcon.ImageRectSize=a_
-aV.RingIcon.ImageRectOffset=a0
-else
-aV.TitleScroll.Halt()
-aV.SubScroll.Halt()
-end
-end
-
-local function setActiveId(aV)
-local aW=v.ActiveId
-v.ActiveId=aV
-if aW~=nil and aW~=aV and aT[aW]then
-for aX,aY in ipairs(aT[aW])do applyRowState(aY)end
-end
-if aV~=nil and aT[aV]then
-for aX,aY in ipairs(aT[aV])do applyRowState(aY)end
-end
-end
-
-local function buildSongRow(aV,aW,aX,aY,aZ)
-local a_=songMeta(aV)
-
-local a0=ah("TextButton",{
-Size=UDim2.new(1,0,0,ar),
-BackgroundTransparency=1,
-Text="",
-LayoutOrder=aZ,
-Parent=aY,
+for aY,aZ in ipairs{7,14,10,6}do
+af.NewRoundFrame(99,"Squircle",{
+Size=UDim2.new(0,3,0,aZ),
+Position=UDim2.new(0,(aY-1)*5,1,0),
+AnchorPoint=Vector2.new(0,1),
+ThemeTag={ImageColor3="Primary"},
+ImageTransparency=aY==4 and 0.55 or 0,
+Parent=aX,
 })
+end
+return aX
+end
 
 
 
-local a1=af.NewRoundFrame(18,"Squircle",{
-Size=UDim2.new(1,0,1,0),
-ThemeTag={ImageColor3="Text"},
-ImageTransparency=1,
-Parent=a0,
-})
 
-local a2=ah("Frame",{
+
+local function buildActiveCluster(aW)
+local aX=ah("Frame",{
 Size=UDim2.new(1,0,1,0),
 BackgroundTransparency=1,
-Visible=false,
-Parent=a0,
+Parent=aW.Row,
 })
-local a3=af.NewRoundFrame(99,"Squircle",{
+local aY=af.NewRoundFrame(99,"Squircle",{
 Size=UDim2.new(0,18,0,18),
 Position=UDim2.new(0,9,0.5,0),
 AnchorPoint=Vector2.new(0,0.5),
 ThemeTag={ImageColor3="Primary"},
 ImageTransparency=0.15,
-Parent=a2,
+Parent=aX,
 })
-local a4=ah("ImageLabel",{
+local aZ=ah("ImageLabel",{
 Size=UDim2.new(0,10,0,10),
 Position=UDim2.new(0.5,0,0.5,0),
 AnchorPoint=Vector2.new(0.5,0.5),
 BackgroundTransparency=1,
 ImageColor3=Color3.new(1,1,1),
-Parent=a3,
+Parent=aY,
 })
-createEqualizer(a2)
+createEqualizer(aX)
+aW.ActiveCluster=aX
+aW.RingIcon=aZ
+end
 
-local a5=ah("Frame",{
+
+
+local function applyRowState(aW)
+local aX=(v.ActiveId~=nil and v.ActiveId==aW.Id)
+playBgTween(aW,aW.Bg,aX and 0.88 or 1,false)
+if aX and not aW.ActiveCluster then
+buildActiveCluster(aW)
+end
+if aW.ActiveCluster then
+aW.ActiveCluster.Visible=aX
+end
+aW.InactiveCluster.Visible=not aX
+
+local aY=aX and 34 or 10
+local aZ=aX and 34 or 74
+aW.TitleClip.Position=UDim2.new(0,aY,0,4)
+aW.TitleClip.Size=UDim2.new(1,-(aY+aZ),0,17)
+aW.SubClip.Position=UDim2.new(0,aY,0,21)
+aW.SubClip.Size=UDim2.new(1,-(aY+aZ),0,14)
+
+if aX then
+local a_,a0,a1=resolveIcon(v.Playing and"pause"or"play")
+aW.RingIcon.Image=a_
+aW.RingIcon.ImageRectSize=a0
+aW.RingIcon.ImageRectOffset=a1
+else
+aW.TitleScroll.Halt()
+aW.SubScroll.Halt()
+end
+end
+
+local function setActiveId(aW)
+local aX=v.ActiveId
+v.ActiveId=aW
+if aX~=nil and aX~=aW and aU[aX]then
+for aY,aZ in ipairs(aU[aX])do applyRowState(aZ)end
+end
+if aW~=nil and aU[aW]then
+for aY,aZ in ipairs(aU[aW])do applyRowState(aZ)end
+end
+end
+
+local function buildSongRow(aW,aX,aY,aZ,a_)
+local a0=songMeta(aW)
+
+local a1=ah("TextButton",{
+Size=UDim2.new(1,0,0,ar),
+BackgroundTransparency=1,
+Text="",
+LayoutOrder=a_,
+Parent=aZ,
+})
+
+
+
+local a2=af.NewRoundFrame(18,"Squircle",{
+Size=UDim2.new(1,0,1,0),
+ThemeTag={ImageColor3="Text"},
+ImageTransparency=1,
+Parent=a1,
+})
+
+local a3=ah("Frame",{
 Size=UDim2.new(1,0,1,0),
 BackgroundTransparency=1,
-Parent=a0,
+Parent=a1,
 })
 ah("TextLabel",{
-Text=a_.DurationText,
+Text=a0.DurationText,
 TextSize=12,
 FontFace=Font.new(af.Font,Enum.FontWeight.Medium),
 TextXAlignment="Right",
@@ -10970,25 +11028,25 @@ BackgroundTransparency=1,
 Size=UDim2.new(0,34,1,0),
 Position=UDim2.new(1,-70,0,0),
 ThemeTag={TextColor3="Placeholder"},
-Parent=a5,
+Parent=a3,
 })
 
-local a6=ah("TextButton",{
+local a4=ah("TextButton",{
 Size=UDim2.new(0,22,0,22),
 Position=UDim2.new(1,-30,0.5,0),
 AnchorPoint=Vector2.new(0,0.5),
 BackgroundTransparency=1,
 Text="",
 AutoButtonColor=false,
-Parent=a5,
+Parent=a3,
 })
 af.NewRoundFrame(6,"Squircle",{
 Size=UDim2.new(1,0,1,0),
 ThemeTag={ImageColor3="Text"},
 ImageTransparency=0.88,
-Parent=a6,
+Parent=a4,
 })
-makeThemedIcon(a6,"play",9,"Text",0,0,Vector2.new(0.5,0.5))
+makeThemedIcon(a4,"play",9,"Text",0,0,Vector2.new(0.5,0.5))
 
 ah("Frame",{
 Size=UDim2.new(1,-16,0,1),
@@ -10996,14 +11054,14 @@ Position=UDim2.new(0,8,1,0),
 BorderSizePixel=0,
 BackgroundTransparency=0.93,
 ThemeTag={BackgroundColor3="Text"},
-Parent=a5,
+Parent=a3,
 })
 
 
 
 
-local a7=ah("TextLabel",{
-Text=a_.Title,
+local a5=ah("TextLabel",{
+Text=a0.Title,
 TextSize=13,
 FontFace=Font.new(af.Font,Enum.FontWeight.SemiBold),
 TextXAlignment="Left",
@@ -11012,15 +11070,15 @@ BackgroundTransparency=1,
 Size=UDim2.new(1,-84,0,17),
 Position=UDim2.new(0,10,0,4),
 ThemeTag={TextColor3="Text"},
-Parent=a0,
+Parent=a1,
 })
 
 
 
-local a8=attachMarquee(a7)
+local a6=attachMarquee(a5)
 
-local a9=ah("TextLabel",{
-Text=a_.Artist,
+local a7=ah("TextLabel",{
+Text=a0.Artist,
 TextSize=11,
 FontFace=Font.new(af.Font,Enum.FontWeight.Regular),
 TextXAlignment="Left",
@@ -11029,208 +11087,230 @@ BackgroundTransparency=1,
 Size=UDim2.new(1,-84,0,14),
 Position=UDim2.new(0,10,0,21),
 ThemeTag={TextColor3="Placeholder"},
-Parent=a0,
+Parent=a1,
 })
-local ba=attachMarquee(a9)
+local a8=attachMarquee(a7)
 
-local bb={
-Id=a_.Id,
-Song=aV,
-Holder=aY,
-Row=a0,
-Bg=a1,
-ActiveCluster=a2,
-InactiveCluster=a5,
-RingIcon=a4,
-TitleClip=a8.Clip,
-SubClip=ba.Clip,
-TitleScroll=a8,
-SubScroll=ba,
+local a9={
+Id=a0.Id,
+Song=aW,
+Index=aX,
+ListRef=aY,
+Holder=aZ,
+Row=a1,
+Bg=a2,
+BgTween=nil,
+ActiveCluster=nil,
+RingIcon=nil,
+InactiveCluster=a3,
+TitleClip=a6.Clip,
+SubClip=a8.Clip,
+TitleScroll=a6,
+SubScroll=a8,
 }
 
-local bc=aT[bb.Id]
-if not bc then
-bc={}
-aT[bb.Id]=bc
+local ba=aU[a9.Id]
+if not ba then
+ba={}
+aU[a9.Id]=ba
 end
-bc[#bc+1]=bb
+ba[#ba+1]=a9
 
-local bd=aU[aY]
-if not bd then
-bd={}
-aU[aY]=bd
+local bb=aV[aZ]
+if not bb then
+bb={}
+aV[aZ]=bb
 end
-bd[#bd+1]=bb
+bb[#bb+1]=a9
 
-a6.MouseButton1Click:Connect(function()
-v:PlaySong(aV,aW,aX)
+a4.MouseButton1Click:Connect(function()
+v:PlaySong(aW,a9.Index,a9.ListRef)
 end)
-a0.MouseEnter:Connect(function()
-if v.ActiveId~=bb.Id then aj(a1,0.12,{ImageTransparency=0.94}):Play()end
+a1.MouseEnter:Connect(function()
+if v.ActiveId~=a9.Id then playBgTween(a9,a2,0.94,true)end
+a6.Start()
 a8.Start()
-ba.Start()
 end)
-a0.MouseLeave:Connect(function()
-if v.ActiveId~=bb.Id then aj(a1,0.12,{ImageTransparency=1}):Play()end
+a1.MouseLeave:Connect(function()
+if v.ActiveId~=a9.Id then playBgTween(a9,a2,1,true)end
+a6.Halt()
 a8.Halt()
-ba.Halt()
 end)
-a0.MouseButton1Click:Connect(function()
-v:PlaySong(aV,aW,aX)
+a1.MouseButton1Click:Connect(function()
+v:PlaySong(aW,a9.Index,a9.ListRef)
 end)
 
-applyRowState(bb)
-return bb
+applyRowState(a9)
+return a9
 end
 
 
 
 
-local function buildPage(aV)
-local aW=aV.Songs
-local aX=aV.Rendered==0 and v.RenderLimit or v.RenderStep
-local aY=math.min(#aW,aV.Rendered+aX)
-for aZ=aV.Rendered+1,aY do
-aV.Order+=1
-buildSongRow(aW[aZ],aZ,aV.ListRef,aV.Holder,aV.Order)
-end
-aV.Rendered=aY
 
-if aV.MoreBtn then
-local aZ=#aW-aV.Rendered
-aV.MoreBtn.Visible=aZ>0
-if aZ>0 then
-aV.MoreLabel.Text=("Show %d more"):format(math.min(aZ,v.RenderStep))
-aV.Order+=1
-aV.MoreBtn.LayoutOrder=aV.Order
+
+
+local aW={}
+
+local function buildBatch(aX,aY)
+local aZ=aX.Songs
+local a_=math.min(#aZ,aX.Rendered+aY)
+for a0=aX.Rendered+1,a_ do
+aX.Order+=1
+buildSongRow(aZ[a0],a0,aX.ListRef,aX.Holder,aX.Order)
 end
-end
+aX.Rendered=a_
 end
 
-local function renderSongList(aV,aW,aX,aY)
-clearHolder(aV)
-local aZ={
-Holder=aV,
-Songs=aW or{},
-ListRef=aX or aW,
+local function renderSongList(aX,aY,aZ,a_)
+clearHolder(aX)
+local a0={
+Holder=aX,
+Songs=aY or{},
+ListRef=aZ or aY,
 Rendered=0,
 Order=0,
 }
+aW[aX]=a0
 
-if aY then
-aZ.Order+=1
-local a_=ah("TextButton",{
+if a_ then
+a0.Order+=1
+local a1=ah("TextButton",{
 Size=UDim2.new(1,0,0,28),
 BackgroundTransparency=1,
 Text="",
-LayoutOrder=aZ.Order,
-Parent=aV,
+LayoutOrder=a0.Order,
+Parent=aX,
 })
+local a2=makeThemedIcon(a1,"solar:alt-arrow-left-bold",14,"Primary",6,0,Vector2.new(0,0.5))
+a2.Position=UDim2.new(0,6,0.5,0)
 ah("TextLabel",{
-Text="<  "..tostring(aY),
+Text=tostring(a_),
 TextSize=12,
 FontFace=Font.new(af.Font,Enum.FontWeight.SemiBold),
 TextXAlignment="Left",
 TextTruncate="AtEnd",
 BackgroundTransparency=1,
-Size=UDim2.new(1,-12,1,0),
-Position=UDim2.new(0,8,0,0),
+Size=UDim2.new(1,-32,1,0),
+Position=UDim2.new(0,26,0,0),
 ThemeTag={TextColor3="Primary"},
-Parent=a_,
+Parent=a1,
 })
-a_.MouseButton1Click:Connect(function()
+a1.MouseButton1Click:Connect(function()
 v.SelectedPlaylist=nil
-showHolder(aO)
+showHolder(aP)
 end)
 end
 
-if#aZ.Songs==0 then
-aZ.Order+=1
+if#a0.Songs==0 then
+a0.Order+=1
 ah("TextLabel",{
 Text="No songs found",
 TextSize=13,
 FontFace=Font.new(af.Font,Enum.FontWeight.Medium),
 BackgroundTransparency=1,
 Size=UDim2.new(1,0,0,40),
-LayoutOrder=aZ.Order,
+LayoutOrder=a0.Order,
 ThemeTag={TextColor3="Placeholder"},
-Parent=aV,
+Parent=aX,
 })
-return aZ
+return a0
 end
 
-local a_=ah("TextButton",{
-Size=UDim2.new(1,0,0,30),
-BackgroundTransparency=1,
-Text="",
-Parent=aV,
-})
-local a0=ah("TextLabel",{
-TextSize=12,
-FontFace=Font.new(af.Font,Enum.FontWeight.SemiBold),
-TextXAlignment="Center",
-BackgroundTransparency=1,
-Size=UDim2.new(1,0,1,0),
-ThemeTag={TextColor3="Primary"},
-Parent=a_,
-})
-aZ.MoreBtn=a_
-aZ.MoreLabel=a0
-a_.MouseButton1Click:Connect(function()
-buildPage(aZ)
+buildBatch(a0,v.RenderLimit)
+if a0.Rendered<#a0.Songs then
+task.spawn(function()
+while a0.Rendered<#a0.Songs do
+task.wait()
+if aW[aX]~=a0 then return end
+buildBatch(a0,v.RenderStep)
+end
 end)
-
-buildPage(aZ)
-return aZ
+end
+return a0
 end
 
 
 
+
+local aX={}
+local aY
 
 local function renderRecent()
-clearHolder(aN)
+clearHolder(aO)
+aX={}
+aY=nil
 if#v.Recent==0 then
-ah("TextLabel",{
+aY=ah("TextLabel",{
 Text="No songs played yet",
 TextSize=13,
 FontFace=Font.new(af.Font,Enum.FontWeight.Medium),
 BackgroundTransparency=1,
 Size=UDim2.new(1,0,0,40),
 ThemeTag={TextColor3="Placeholder"},
-Parent=aN,
+Parent=aO,
 })
 return
 end
-for aV,aW in ipairs(v.Recent)do
-buildSongRow(aW,aV,v.Recent,aN,aV)
+for aZ,a_ in ipairs(v.Recent)do
+aX[songMeta(a_).Id]=buildSongRow(a_,aZ,v.Recent,aO,aZ)
 end
 end
 
-local function pushRecent(aV)
-local aW=songMeta(aV).Id
-for aX=#v.Recent,1,-1 do
-if songMeta(v.Recent[aX]).Id==aW then
-table.remove(v.Recent,aX)
+
+
+
+
+local function syncRecentHolder()
+if aY then
+aY:Destroy()
+aY=nil
+end
+local aZ={}
+for a_,a0 in ipairs(v.Recent)do
+local a1=songMeta(a0).Id
+aZ[a1]=true
+local a2=aX[a1]
+if a2 then
+a2.Index=a_
+a2.ListRef=v.Recent
+a2.Row.LayoutOrder=a_
+else
+aX[a1]=buildSongRow(a0,a_,v.Recent,aO,a_)
 end
 end
-table.insert(v.Recent,1,aV)
+for a_,a0 in pairs(aX)do
+if not aZ[a_]then
+unregisterRow(a0)
+a0.Row:Destroy()
+aX[a_]=nil
+end
+end
+end
+
+local function pushRecent(aZ)
+local a_=songMeta(aZ).Id
+for a0=#v.Recent,1,-1 do
+if songMeta(v.Recent[a0]).Id==a_ then
+table.remove(v.Recent,a0)
+end
+end
+table.insert(v.Recent,1,aZ)
 while#v.Recent>v.RecentLimit do
 table.remove(v.Recent)
 end
-
-
-renderRecent()
+syncRecentHolder()
 end
 
 
 
 
-local aV
+local aZ
 
 local function renderPlaylistList()
-clearHolder(aO)
-local aW=v.Playlists or{}
-if#aW==0 then
+clearHolder(aP)
+local a_=v.Playlists or{}
+if#a_==0 then
 ah("TextLabel",{
 Text="No playlists yet",
 TextSize=13,
@@ -11238,48 +11318,50 @@ FontFace=Font.new(af.Font,Enum.FontWeight.Medium),
 BackgroundTransparency=1,
 Size=UDim2.new(1,0,0,40),
 ThemeTag={TextColor3="Placeholder"},
-Parent=aO,
+Parent=aP,
 })
 return
 end
 
-for aX,aY in ipairs(aW)do
-local aZ=aY.Name or tostring(aY)
-local a_=aY.Songs or{}
+for a0,a1 in ipairs(a_)do
+local a2=a1.Name or tostring(a1)
+local a3=a1.Songs or{}
 
-local a0=ah("TextButton",{
-Size=UDim2.new(1,0,0,ar),
+
+
+local a4=ah("TextButton",{
+Size=UDim2.new(1,0,0,33),
 BackgroundTransparency=1,
 Text="",
-LayoutOrder=aX,
-Parent=aO,
+LayoutOrder=a0,
+Parent=aP,
 })
 
-local a1=af.NewRoundFrame(8,"Squircle",{
+local a5=af.NewRoundFrame(8,"Squircle",{
 Size=UDim2.new(1,0,1,0),
 ThemeTag={ImageColor3="Text"},
 ImageTransparency=1,
-Parent=a0,
+Parent=a4,
 })
 
-local a2=makeThemedIcon(a0,"folder",15,"Primary",10,0,Vector2.new(0,0.5))
-a2.Position=UDim2.new(0,10,0.5,0)
+local a6=makeThemedIcon(a4,"folder",14,"Primary",9,0,Vector2.new(0,0.5))
+a6.Position=UDim2.new(0,9,0.5,0)
 
 ah("TextLabel",{
-Text=aZ,
+Text=a2,
 TextSize=13,
 FontFace=Font.new(af.Font,Enum.FontWeight.SemiBold),
 TextXAlignment="Left",
 TextTruncate="AtEnd",
 BackgroundTransparency=1,
 Size=UDim2.new(1,-100,1,0),
-Position=UDim2.new(0,32,0,0),
+Position=UDim2.new(0,30,0,0),
 ThemeTag={TextColor3="Text"},
-Parent=a0,
+Parent=a4,
 })
 
 ah("TextLabel",{
-Text=tostring(#a_).." songs",
+Text=tostring(#a3).." songs",
 TextSize=11,
 FontFace=Font.new(af.Font,Enum.FontWeight.Regular),
 TextXAlignment="Right",
@@ -11287,17 +11369,19 @@ BackgroundTransparency=1,
 Size=UDim2.new(0,60,1,0),
 Position=UDim2.new(1,-68,0,0),
 ThemeTag={TextColor3="Placeholder"},
-Parent=a0,
+Parent=a4,
 })
 
-a0.MouseEnter:Connect(function()
-aj(a1,0.12,{ImageTransparency=0.93}):Play()
+local a7={}
+a4.MouseEnter:Connect(function()
+playBgTween(a7,a5,0.93,true)
 end)
-a0.MouseLeave:Connect(function()
-aj(a1,0.12,{ImageTransparency=1}):Play()
+a4.MouseLeave:Connect(function()
+playBgTween(a7,a5,1,true)
 end)
-a0.MouseButton1Click:Connect(function()
-aV(aZ)
+a4.MouseButton1Click:Connect(function()
+playBgTween(a7,a5,1,false)
+aZ(a2)
 end)
 end
 end
@@ -11306,53 +11390,53 @@ end
 
 
 
-function aV(aW)
-v.SelectedPlaylist=aW
-local aX={}
-for aY,aZ in ipairs(v.Playlists or{})do
-if(aZ.Name or tostring(aZ))==aW then
-aX=aZ.Songs or{}
+function aZ(a_)
+v.SelectedPlaylist=a_
+local a0={}
+for a1,a2 in ipairs(v.Playlists or{})do
+if(a2.Name or tostring(a2))==a_ then
+a0=a2.Songs or{}
 break
 end
 end
 
-local aY=aR[aW]
-if not aY then
-aY={Holder=makeHolder("Playlist_"..aW,3)}
-aR[aW]=aY
+local a1=aS[a_]
+if not a1 then
+a1={Holder=makeHolder("Playlist_"..a_,3)}
+aS[a_]=a1
 end
-if aY.SongsRef~=aX then
-aY.SongsRef=aX
-aY.State=renderSongList(aY.Holder,aX,aX,aW)
+if a1.SongsRef~=a0 then
+a1.SongsRef=a0
+a1.State=renderSongList(a1.Holder,a0,a0,a_)
 end
-showHolder(aY.Holder)
+showHolder(a1.Holder)
 end
 
 local function renderSearch()
-local aW=v.SearchQuery
-local aX={}
-for aY,aZ in ipairs(v.Songs or{})do
-if matchesQuery(aZ,aW)then
-aX[#aX+1]=aZ
+local a_=v.SearchQuery
+local a0={}
+for a1,a2 in ipairs(v.Songs or{})do
+if matchesQuery(a2,a_)then
+a0[#a0+1]=a2
 end
 end
-renderSongList(aQ,aX,aX,nil)
+renderSongList(aR,a0,a0,nil)
 end
 
 local function showTabHolder()
 if v.Tab==u then
-showHolder(aP)
-elseif v.SearchQuery~=""then
 showHolder(aQ)
+elseif v.SearchQuery~=""then
+showHolder(aR)
 elseif v.Tab==r then
 if v.SelectedPlaylist then
-aV(v.SelectedPlaylist)
+aZ(v.SelectedPlaylist)
+else
+showHolder(aP)
+end
 else
 showHolder(aO)
 end
-else
-showHolder(aN)
-end
 end
 
 
@@ -11360,42 +11444,42 @@ end
 
 
 
-local aW={
+local a_={
 SongTitle="",
 SongUrl="",
 }
 
-local function makeSettingLabel(aX,aY,aZ,a_,a0,a1)
+local function makeSettingLabel(a0,a1,a2,a3,a4,a5)
 return ah("TextLabel",{
-Text=aY,
-TextSize=a_ or 11,
-FontFace=Font.new(af.Font,a0 or Enum.FontWeight.Medium),
+Text=a1,
+TextSize=a3 or 11,
+FontFace=Font.new(af.Font,a4 or Enum.FontWeight.Medium),
 TextXAlignment="Left",
 TextTruncate="AtEnd",
 BackgroundTransparency=1,
 Size=UDim2.new(1,0,0,14),
-Position=UDim2.new(0,0,0,aZ),
-ThemeTag={TextColor3=a1 or"Placeholder"},
-Parent=aX,
+Position=UDim2.new(0,0,0,a2),
+ThemeTag={TextColor3=a5 or"Placeholder"},
+Parent=a0,
 })
 end
 
-local function makeSettingInput(aX,aY,aZ,a_)
-local a0=ah("Frame",{
+local function makeSettingInput(a0,a1,a2,a3)
+local a4=ah("Frame",{
 Size=UDim2.new(1,0,0,26),
-Position=UDim2.new(0,0,0,aZ),
+Position=UDim2.new(0,0,0,a2),
 BackgroundTransparency=1,
-Parent=aX,
+Parent=a0,
 })
 af.NewRoundFrame(7,"Squircle",{
 Size=UDim2.new(1,0,1,0),
 ThemeTag={ImageColor3="Text"},
 ImageTransparency=0.94,
-Parent=a0,
+Parent=a4,
 })
-local a1=ah("TextBox",{
+local a5=ah("TextBox",{
 Text="",
-PlaceholderText=aY,
+PlaceholderText=a1,
 TextSize=12,
 FontFace=Font.new(af.Font,Enum.FontWeight.Regular),
 TextXAlignment="Left",
@@ -11408,80 +11492,80 @@ ThemeTag={
 TextColor3="Text",
 PlaceholderColor3="Placeholder",
 },
-Parent=a0,
+Parent=a4,
 })
-a1:GetPropertyChangedSignal"Text":Connect(function()
-a_(tostring(a1.Text or""))
+a5:GetPropertyChangedSignal"Text":Connect(function()
+a3(tostring(a5.Text or""))
 end)
-return a1
+return a5
 end
 
-local function makeSettingToggle(aX,aY,aZ,a_,a0)
+local function makeSettingToggle(a0,a1,a2,a3,a4)
 
 
-local a1=ah("TextButton",{
+local a5=ah("TextButton",{
 Size=UDim2.new(1,0,0,26),
-Position=UDim2.new(0,0,0,aZ),
+Position=UDim2.new(0,0,0,a2),
 BackgroundTransparency=1,
 Text="",
 AutoButtonColor=false,
-Parent=aX,
+Parent=a0,
 })
 
-local a2=a_==true
+local a6=a3==true
 
 ah("TextLabel",{
-Text=aY,
+Text=a1,
 TextSize=12,
 FontFace=Font.new(af.Font,Enum.FontWeight.Medium),
 TextXAlignment="Left",
 BackgroundTransparency=1,
 Size=UDim2.new(1,-40,1,0),
 ThemeTag={TextColor3="Text"},
-Parent=a1,
+Parent=a5,
 })
 
-local a3=af.NewRoundFrame(99,"Squircle",{
+local a7=af.NewRoundFrame(99,"Squircle",{
 Size=UDim2.new(0,28,0,15),
 Position=UDim2.new(1,0,0.5,0),
 AnchorPoint=Vector2.new(1,0.5),
-ThemeTag={ImageColor3=a2 and"Primary"or"Text"},
-ImageTransparency=a2 and 0.15 or 0.80,
-Parent=a1,
+ThemeTag={ImageColor3=a6 and"Primary"or"Text"},
+ImageTransparency=a6 and 0.15 or 0.80,
+Parent=a5,
 })
 
-local a4=af.NewRoundFrame(99,"Squircle",{
+local a8=af.NewRoundFrame(99,"Squircle",{
 Size=UDim2.new(0,11,0,11),
-Position=UDim2.new(a2 and 1 or 0,a2 and-2 or 2,0.5,0),
-AnchorPoint=Vector2.new(a2 and 1 or 0,0.5),
+Position=UDim2.new(a6 and 1 or 0,a6 and-2 or 2,0.5,0),
+AnchorPoint=Vector2.new(a6 and 1 or 0,0.5),
 ImageColor3=Color3.new(1,1,1),
-Parent=a3,
+Parent=a7,
 })
 
 local function apply()
-af.AddThemeObject(a3,{ImageColor3=a2 and"Primary"or"Text"})
-a3.ImageTransparency=a2 and 0.15 or 0.80
-local a5=a2 and UDim2.new(1,-2,0.5,0)or UDim2.new(0,2,0.5,0)
-local a6=a2 and Vector2.new(1,0.5)or Vector2.new(0,0.5)
-a4.AnchorPoint=a6
-aj(a4,0.16,{Position=a5}):Play()
+af.AddThemeObject(a7,{ImageColor3=a6 and"Primary"or"Text"})
+a7.ImageTransparency=a6 and 0.15 or 0.80
+local a9=a6 and UDim2.new(1,-2,0.5,0)or UDim2.new(0,2,0.5,0)
+local ba=a6 and Vector2.new(1,0.5)or Vector2.new(0,0.5)
+a8.AnchorPoint=ba
+aj(a8,0.16,{Position=a9}):Play()
 end
 
-a1.MouseButton1Click:Connect(function()
-a2=not a2
+a5.MouseButton1Click:Connect(function()
+a6=not a6
 apply()
-if a0 then a0(a2)end
+if a4 then a4(a6)end
 end)
 
-return a1
+return a5
 end
 
 local function buildSettings()
-local aX=ah("Frame",{
+local a0=ah("Frame",{
 Size=UDim2.new(1,0,0,0),
 AutomaticSize="Y",
 BackgroundTransparency=1,
-Parent=aP,
+Parent=aQ,
 },{
 ah("UIListLayout",{
 FillDirection="Vertical",
@@ -11491,12 +11575,12 @@ SortOrder="LayoutOrder",
 })
 
 
-local aY=ah("Frame",{
+local a1=ah("Frame",{
 Size=UDim2.new(1,0,0,0),
 AutomaticSize="Y",
 BackgroundTransparency=1,
 LayoutOrder=1,
-Parent=aX,
+Parent=a0,
 },{
 ah("UIListLayout",{
 FillDirection="Vertical",
@@ -11505,36 +11589,36 @@ SortOrder="LayoutOrder",
 }),
 })
 
-makeSettingLabel(aY,"ADD SONG",0,10,Enum.FontWeight.SemiBold,"Primary").LayoutOrder=1
+makeSettingLabel(a1,"ADD SONG",0,10,Enum.FontWeight.SemiBold,"Primary").LayoutOrder=1
 
-local aZ=makeSettingInput(aY,"Song title",0,function(aZ)
-aW.SongTitle=aZ
+local a2=makeSettingInput(a1,"Song title",0,function(a2)
+a_.SongTitle=a2
 end)
-aZ.LayoutOrder=2
+a2.LayoutOrder=2
 
-local a_=makeSettingInput(aY,"Paste MIDI2LUA or piano code",0,function(a_)
-aW.SongUrl=a_
+local a3=makeSettingInput(a1,"Paste MIDI2LUA or piano code",0,function(a3)
+a_.SongUrl=a3
 end)
-a_.LayoutOrder=3
+a3.LayoutOrder=3
 
-local a0=ah("Frame",{
+local a4=ah("Frame",{
 Size=UDim2.new(1,0,0,26),
 BackgroundTransparency=1,
 LayoutOrder=4,
-Parent=aY,
+Parent=a1,
 })
 
-local a1=ah("TextButton",{
+local a5=ah("TextButton",{
 Size=UDim2.new(0,96,1,0),
 BackgroundTransparency=1,
 Text="",
-Parent=a0,
+Parent=a4,
 })
 af.NewRoundFrame(7,"Squircle",{
 Size=UDim2.new(1,0,1,0),
 ThemeTag={ImageColor3="Primary"},
 ImageTransparency=0.10,
-Parent=a1,
+Parent=a5,
 })
 ah("TextLabel",{
 Text="Add Song",
@@ -11543,41 +11627,41 @@ FontFace=Font.new(af.Font,Enum.FontWeight.SemiBold),
 BackgroundTransparency=1,
 Size=UDim2.new(1,0,1,0),
 ThemeTag={TextColor3="Text"},
-Parent=a1,
+Parent=a5,
 })
-a1.MouseButton1Click:Connect(function()
-local a2=aW.SongTitle:gsub("^%s+",""):gsub("%s+$","")
-local a3=aW.SongUrl:gsub("^%s+",""):gsub("%s+$","")
-if a2==""or a3==""then return end
-local a4={
-Id="custom:"..a2,
-Title=a2,
+a5.MouseButton1Click:Connect(function()
+local a6=a_.SongTitle:gsub("^%s+",""):gsub("%s+$","")
+local a7=a_.SongUrl:gsub("^%s+",""):gsub("%s+$","")
+if a6==""or a7==""then return end
+local a8={
+Id="custom:"..a6,
+Title=a6,
 Subtitle="",
 Duration="-",
 Seconds=0,
-Code=a3,
+Code=a7,
 }
 
 
 
-table.insert(v.Songs,a4)
+table.insert(v.Songs,a8)
 if v.SearchQuery~=""then renderSearch()end
-aZ.Text=""
-a_.Text=""
-aW.SongTitle=""
-aW.SongUrl=""
+a2.Text=""
+a3.Text=""
+a_.SongTitle=""
+a_.SongUrl=""
 if v.Callbacks.OnAddSong then
-af.SafeCallback(v.Callbacks.OnAddSong,a4)
+af.SafeCallback(v.Callbacks.OnAddSong,a8)
 end
 end)
 
 
-local a2=ah("Frame",{
+local a6=ah("Frame",{
 Size=UDim2.new(1,0,0,0),
 AutomaticSize="Y",
 BackgroundTransparency=1,
 LayoutOrder=2,
-Parent=aX,
+Parent=a0,
 },{
 ah("UIListLayout",{
 FillDirection="Vertical",
@@ -11586,21 +11670,21 @@ SortOrder="LayoutOrder",
 }),
 })
 
-local a3=makeSettingLabel(a2,"PLAYBACK",0,10,Enum.FontWeight.SemiBold,"Primary")
-a3.LayoutOrder=1
-a3.Size=UDim2.new(1,0,0,18)
+local a7=makeSettingLabel(a6,"PLAYBACK",0,10,Enum.FontWeight.SemiBold,"Primary")
+a7.LayoutOrder=1
+a7.Size=UDim2.new(1,0,0,18)
 
-makeSettingToggle(a2,"Humanize timing",0,v.Humanize,function(a4)
-v.Humanize=a4
+makeSettingToggle(a6,"Humanize timing",0,v.Humanize,function(a8)
+v.Humanize=a8
 if v.Callbacks.OnSettingChange then
-af.SafeCallback(v.Callbacks.OnSettingChange,"humanize",a4)
+af.SafeCallback(v.Callbacks.OnSettingChange,"humanize",a8)
 end
 end).LayoutOrder=2
 
-makeSettingToggle(a2,"Shuffle queue",0,v.Shuffle,function(a4)
-v:SetShuffle(a4)
+makeSettingToggle(a6,"Shuffle queue",0,v.Shuffle,function(a8)
+v:SetShuffle(a8)
 if v.Callbacks.OnSettingChange then
-af.SafeCallback(v.Callbacks.OnSettingChange,"shuffle",a4)
+af.SafeCallback(v.Callbacks.OnSettingChange,"shuffle",a8)
 end
 end).LayoutOrder=3
 end
@@ -11610,8 +11694,8 @@ buildSettings()
 
 
 
-function v.RefreshList(aX,aY)
-updateRailVisuals(aY)
+function v.RefreshList(a0,a1)
+updateRailVisuals(a1)
 renderRecent()
 renderPlaylistList()
 if v.SearchQuery~=""and v.Tab~=u then
@@ -11620,144 +11704,153 @@ end
 showTabHolder()
 end
 
-function v.SetSongs(aX,aY)
-v.Songs=aY or{}
+function v.SetSongs(a0,a1)
+v.Songs=a1 or{}
 if v.SearchQuery~=""then
 renderSearch()
 end
 end
 
-function v.SetPlaylists(aX,aY)
-v.Playlists=aY or{}
+function v.SetPlaylists(a0,a1)
+v.Playlists=a1 or{}
 renderPlaylistList()
 if v.Tab==r and v.SelectedPlaylist then
-aV(v.SelectedPlaylist)
+aZ(v.SelectedPlaylist)
 end
 end
 
-function v.PlaySong(aX,aY,aZ,a_)
-if not aY then return end
-local a0=songMeta(aY)
-pushRecent(aY)
-v:SetActiveSong(a0.Id,true)
+function v.PlaySong(a0,a1,a2,a3)
+if not a1 then return end
+local a4=songMeta(a1)
+pushRecent(a1)
+v:SetActiveSong(a4.Id,true)
 v:SetNowPlaying(
-a0.Title,
-a0.Artist,
-a0.Seconds>0 and a0.Seconds or v.Duration,
+a4.Title,
+a4.Artist,
+a4.Seconds>0 and a4.Seconds or v.Duration,
 0
 )
 if v.Callbacks.OnSelect then
-af.SafeCallback(v.Callbacks.OnSelect,aY,aZ,a_)
+af.SafeCallback(v.Callbacks.OnSelect,a1,a2,a3)
 end
 end
 
 
 
 
-function v.SetActiveSong(aX,aY,aZ)
-v.Playing=aZ==true
-setActiveId(aY)
-local a_,a0,a1=resolveIcon(v.Playing and"pause"or"play")
-aI.Icon.Image=a_
-aI.Icon.ImageRectSize=a0
-aI.Icon.ImageRectOffset=a1
+function v.SetActiveSong(a0,a1,a2)
+v.Playing=a2==true
+setActiveId(a1)
+local a3,a4,a5=resolveIcon(v.Playing and"pause"or"play")
+aJ.Icon.Image=a3
+aJ.Icon.ImageRectSize=a4
+aJ.Icon.ImageRectOffset=a5
 end
 
-local aX=0
-function v.SetNowPlaying(aY,aZ,a_,a0,a1)
-local a2=tostring(aZ or"Ready to play")
-if a_ and a_~=""then
-a2=a2 .."  ·  "..tostring(a_)
+local a0=0
+function v.SetNowPlaying(a1,a2,a3,a4,a5)
+local a6=tostring(a2 or"Ready to play")
+if a3 and a3~=""then
+a6=a6 .."  ·  "..tostring(a3)
 end
-X.Text=a2
-if a0~=nil then v:SetDuration(a0)end
-if a1~=nil then v:SetPosition(a1,true)end
+Y.Text=a6
+if a4~=nil then v:SetDuration(a4)end
+if a5~=nil then v:SetPosition(a5,true)end
 
 
 
-aX+=1
-local a3=aX
-Y.Halt()
+a0+=1
+local a7=a0
+_.Halt()
 task.delay(0.05,function()
-if a3==aX then
-Y.Start()
+if a7==a0 then
+_.Start()
 end
 end)
 end
 
-function v.SetDuration(aY,aZ)
-v.Duration=tonumber(aZ)or 0
-aF.Text=formatTime(v.Duration)
+function v.SetDuration(a1,a2)
+v.Duration=tonumber(a2)or 0
+aG.Text=formatTime(v.Duration)
 v._lastFrac=nil
 end
 
-function v.SetPosition(aY,aZ,a_)
-v.Position=tonumber(aZ)or 0
-local a0=v.Duration>0 and math.clamp(v.Position/v.Duration,0,1)or 0
-local a1=math.floor(v.Position)
+function v.SetPosition(a1,a2,a3)
+v.Position=tonumber(a2)or 0
+local a4=v.Duration>0 and math.clamp(v.Position/v.Duration,0,1)or 0
+local a5=math.floor(v.Position)
 
 
 
 
-if v._lastSecond~=a1 then
-v._lastSecond=a1
-aE.Text=formatTime(v.Position)
+if v._lastSecond~=a5 then
+v._lastSecond=a5
+aF.Text=formatTime(v.Position)
 end
-if v._lastFrac~=nil and math.abs(a0-v._lastFrac)<0.001 then
+local a6=v._lastFrac~=nil and math.abs(a4-v._lastFrac)or 1
+if a6<0.001 then
 return
 end
-v._lastFrac=a0
 
-if a_ then
-aC.Size=UDim2.new(a0,0,0,4)
-aD.Position=UDim2.new(a0,0,0.5,0)
+
+
+local a7=os.clock()
+if a6<0.01 and v._lastFillAt and(a7-v._lastFillAt)<0.05 then
+return
+end
+v._lastFillAt=a7
+v._lastFrac=a4
+
+if a3 then
+aD.Size=UDim2.new(a4,0,0,4)
+aE.Position=UDim2.new(a4,0,0.5,0)
 else
-aj(aC,0.15,{Size=UDim2.new(a0,0,0,4)}):Play()
-aj(aD,0.15,{Position=UDim2.new(a0,0,0.5,0)}):Play()
+aj(aD,0.15,{Size=UDim2.new(a4,0,0,4)}):Play()
+aj(aE,0.15,{Position=UDim2.new(a4,0,0.5,0)}):Play()
 end
 end
 
-function v.SetPlaying(aY,aZ)
-v.Playing=aZ==true
-local a_,a0,a1=resolveIcon(v.Playing and"pause"or"play")
-aI.Icon.Image=a_
-aI.Icon.ImageRectSize=a0
-aI.Icon.ImageRectOffset=a1
-if v.ActiveId~=nil and aT[v.ActiveId]then
-for a2,a3 in ipairs(aT[v.ActiveId])do
-applyRowState(a3)
+function v.SetPlaying(a1,a2)
+v.Playing=a2==true
+local a3,a4,a5=resolveIcon(v.Playing and"pause"or"play")
+aJ.Icon.Image=a3
+aJ.Icon.ImageRectSize=a4
+aJ.Icon.ImageRectOffset=a5
+if v.ActiveId~=nil and aU[v.ActiveId]then
+for a6,a7 in ipairs(aU[v.ActiveId])do
+applyRowState(a7)
 end
 end
 end
 
-function v.SetLoop(aY,aZ)
-v.Loop=aZ==true
+function v.SetLoop(a1,a2)
+v.Loop=a2==true
 
 
-local a_,a0,a1=resolveIcon(v.Loop and"repeat-1"or"repeat")
-aG.Icon.Image=a_
-aG.Icon.ImageRectSize=a0
-aG.Icon.ImageRectOffset=a1
-af.AddThemeObject(aG.Icon,{
+local a3,a4,a5=resolveIcon(v.Loop and"repeat-1"or"repeat")
+aH.Icon.Image=a3
+aH.Icon.ImageRectSize=a4
+aH.Icon.ImageRectOffset=a5
+af.AddThemeObject(aH.Icon,{
 ImageColor3=v.Loop and"Primary"or"Text",
 })
 end
 
-function v.SetShuffle(aY,aZ)
-v.Shuffle=aZ==true
+function v.SetShuffle(a1,a2)
+v.Shuffle=a2==true
 
 
 
-af.AddThemeObject(aK.Icon,{
+af.AddThemeObject(aL.Icon,{
 ImageColor3=v.Shuffle and"Primary"or"Text",
 })
 end
 
-function v.SelectTab(aY,aZ)
-if aZ~=p and aZ~=r and aZ~=u then
-aZ=p
+function v.SelectTab(a1,a2)
+if a2~=p and a2~=r and a2~=u then
+a2=p
 end
-v.Tab=aZ
+v.Tab=a2
 v.SelectedPlaylist=nil
 updateRailVisuals(true)
 showTabHolder()
@@ -11766,12 +11859,12 @@ af.SafeCallback(v.Callbacks.OnTabChange,v.Tab)
 end
 end
 
-function v.GetRowCount(aY)
-local aZ=0
-for a_,a0 in pairs(aU)do
-aZ+=#a0
+function v.GetRowCount(a1)
+local a2=0
+for a3,a4 in pairs(aV)do
+a2+=#a4
 end
-return aZ
+return a2
 end
 
 
@@ -11790,19 +11883,19 @@ end)
 
 
 
-local aY=0
+local a1=0
 F:GetPropertyChangedSignal"Text":Connect(function()
-aY+=1
-local aZ=aY
+a1+=1
+local a2=a1
 task.delay(0.18,function()
-if aZ~=aY then return end
+if a2~=a1 then return end
 v.SearchQuery=tostring(F.Text or""):lower():gsub("^%s+",""):gsub("%s+$","")
 if v.Tab==u then return end
 if v.SearchQuery==""then
 showTabHolder()
 else
 renderSearch()
-showHolder(aQ)
+showHolder(aR)
 end
 if v.Callbacks.OnSearch then
 af.SafeCallback(v.Callbacks.OnSearch,F.Text)
@@ -11810,23 +11903,23 @@ end
 end)
 end)
 
-aI.Button.MouseButton1Click:Connect(function()
+aJ.Button.MouseButton1Click:Connect(function()
 v:SetPlaying(not v.Playing)
 if v.Callbacks.OnPlayPause then
 af.SafeCallback(v.Callbacks.OnPlayPause,v.Playing)
 end
 end)
-aH.Button.MouseButton1Click:Connect(function()
+aI.Button.MouseButton1Click:Connect(function()
 if v.Callbacks.OnPrev then af.SafeCallback(v.Callbacks.OnPrev)end
 end)
-aJ.Button.MouseButton1Click:Connect(function()
+aK.Button.MouseButton1Click:Connect(function()
 if v.Callbacks.OnNext then af.SafeCallback(v.Callbacks.OnNext)end
 end)
-aG.Button.MouseButton1Click:Connect(function()
+aH.Button.MouseButton1Click:Connect(function()
 v:SetLoop(not v.Loop)
 if v.Callbacks.OnLoop then af.SafeCallback(v.Callbacks.OnLoop,v.Loop)end
 end)
-aK.Button.MouseButton1Click:Connect(function()
+aL.Button.MouseButton1Click:Connect(function()
 v:SetShuffle(not v.Shuffle)
 if v.Callbacks.OnShuffle then af.SafeCallback(v.Callbacks.OnShuffle,v.Shuffle)end
 if v.Callbacks.OnSettingChange then
@@ -11838,76 +11931,76 @@ end)
 
 
 
-local aZ
-local a_
-local a0=0
+local a2
+local a3
+local a4=0
 
-local function seekToScreenX(a1)
-local a2=math.max(_.AbsoluteSize.X,1)
-local a3=math.clamp((a1-_.AbsolutePosition.X)/a2,0,1)
-v:SetPosition(a3*v.Duration,true)
+local function seekToScreenX(a5)
+local a6=math.max(aC.AbsoluteSize.X,1)
+local a7=math.clamp((a5-aC.AbsolutePosition.X)/a6,0,1)
+v:SetPosition(a7*v.Duration,true)
 if v.Callbacks.OnSeek then
-af.SafeCallback(v.Callbacks.OnSeek,a3)
+af.SafeCallback(v.Callbacks.OnSeek,a7)
 end
 end
 
 local function endScrub()
-a0+=1
-if aZ then
-aZ:Disconnect()
-aZ=nil
-end
-if a_ then
-a_:Disconnect()
-a_=nil
-end
-aj(aD,0.10,{Size=UDim2.new(0,10,0,10)}):Play()
-end
-
-_.InputBegan:Connect(function(a1)
-local a2=a1.UserInputType==Enum.UserInputType.Touch
-if not a2 and a1.UserInputType~=Enum.UserInputType.MouseButton1 then
-return
-end
-
-a0+=1
-local a3=a0
-
-aj(aD,0.10,{Size=UDim2.new(0,13,0,13)}):Play()
-seekToScreenX(a1.Position.X)
-
-if aZ then aZ:Disconnect()end
-aZ=ae.InputChanged:Connect(function(a4)
-if a3~=a0 then return end
-
-
+a4+=1
 if a2 then
-if a4~=a1 then return end
-elseif a4.UserInputType~=Enum.UserInputType.MouseMovement then
+a2:Disconnect()
+a2=nil
+end
+if a3 then
+a3:Disconnect()
+a3=nil
+end
+aj(aE,0.10,{Size=UDim2.new(0,10,0,10)}):Play()
+end
+
+aC.InputBegan:Connect(function(a5)
+local a6=a5.UserInputType==Enum.UserInputType.Touch
+if not a6 and a5.UserInputType~=Enum.UserInputType.MouseButton1 then
 return
 end
-seekToScreenX(a4.Position.X)
+
+a4+=1
+local a7=a4
+
+aj(aE,0.10,{Size=UDim2.new(0,13,0,13)}):Play()
+seekToScreenX(a5.Position.X)
+
+if a2 then a2:Disconnect()end
+a2=ae.InputChanged:Connect(function(a8)
+if a7~=a4 then return end
+
+
+if a6 then
+if a8~=a5 then return end
+elseif a8.UserInputType~=Enum.UserInputType.MouseMovement then
+return
+end
+seekToScreenX(a8.Position.X)
 end)
 
-if a_ then a_:Disconnect()end
-a_=ae.InputEnded:Connect(function(a4)
-if a2 then
-if a4~=a1 then return end
-elseif a4.UserInputType~=Enum.UserInputType.MouseButton1 then
+if a3 then a3:Disconnect()end
+a3=ae.InputEnded:Connect(function(a8)
+if a6 then
+if a8~=a5 then return end
+elseif a8.UserInputType~=Enum.UserInputType.MouseButton1 then
 return
 end
 endScrub()
 end)
 end)
 
-_.MouseEnter:Connect(function()
-if not aZ then
-aj(aD,0.10,{Size=UDim2.new(0,12,0,12)}):Play()
+aC.MouseEnter:Connect(function()
+if not a2 then
+aj(aE,0.10,{Size=UDim2.new(0,12,0,12)}):Play()
 end
 end)
-_.MouseLeave:Connect(function()
-if not aZ then
-aj(aD,0.10,{Size=UDim2.new(0,10,0,10)}):Play()
+aC.MouseLeave:Connect(function()
+if not a2 then
+aj(aE,0.10,{Size=UDim2.new(0,10,0,10)}):Play()
 end
 end)
 
@@ -11925,9 +12018,9 @@ v:SetPlaying(v.Playing)
 
 
 if v.ActiveId~=nil then
-for a1,a2 in ipairs(v.Songs or{})do
-if songMeta(a2).Id==v.ActiveId then
-v.Recent={a2}
+for a5,a6 in ipairs(v.Songs or{})do
+if songMeta(a6).Id==v.ActiveId then
+v.Recent={a6}
 break
 end
 end
@@ -15277,20 +15370,20 @@ Object=ba,
 }
 
 local bb=type(aV)=="table"and aV.On and aV.Off
-local bc=false
+local d=false
 
 local function UpdateIcon()
-local bd=bb and(bc and aV.On or aV.Off)or a7 local d=
+local f=bb and(d and aV.On or aV.Off)or a7 local g=
 (au.Topbar.ButtonsType=="Default")or a5
 
-local f=a8:FindFirstChild"ImageLabel"or a8:FindFirstChildWhichIsA"ImageLabel"
-if f then
-local g=al.Icon(bd)
-if g then
-local h=typeof(g)=="string"
-f.Image=h and g or g[1]
-f.ImageRectSize=h and Vector2.new(0,0)or g[2].ImageRectSize
-f.ImageRectOffset=h and Vector2.new(0,0)or g[2].ImageRectPosition
+local h=a8:FindFirstChild"ImageLabel"or a8:FindFirstChildWhichIsA"ImageLabel"
+if h then
+local j=al.Icon(f)
+if j then
+local l=typeof(j)=="string"
+h.Image=l and j or j[1]
+h.ImageRectSize=l and Vector2.new(0,0)or j[2].ImageRectSize
+h.ImageRectOffset=l and Vector2.new(0,0)or j[2].ImageRectPosition
 end
 end
 end
@@ -15299,7 +15392,7 @@ if bb then UpdateIcon()end
 
 al.AddSignal(b.MouseButton1Click,function()
 if bb then
-bc=not bc
+d=not d
 
 
 an(a8.ImageLabel,0.1,{
@@ -15316,7 +15409,7 @@ end
 
 if aW then
 if bb then
-aW(bc)
+aW(d)
 else
 aW()
 end
@@ -15430,19 +15523,19 @@ Object=ba,
 }
 
 local bb=type(aV)=="table"and aV.On and aV.Off
-local bc=false
+local d=false
 
 local function UpdateIcon()
-local bd=bb and(bc and aV.On or aV.Off)or a7
+local f=bb and(d and aV.On or aV.Off)or a7
 
-local d=a8:FindFirstChild"ImageLabel"or a8:FindFirstChildWhichIsA"ImageLabel"
-if d then
-local f=al.Icon(bd)
-if f then
-local g=typeof(f)=="string"
-d.Image=g and f or f[1]
-d.ImageRectSize=g and Vector2.new(0,0)or f[2].ImageRectSize
-d.ImageRectOffset=g and Vector2.new(0,0)or f[2].ImageRectPosition
+local g=a8:FindFirstChild"ImageLabel"or a8:FindFirstChildWhichIsA"ImageLabel"
+if g then
+local h=al.Icon(f)
+if h then
+local j=typeof(h)=="string"
+g.Image=j and h or h[1]
+g.ImageRectSize=j and Vector2.new(0,0)or h[2].ImageRectSize
+g.ImageRectOffset=j and Vector2.new(0,0)or h[2].ImageRectPosition
 end
 end
 end
@@ -15451,7 +15544,7 @@ if bb then UpdateIcon()end
 
 al.AddSignal(a9.MouseButton1Click,function()
 if bb then
-bc=not bc
+d=not d
 
 
 an(a8.ImageLabel,0.1,{
@@ -15468,7 +15561,7 @@ end
 
 if aW then
 if bb then
-aW(bc)
+aW(d)
 else
 aW()
 end
@@ -16338,7 +16431,7 @@ end
 local ba=b+(a1.TextPadding/2)+6
 local bb=math.min(ba,a7)
 
-local bc=am("ScrollingFrame",{
+local d=am("ScrollingFrame",{
 Size=UDim2.new(1,0,0,bb),
 CanvasSize=UDim2.new(0,0,0,ba),
 ScrollingDirection="Y",
@@ -16366,7 +16459,7 @@ ThemeTag={
 TextColor3="Text",
 },
 BackgroundTransparency=1,
-Parent=bc,
+Parent=d,
 },{
 am("UIPadding",{
 PaddingLeft=UDim.new(0,a1.TextPadding/2),
@@ -16430,18 +16523,18 @@ else
 local ba=b-a9
 if ba>0 then
 local bb
-local bc=math.huge
+local d=math.huge
 
-for bd,d in ipairs(a8)do
-local f=d.AbsoluteSize.X/at.WindUI.UIScale
-if f<bc then
-bc=f
-bb=d
+for f,g in ipairs(a8)do
+local h=g.AbsoluteSize.X/at.WindUI.UIScale
+if h<d then
+d=h
+bb=g
 end
 end
 
 if bb then
-bb.Size=UDim2.new(0,bc+ba,1,0)
+bb.Size=UDim2.new(0,d+ba,1,0)
 bb.AutomaticSize=Enum.AutomaticSize.None
 end
 end
