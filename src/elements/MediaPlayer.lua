@@ -3,6 +3,7 @@ local cloneref = (cloneref or clonereference or function(instance)
 end)
 
 local UserInputService = cloneref(game:GetService("UserInputService"))
+local RunService = cloneref(game:GetService("RunService"))
 
 local Creator = require("../modules/Creator")
 local New = Creator.New
@@ -90,6 +91,8 @@ function Element:New(Config)
         -- copy of the whole library.
         Recent = {},
         RecentLimit = Config.RecentLimit or 10,
+        Bpm = 120,
+        NativeBpm = 120,
         Callbacks = {
             OnSelect = Config.OnSelect,
             OnPlayPause = Config.OnPlayPause,
@@ -103,6 +106,7 @@ function Element:New(Config)
             OnAddPlaylist = Config.OnAddPlaylist,
             OnAddSong = Config.OnAddSong,
             OnSettingChange = Config.OnSettingChange,
+            OnBpmChange = Config.OnBpmChange,
         },
         UIElements = {},
     }
@@ -179,63 +183,69 @@ function Element:New(Config)
         Label.RichText = false
         Label.Parent = Clip
 
-        local TextWidth = 0
-        local RunToken = 0
-        local ActiveTween = nil
+        -- Frame-driven ping-pong scroll. The old version tweened with the
+        -- default Quad-Out easing (fast start, crawling tail) and measured
+        -- the text once, so a font that settled late or a resized window
+        -- left the tail of long titles permanently off-screen. Stepping by
+        -- dt each Heartbeat keeps the speed constant and smooth, and the
+        -- travel distance is recomputed every frame, so the whole title
+        -- always reaches the edge. TextBounds is a pure string measurement,
+        -- not a layout query, so reading it per frame costs nothing.
+        local SPEED = 42 -- pixels per second
+        local Connection = nil
+        local Offset = 0
+        local Direction = 1
+        local PauseUntil = 0
 
         local function halt()
-            RunToken += 1
-            if ActiveTween then
-                ActiveTween:Cancel()
-                ActiveTween = nil
+            if Connection then
+                Connection:Disconnect()
+                Connection = nil
             end
+            Offset = 0
+            Direction = 1
             Label.Position = UDim2.new(0, 0, 0, 0)
         end
 
         local function start()
-            RunToken += 1
-            local Token = RunToken
-            if ActiveTween then
-                ActiveTween:Cancel()
-                ActiveTween = nil
-            end
-            Label.Position = UDim2.new(0, 0, 0, 0)
-
-            -- TextBounds is a pure string measurement, not a layout query, so
-            -- reading it costs nothing per frame.
-            TextWidth = Label.TextBounds.X
-            local Visible = Clip.AbsoluteSize.X
-            if Visible <= 0 or TextWidth - Visible <= 6 then return end
-
-            if Loop then
-                -- Running text for the now-playing bar: scroll the whole
-                -- title past, pause on the tail, glide back, repeat while
-                -- the same title stays up. One tween at a time.
+            halt()
+            PauseUntil = os.clock() + 0.6
+            Connection = RunService.Heartbeat:Connect(function(dt)
+                if not Label.Parent then
+                    halt()
+                    return
+                end
+                local Visible = Clip.AbsoluteSize.X
+                if Visible <= 0 then return end
+                local TextWidth = Label.TextBounds.X
+                if Label.Size.X.Offset < TextWidth + 4 then
+                    Label.Size = UDim2.new(0, TextWidth + 4, 1, 0)
+                end
                 local Travel = TextWidth - Visible
-                local Duration = math.max(Travel / 32, 1.3)
-                task.spawn(function()
-                    task.wait(0.3)
-                    while Token == RunToken and Label.Parent do
-                        ActiveTween = Tween(Label, Duration, { Position = UDim2.new(0, -Travel, 0, 0) })
-                        ActiveTween:Play()
-                        task.wait(Duration + 0.9)
-                        if Token ~= RunToken or not Label.Parent then return end
-                        ActiveTween = Tween(Label, 0.3, { Position = UDim2.new(0, 0, 0, 0) })
-                        ActiveTween:Play()
-                        task.wait(0.7)
+                if Travel <= 6 then
+                    if Offset ~= 0 then
+                        Offset = 0
+                        Label.Position = UDim2.new(0, 0, 0, 0)
                     end
-                end)
-                return
-            end
-
-            local Travel = math.min(TextWidth - Visible, 240)
-            local Duration = math.max(Travel / 32, 1.3)
-
-            task.spawn(function()
-                task.wait(0.3)
-                if Token ~= RunToken or not Label.Parent then return end
-                ActiveTween = Tween(Label, Duration, { Position = UDim2.new(0, -Travel, 0, 0) })
-                ActiveTween:Play()
+                    return
+                end
+                if os.clock() < PauseUntil then return end
+                Offset += Direction * SPEED * dt
+                if Offset >= Travel then
+                    Offset = Travel
+                    if Loop then
+                        Direction = -1
+                        PauseUntil = os.clock() + 0.9
+                    else
+                        -- Hover rows hold on the tail until MouseLeave.
+                        PauseUntil = os.clock() + 3600
+                    end
+                elseif Offset <= 0 then
+                    Offset = 0
+                    Direction = 1
+                    PauseUntil = os.clock() + 0.9
+                end
+                Label.Position = UDim2.new(0, -Offset, 0, 0)
             end)
         end
 
@@ -770,6 +780,25 @@ function Element:New(Config)
         ThemeTag = { TextColor3 = "Placeholder" },
         Parent = BarFrame,
     })
+
+    -- Tempo readout centred between the elapsed and duration labels.
+    -- Tapping it jumps to Settings, where the stepper lives.
+    local BpmBarLabel = New("TextButton", {
+        Text = "120 BPM",
+        TextSize = 11,
+        FontFace = Font.new(Creator.Font, Enum.FontWeight.Medium),
+        TextXAlignment = "Center",
+        BackgroundTransparency = 1,
+        AutoButtonColor = false,
+        Size = UDim2.new(0, 90, 0, 14),
+        Position = UDim2.new(0.5, 0, 0, 46),
+        AnchorPoint = Vector2.new(0.5, 0),
+        ThemeTag = { TextColor3 = "Placeholder" },
+        Parent = BarFrame,
+    })
+    BpmBarLabel.MouseButton1Click:Connect(function()
+        Player:SelectTab(TAB_SETTINGS)
+    end)
 
     local function makeTransportBtn(IconName, RightOffset, IsPrimary)
         local BtnSize = IsPrimary and 36 or 26
@@ -1593,6 +1622,31 @@ function Element:New(Config)
         SongUrl = "",
     }
 
+    local BpmValueLabel, BpmHintLabel = nil, nil
+
+    local function applyBpm(Value, Fire)
+        Player.Bpm = math.clamp(math.floor(tonumber(Value) or Player.NativeBpm), 20, 400)
+        if BpmValueLabel then
+            BpmValueLabel.Text = string.format("%d BPM", Player.Bpm)
+        end
+        if BpmBarLabel then
+            BpmBarLabel.Text = string.format("%d BPM", Player.Bpm)
+        end
+        if BpmHintLabel then
+            BpmHintLabel.Text = Player.Bpm == Player.NativeBpm
+                and string.format("Song tempo: %d BPM", Player.NativeBpm)
+                or string.format("Song tempo: %d BPM (modified)", Player.NativeBpm)
+        end
+        if Fire then
+            if Player.Callbacks.OnBpmChange then
+                Creator.SafeCallback(Player.Callbacks.OnBpmChange, Player.Bpm)
+            end
+            if Player.Callbacks.OnSettingChange then
+                Creator.SafeCallback(Player.Callbacks.OnSettingChange, "bpm", Player.Bpm)
+            end
+        end
+    end
+
     local function makeSettingLabel(Parent, Text, Y, Size, Weight, ColorTag)
         return New("TextLabel", {
             Text = Text,
@@ -1831,6 +1885,124 @@ function Element:New(Config)
                 Creator.SafeCallback(Player.Callbacks.OnSettingChange, "shuffle", V)
             end
         end).LayoutOrder = 3
+
+        -- Tempo stepper. The value starts at the song's own BPM; the
+        -- host reports it through SetBpm whenever a song starts, and
+        -- every step fires OnSettingChange("bpm", value) so playback
+        -- speed follows immediately.
+        local BpmRow = New("Frame", {
+            Size = UDim2.new(1, 0, 0, 26),
+            BackgroundTransparency = 1,
+            LayoutOrder = 4,
+            Parent = PrefSection,
+        })
+
+        New("TextLabel", {
+            Text = "Tempo",
+            TextSize = 12,
+            FontFace = Font.new(Creator.Font, Enum.FontWeight.Medium),
+            TextXAlignment = "Left",
+            BackgroundTransparency = 1,
+            Size = UDim2.new(0, 52, 1, 0),
+            ThemeTag = { TextColor3 = "Text" },
+            Parent = BpmRow,
+        })
+
+        local function makeStepBtn(Text, X)
+            local Btn = New("TextButton", {
+                Size = UDim2.new(0, 26, 0, 26),
+                Position = UDim2.new(0, X, 0, 0),
+                BackgroundTransparency = 1,
+                Text = "",
+                AutoButtonColor = false,
+                Parent = BpmRow,
+            })
+            Creator.NewRoundFrame(7, "Squircle", {
+                Size = UDim2.new(1, 0, 1, 0),
+                ThemeTag = { ImageColor3 = "Text" },
+                ImageTransparency = 0.92,
+                Parent = Btn,
+            })
+            New("TextLabel", {
+                Text = Text,
+                TextSize = 15,
+                FontFace = Font.new(Creator.Font, Enum.FontWeight.SemiBold),
+                BackgroundTransparency = 1,
+                Size = UDim2.new(1, 0, 1, 0),
+                ThemeTag = { TextColor3 = "Text" },
+                Parent = Btn,
+            })
+            return Btn
+        end
+
+        local MinusBtn = makeStepBtn("-", 58)
+        BpmValueLabel = New("TextLabel", {
+            Text = string.format("%d BPM", Player.Bpm),
+            TextSize = 12,
+            FontFace = Font.new(Creator.Font, Enum.FontWeight.SemiBold),
+            TextXAlignment = "Center",
+            BackgroundTransparency = 1,
+            Size = UDim2.new(0, 74, 1, 0),
+            Position = UDim2.new(0, 88, 0, 0),
+            ThemeTag = { TextColor3 = "Text" },
+            Parent = BpmRow,
+        })
+        local PlusBtn = makeStepBtn("+", 166)
+
+        local ResetBtn = New("TextButton", {
+            Size = UDim2.new(0, 52, 0, 26),
+            Position = UDim2.new(1, 0, 0, 0),
+            AnchorPoint = Vector2.new(1, 0),
+            BackgroundTransparency = 1,
+            Text = "",
+            AutoButtonColor = false,
+            Parent = BpmRow,
+        })
+        Creator.NewRoundFrame(7, "Squircle", {
+            Size = UDim2.new(1, 0, 1, 0),
+            ThemeTag = { ImageColor3 = "Text" },
+            ImageTransparency = 0.92,
+            Parent = ResetBtn,
+        })
+        New("TextLabel", {
+            Text = "Reset",
+            TextSize = 12,
+            FontFace = Font.new(Creator.Font, Enum.FontWeight.Medium),
+            BackgroundTransparency = 1,
+            Size = UDim2.new(1, 0, 1, 0),
+            ThemeTag = { TextColor3 = "Text" },
+            Parent = ResetBtn,
+        })
+        ResetBtn.MouseButton1Click:Connect(function()
+            applyBpm(Player.NativeBpm, true)
+        end)
+
+        local function bindStep(Btn, Delta)
+            local Holding = false
+            Btn.MouseButton1Down:Connect(function()
+                Holding = true
+                applyBpm(Player.Bpm + Delta, true)
+                task.spawn(function()
+                    task.wait(0.45)
+                    while Holding do
+                        applyBpm(Player.Bpm + Delta, true)
+                        task.wait(0.09)
+                    end
+                end)
+            end)
+            Btn.MouseButton1Up:Connect(function()
+                Holding = false
+            end)
+            Btn.MouseLeave:Connect(function()
+                Holding = false
+            end)
+        end
+        bindStep(MinusBtn, -1)
+        bindStep(PlusBtn, 1)
+
+        BpmHintLabel = makeSettingLabel(PrefSection,
+            string.format("Song tempo: %d BPM", Player.NativeBpm), 0, 11)
+        BpmHintLabel.LayoutOrder = 5
     end
 
     buildSettings()
@@ -1988,6 +2160,11 @@ function Element:New(Config)
         Creator.AddThemeObject(ShuffleCtl.Icon, {
             ImageColor3 = Player.Shuffle and "Primary" or "Text",
         })
+    end
+
+    function Player:SetBpm(Bpm, NativeBpm)
+        Player.NativeBpm = math.clamp(math.floor(tonumber(NativeBpm) or tonumber(Bpm) or 120), 20, 400)
+        applyBpm(Bpm or Player.NativeBpm, false)
     end
 
     function Player:SelectTab(TabId)
