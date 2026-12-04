@@ -4,7 +4,7 @@
     | |/ |/ / / _ \/ _  / /_/ // /  
     |__/|__/_/_//_/\_,_/\____/___/
     
-    v1.6.64  |  2026-12-03  |  Roblox UI Library for scripts
+    v1.6.64  |  2026-12-04  |  Roblox UI Library for scripts
     
     To view the source code, see the `src/` folder on the official GitHub repository.
     
@@ -10132,61 +10132,95 @@ z.Parent=C
 
 
 
+
+
+
+
 local F=42
-local G
-local H=0
-local J=1
+local G=48
+local H
+local J=0
 local L=0
 
-local function halt()
-if G then
-G:Disconnect()
-G=nil
+local M
+if A then
+M=aj("TextLabel",{
+Text=z.Text,
+TextSize=z.TextSize,
+FontFace=z.FontFace,
+TextTruncate="None",
+TextXAlignment="Left",
+TextWrapped=false,
+RichText=false,
+BackgroundTransparency=1,
+Size=z.Size,
+Position=UDim2.new(0,0,0,0),
+AnchorPoint=Vector2.new(0,0),
+Visible=false,
+ThemeTag={TextColor3="Text"},
+Parent=C,
+})
 end
-H=0
-J=1
+
+local function halt()
+if H then
+H:Disconnect()
+H=nil
+end
+J=0
 z.Position=UDim2.new(0,0,0,0)
+if M then M.Visible=false end
 end
 
 local function start()
 halt()
-L=os.clock()+0.6
-G=af.Heartbeat:Connect(function(M)
+L=os.clock()+0.8
+H=af.Heartbeat:Connect(function(N)
 if not z.Parent then
 halt()
 return
 end
-local N=C.AbsoluteSize.X
-if N<=0 then return end
-local O=z.TextBounds.X
-if z.Size.X.Offset<O+4 then
-z.Size=UDim2.new(0,O+4,1,0)
+local O=C.AbsoluteSize.X
+if O<=0 then return end
+local P=z.TextBounds.X
+local Q=math.max(2000,P+4)
+if z.Size.X.Offset~=Q then
+z.Size=UDim2.new(0,Q,1,0)
 end
-local P=O-N
-if P<=6 then
-if H~=0 then
-H=0
+local R=P-O
+if R<=6 then
+if J~=0 then
+J=0
 z.Position=UDim2.new(0,0,0,0)
 end
+if M then M.Visible=false end
 return
 end
 if os.clock()<L then return end
-H+=J*F*M
-if H>=P then
-H=P
-if A then
-J=-1
-L=os.clock()+0.9
-else
 
+if A then
+if M.Text~=z.Text then
+M.Text=z.Text
+end
+if M.Size.X.Offset~=Q then
+M.Size=UDim2.new(0,Q,1,0)
+end
+local S=P+G
+J+=F*N
+if J>=S then
+J-=S
+end
+z.Position=UDim2.new(0,-J,0,0)
+M.Position=UDim2.new(0,-J+S,0,0)
+M.Visible=true
+else
+J+=F*N
+if J>=R then
+J=R
 L=os.clock()+3600
 end
-elseif H<=0 then
-H=0
-J=1
-L=os.clock()+0.9
+z.Position=UDim2.new(0,-J,0,0)
 end
-z.Position=UDim2.new(0,-H,0,0)
 end)
 end
 
@@ -10732,7 +10766,10 @@ TextXAlignment="Center",
 BackgroundTransparency=1,
 AutoButtonColor=false,
 Size=UDim2.new(0,90,0,14),
-Position=UDim2.new(0.5,0,0,46),
+
+
+
+Position=UDim2.new(0.5,(m-p)/2,0,46),
 AnchorPoint=Vector2.new(0.5,0),
 ThemeTag={TextColor3="Placeholder"},
 Parent=aH,
@@ -11849,97 +11886,116 @@ ThemeTag={TextColor3="Text"},
 Parent=bj,
 })
 
-local function makeStepBtn(bk,bl)
-local bm=aj("TextButton",{
+
+
+
+local bk=aj("Frame",{
+Size=UDim2.new(0,160,1,0),
+Position=UDim2.new(1,0,0,0),
+AnchorPoint=Vector2.new(1,0),
+BackgroundTransparency=1,
+Parent=bj,
+})
+
+local function makeStepBtn(bl,bm)
+local bn=aj("TextButton",{
 Size=UDim2.new(0,26,0,26),
-Position=UDim2.new(0,bl,0,0),
+Position=UDim2.new(0,bm,0,0),
 BackgroundTransparency=1,
 Text="",
 AutoButtonColor=false,
-Parent=bj,
+Parent=bk,
 })
 ah.NewRoundFrame(7,"Squircle",{
 Size=UDim2.new(1,0,1,0),
 ThemeTag={ImageColor3="Text"},
 ImageTransparency=0.92,
-Parent=bm,
+Parent=bn,
 })
 aj("TextLabel",{
-Text=bk,
+Text=bl,
 TextSize=15,
 FontFace=Font.new(ah.Font,Enum.FontWeight.SemiBold),
 BackgroundTransparency=1,
 Size=UDim2.new(1,0,1,0),
 ThemeTag={TextColor3="Text"},
-Parent=bm,
+Parent=bn,
 })
-return bm
+return bn
 end
 
-local bk=makeStepBtn("-",58)
+local bl=makeStepBtn("-",0)
 a9=aj("TextLabel",{
 Text=string.format("%d BPM",x.Bpm),
 TextSize=12,
 FontFace=Font.new(ah.Font,Enum.FontWeight.SemiBold),
 TextXAlignment="Center",
 BackgroundTransparency=1,
-Size=UDim2.new(0,74,1,0),
-Position=UDim2.new(0,88,0,0),
+Size=UDim2.new(0,64,1,0),
+Position=UDim2.new(0,32,0,0),
 ThemeTag={TextColor3="Text"},
-Parent=bj,
+Parent=bk,
 })
-local bl=makeStepBtn("+",166)
+local bm=makeStepBtn("+",102)
 
-local bm=aj("TextButton",{
-Size=UDim2.new(0,52,0,26),
-Position=UDim2.new(1,0,0,0),
-AnchorPoint=Vector2.new(1,0),
+local bn=aj("TextButton",{
+Size=UDim2.new(0,26,0,26),
+Position=UDim2.new(0,134,0,0),
 BackgroundTransparency=1,
 Text="",
 AutoButtonColor=false,
-Parent=bj,
+Parent=bk,
 })
 ah.NewRoundFrame(7,"Squircle",{
 Size=UDim2.new(1,0,1,0),
 ThemeTag={ImageColor3="Text"},
 ImageTransparency=0.92,
-Parent=bm,
+Parent=bn,
 })
-aj("TextLabel",{
-Text="Reset",
-TextSize=12,
-FontFace=Font.new(ah.Font,Enum.FontWeight.Medium),
+local bo,bp,bq=resolveIcon"solar:restart-bold"
+if bo==""then
+bo,bp,bq=resolveIcon"solar:refresh-bold"
+end
+if bo==""then
+bo,bp,bq=resolveIcon"rotate-ccw"
+end
+aj("ImageLabel",{
+Image=bo,
+ImageRectSize=bp,
+ImageRectOffset=bq,
+Size=UDim2.new(0,14,0,14),
+Position=UDim2.new(0.5,0,0.5,0),
+AnchorPoint=Vector2.new(0.5,0.5),
 BackgroundTransparency=1,
-Size=UDim2.new(1,0,1,0),
-ThemeTag={TextColor3="Text"},
-Parent=bm,
+ThemeTag={ImageColor3="Text"},
+Parent=bn,
 })
-bm.MouseButton1Click:Connect(function()
+bn.MouseButton1Click:Connect(function()
 applyBpm(x.NativeBpm,true)
 end)
 
-local function bindStep(bn,bo)
-local bp=false
-bn.MouseButton1Down:Connect(function()
-bp=true
-applyBpm(x.Bpm+bo,true)
+local function bindStep(br,bs)
+local bt=false
+br.MouseButton1Down:Connect(function()
+bt=true
+applyBpm(x.Bpm+bs,true)
 task.spawn(function()
 task.wait(0.45)
-while bp do
-applyBpm(x.Bpm+bo,true)
+while bt do
+applyBpm(x.Bpm+bs,true)
 task.wait(0.09)
 end
 end)
 end)
-bn.MouseButton1Up:Connect(function()
-bp=false
+br.MouseButton1Up:Connect(function()
+bt=false
 end)
-bn.MouseLeave:Connect(function()
-bp=false
+br.MouseLeave:Connect(function()
+bt=false
 end)
 end
-bindStep(bk,-1)
-bindStep(bl,1)
+bindStep(bl,-1)
+bindStep(bm,1)
 
 ba=makeSettingLabel(bh,
 string.format("Song tempo: %d BPM",x.NativeBpm),0,11)
