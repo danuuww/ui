@@ -183,19 +183,43 @@ function Element:New(Config)
         Label.RichText = false
         Label.Parent = Clip
 
-        -- Frame-driven ping-pong scroll. The old version tweened with the
-        -- default Quad-Out easing (fast start, crawling tail) and measured
-        -- the text once, so a font that settled late or a resized window
-        -- left the tail of long titles permanently off-screen. Stepping by
-        -- dt each Heartbeat keeps the speed constant and smooth, and the
-        -- travel distance is recomputed every frame, so the whole title
-        -- always reaches the edge. TextBounds is a pure string measurement,
-        -- not a layout query, so reading it per frame costs nothing.
+        -- Frame-driven scroll. The old version tweened with the default
+        -- Quad-Out easing (fast start, crawling tail) and measured the
+        -- text once, so a font that settled late or a resized window
+        -- left the tail of long titles permanently off-screen. Stepping
+        -- by dt each Heartbeat keeps the speed constant and smooth, and
+        -- widths are recomputed every frame.
+        --
+        -- Loop mode (the now-playing bar) runs like a train: the title
+        -- scrolls left, leaves, and re-enters from the right behind a
+        -- fixed gap, forever. A second label carries the re-entering
+        -- copy so the wrap is seamless. Hover rows scroll once to the
+        -- tail and hold there until MouseLeave.
         local SPEED = 42 -- pixels per second
+        local GAP = 48 -- space between train copies
         local Connection = nil
         local Offset = 0
-        local Direction = 1
         local PauseUntil = 0
+
+        local Label2 = nil
+        if Loop then
+            Label2 = New("TextLabel", {
+                Text = Label.Text,
+                TextSize = Label.TextSize,
+                FontFace = Label.FontFace,
+                TextTruncate = "None",
+                TextXAlignment = "Left",
+                TextWrapped = false,
+                RichText = false,
+                BackgroundTransparency = 1,
+                Size = Label.Size,
+                Position = UDim2.new(0, 0, 0, 0),
+                AnchorPoint = Vector2.new(0, 0),
+                Visible = false,
+                ThemeTag = { TextColor3 = "Text" },
+                Parent = Clip,
+            })
+        end
 
         local function halt()
             if Connection then
@@ -203,13 +227,13 @@ function Element:New(Config)
                 Connection = nil
             end
             Offset = 0
-            Direction = 1
             Label.Position = UDim2.new(0, 0, 0, 0)
+            if Label2 then Label2.Visible = false end
         end
 
         local function start()
             halt()
-            PauseUntil = os.clock() + 0.6
+            PauseUntil = os.clock() + 0.8
             Connection = RunService.Heartbeat:Connect(function(dt)
                 if not Label.Parent then
                     halt()
@@ -218,8 +242,9 @@ function Element:New(Config)
                 local Visible = Clip.AbsoluteSize.X
                 if Visible <= 0 then return end
                 local TextWidth = Label.TextBounds.X
-                if Label.Size.X.Offset < TextWidth + 4 then
-                    Label.Size = UDim2.new(0, TextWidth + 4, 1, 0)
+                local NeedWidth = math.max(2000, TextWidth + 4)
+                if Label.Size.X.Offset ~= NeedWidth then
+                    Label.Size = UDim2.new(0, NeedWidth, 1, 0)
                 end
                 local Travel = TextWidth - Visible
                 if Travel <= 6 then
@@ -227,25 +252,34 @@ function Element:New(Config)
                         Offset = 0
                         Label.Position = UDim2.new(0, 0, 0, 0)
                     end
+                    if Label2 then Label2.Visible = false end
                     return
                 end
                 if os.clock() < PauseUntil then return end
-                Offset += Direction * SPEED * dt
-                if Offset >= Travel then
-                    Offset = Travel
-                    if Loop then
-                        Direction = -1
-                        PauseUntil = os.clock() + 0.9
-                    else
-                        -- Hover rows hold on the tail until MouseLeave.
+
+                if Loop then
+                    if Label2.Text ~= Label.Text then
+                        Label2.Text = Label.Text
+                    end
+                    if Label2.Size.X.Offset ~= NeedWidth then
+                        Label2.Size = UDim2.new(0, NeedWidth, 1, 0)
+                    end
+                    local Cycle = TextWidth + GAP
+                    Offset += SPEED * dt
+                    if Offset >= Cycle then
+                        Offset -= Cycle
+                    end
+                    Label.Position = UDim2.new(0, -Offset, 0, 0)
+                    Label2.Position = UDim2.new(0, -Offset + Cycle, 0, 0)
+                    Label2.Visible = true
+                else
+                    Offset += SPEED * dt
+                    if Offset >= Travel then
+                        Offset = Travel
                         PauseUntil = os.clock() + 3600
                     end
-                elseif Offset <= 0 then
-                    Offset = 0
-                    Direction = 1
-                    PauseUntil = os.clock() + 0.9
+                    Label.Position = UDim2.new(0, -Offset, 0, 0)
                 end
-                Label.Position = UDim2.new(0, -Offset, 0, 0)
             end)
         end
 
@@ -791,7 +825,10 @@ function Element:New(Config)
         BackgroundTransparency = 1,
         AutoButtonColor = false,
         Size = UDim2.new(0, 90, 0, 14),
-        Position = UDim2.new(0.5, 0, 0, 46),
+        -- Centred inside the seek-track span (between the elapsed and
+        -- duration labels), not the whole bar: on narrow screens the
+        -- bar centre lands on top of the duration label.
+        Position = UDim2.new(0.5, (BarTextLeft - BarTextRight) / 2, 0, 46),
         AnchorPoint = Vector2.new(0.5, 0),
         ThemeTag = { TextColor3 = "Placeholder" },
         Parent = BarFrame,
@@ -1908,6 +1945,17 @@ function Element:New(Config)
             Parent = BpmRow,
         })
 
+        -- The controls sit in one right-anchored group so they can
+        -- never overlap the label or each other on narrow screens:
+        -- [-] [120 BPM] [+] [reset icon], 160px total.
+        local StepGroup = New("Frame", {
+            Size = UDim2.new(0, 160, 1, 0),
+            Position = UDim2.new(1, 0, 0, 0),
+            AnchorPoint = Vector2.new(1, 0),
+            BackgroundTransparency = 1,
+            Parent = BpmRow,
+        })
+
         local function makeStepBtn(Text, X)
             local Btn = New("TextButton", {
                 Size = UDim2.new(0, 26, 0, 26),
@@ -1915,7 +1963,7 @@ function Element:New(Config)
                 BackgroundTransparency = 1,
                 Text = "",
                 AutoButtonColor = false,
-                Parent = BpmRow,
+                Parent = StepGroup,
             })
             Creator.NewRoundFrame(7, "Squircle", {
                 Size = UDim2.new(1, 0, 1, 0),
@@ -1935,28 +1983,27 @@ function Element:New(Config)
             return Btn
         end
 
-        local MinusBtn = makeStepBtn("-", 58)
+        local MinusBtn = makeStepBtn("-", 0)
         BpmValueLabel = New("TextLabel", {
             Text = string.format("%d BPM", Player.Bpm),
             TextSize = 12,
             FontFace = Font.new(Creator.Font, Enum.FontWeight.SemiBold),
             TextXAlignment = "Center",
             BackgroundTransparency = 1,
-            Size = UDim2.new(0, 74, 1, 0),
-            Position = UDim2.new(0, 88, 0, 0),
+            Size = UDim2.new(0, 64, 1, 0),
+            Position = UDim2.new(0, 32, 0, 0),
             ThemeTag = { TextColor3 = "Text" },
-            Parent = BpmRow,
+            Parent = StepGroup,
         })
-        local PlusBtn = makeStepBtn("+", 166)
+        local PlusBtn = makeStepBtn("+", 102)
 
         local ResetBtn = New("TextButton", {
-            Size = UDim2.new(0, 52, 0, 26),
-            Position = UDim2.new(1, 0, 0, 0),
-            AnchorPoint = Vector2.new(1, 0),
+            Size = UDim2.new(0, 26, 0, 26),
+            Position = UDim2.new(0, 134, 0, 0),
             BackgroundTransparency = 1,
             Text = "",
             AutoButtonColor = false,
-            Parent = BpmRow,
+            Parent = StepGroup,
         })
         Creator.NewRoundFrame(7, "Squircle", {
             Size = UDim2.new(1, 0, 1, 0),
@@ -1964,13 +2011,22 @@ function Element:New(Config)
             ImageTransparency = 0.92,
             Parent = ResetBtn,
         })
-        New("TextLabel", {
-            Text = "Reset",
-            TextSize = 12,
-            FontFace = Font.new(Creator.Font, Enum.FontWeight.Medium),
+        local ResetImg, ResetRSize, ResetROff = resolveIcon("solar:restart-bold")
+        if ResetImg == "" then
+            ResetImg, ResetRSize, ResetROff = resolveIcon("solar:refresh-bold")
+        end
+        if ResetImg == "" then
+            ResetImg, ResetRSize, ResetROff = resolveIcon("rotate-ccw")
+        end
+        New("ImageLabel", {
+            Image = ResetImg,
+            ImageRectSize = ResetRSize,
+            ImageRectOffset = ResetROff,
+            Size = UDim2.new(0, 14, 0, 14),
+            Position = UDim2.new(0.5, 0, 0.5, 0),
+            AnchorPoint = Vector2.new(0.5, 0.5),
             BackgroundTransparency = 1,
-            Size = UDim2.new(1, 0, 1, 0),
-            ThemeTag = { TextColor3 = "Text" },
+            ThemeTag = { ImageColor3 = "Text" },
             Parent = ResetBtn,
         })
         ResetBtn.MouseButton1Click:Connect(function()
