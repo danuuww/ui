@@ -47,6 +47,7 @@ function TabModule.New(Config, UIScale)
 		IconShape = Config.IconShape,
 		IconThemed = Config.IconThemed,
 		Locked = Config.Locked,
+		Badge = Config.Badge,
 		ShowTabTitle = Config.ShowTabTitle,
 		TabTitleAlign = Config.TabTitleAlign or "Left",
 		CustomEmptyPage = (Config.CustomEmptyPage and next(Config.CustomEmptyPage) ~= nil) and Config.CustomEmptyPage
@@ -247,6 +248,38 @@ function TabModule.New(Config, UIScale)
 		--Icon2.Parent = Tab.UIElements.Main.Frame
 		--Tab.UIElements.Main.Frame.TextLabel.Size = UDim2.new(1,-30,0,0)
 		--Tab.UIElements.Icon = Icon
+	end
+
+	-- Optional badge pill (e.g. Badge = "NEW") on the right of the tab row.
+	if Tab.Badge then
+		local BadgeWidth = #tostring(Tab.Badge) * 6 + 16
+		local Badge = New("Frame", {
+			Name = "Badge",
+			Size = UDim2.new(0, BadgeWidth, 0, 16),
+			BorderSizePixel = 0,
+			LayoutOrder = 3,
+			ThemeTag = {
+				BackgroundColor3 = "Accent",
+			},
+			Parent = Tab.UIElements.Main.Frame,
+		}, {
+			New("UICorner", { CornerRadius = UDim.new(1, 0) }),
+			New("TextLabel", {
+				Text = tostring(Tab.Badge),
+				TextSize = 9,
+				FontFace = Font.new(Creator.Font, Enum.FontWeight.Bold),
+				TextXAlignment = "Center",
+				TextYAlignment = "Center",
+				BackgroundTransparency = 1,
+				Size = UDim2.new(1, 0, 1, 0),
+				ThemeTag = {
+					TextColor3 = "White",
+				},
+			}),
+		})
+		Tab.UIElements.Badge = Badge
+		local TitleLabel = Tab.UIElements.Main.Frame.TextLabel
+		TitleLabel.Size = UDim2.new(1, TitleLabel.Size.X.Offset - BadgeWidth - (2 + (Window.UIPadding / 2)), 0, 0)
 	end
 
 	Tab.UIElements.ContainerFrame = New("ScrollingFrame", {
