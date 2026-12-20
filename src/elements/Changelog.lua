@@ -241,7 +241,7 @@ function Element:New(Config)
 			task.defer(function()
 				local latestPill = pill(Header, "LATEST", true)
 				latestPill.AnchorPoint = Vector2.new(0, 0.5)
-				latestPill.Position = UDim2.new(0, 14 + version.AbsoluteSize.X + 8, 0.5, 0)
+				latestPill.Position = UDim2.new(0, 14 + version.AbsoluteSize.X / math.max(Config.UIScale or 1, 0.01) + 8, 0.5, 0)
 			end)
 		end
 
@@ -281,22 +281,16 @@ function Element:New(Config)
 			Parent = Card,
 		})
 
+		-- Content heights are computed explicitly, never measured from
+		-- AutomaticSize/AbsoluteSize: nested AutomaticSize frames inside a
+		-- clipped, initially hidden tab measure against unresolved widths
+		-- and inflate rows to the full tab height, and AbsoluteSize is
+		-- UIScale-scaled so writing it back as an offset compounds.
 		local Content = New("Frame", {
 			Name = "Content",
 			Size = UDim2.new(1, 0, 0, 0),
-			AutomaticSize = "Y",
 			BackgroundTransparency = 1,
 			Parent = Clip,
-		}, {
-			New("UIListLayout", {
-				FillDirection = "Vertical",
-				SortOrder = "LayoutOrder",
-			}),
-			New("UIPadding", {
-				PaddingLeft = UDim.new(0, 14),
-				PaddingRight = UDim.new(0, 14),
-				PaddingBottom = UDim.new(0, 12),
-			}),
 		})
 
 		local summary = label(
@@ -306,52 +300,35 @@ function Element:New(Config)
 			Enum.FontWeight.Regular,
 			0.3
 		)
-		summary.Size = UDim2.new(1, 0, 0, 16)
-		summary.LayoutOrder = 1
+		summary.Position = UDim2.new(0, 14, 0, 0)
+		summary.Size = UDim2.new(1, -28, 0, 16)
 
-		local order = 1
+		local groups = {}
 		for _, category in ipairs(Categories) do
 			local entries = release[category]
 			if type(entries) == "table" and #entries > 0 then
-				order += 1
 				local group = New("Frame", {
 					Name = category,
-					Size = UDim2.new(1, 0, 0, 0),
-					AutomaticSize = "Y",
+					Size = UDim2.new(1, -28, 0, 0),
+					Position = UDim2.new(0, 14, 0, 0),
 					BackgroundTransparency = 1,
-					LayoutOrder = order,
 					Parent = Content,
-				}, {
-					New("UIListLayout", {
-						FillDirection = "Vertical",
-						Padding = UDim.new(0, 3),
-						SortOrder = "LayoutOrder",
-					}),
-					New("UIPadding", { PaddingTop = UDim.new(0, 8) }),
 				})
-
-				local heading = New("Frame", {
-					Size = UDim2.new(1, 0, 0, 16),
-					BackgroundTransparency = 1,
-					LayoutOrder = 1,
-					Parent = group,
-				})
-				local headingPill = pill(heading, string.upper(category), false)
+				local headingPill = pill(group, string.upper(category), false)
 				headingPill.Position = UDim2.new(0, 2, 0, 0)
 
-				for entryIndex, entry in ipairs(entries) do
+				local rows = {}
+				for _, entry in ipairs(entries) do
 					local row = New("Frame", {
-						Size = UDim2.new(1, 0, 0, 0),
-						AutomaticSize = "Y",
+						Size = UDim2.new(1, 0, 0, 15),
 						BackgroundTransparency = 1,
-						LayoutOrder = entryIndex + 1,
 						Parent = group,
 					})
 					-- Dot left edge aligns with the pill left edge.
 					New("Frame", {
 						Name = "Dot",
 						Size = UDim2.new(0, 6, 0, 6),
-						Position = UDim2.new(0, 2, 0, 7),
+						Position = UDim2.new(0, 2, 0, 5),
 						BorderSizePixel = 0,
 						BackgroundTransparency = 0.35,
 						ThemeTag = { BackgroundColor3 = "Accent" },
@@ -361,13 +338,42 @@ function Element:New(Config)
 					})
 					local text = label(row, tostring(entry), 12, Enum.FontWeight.Regular, 0.08)
 					text.Position = UDim2.new(0, 18, 0, 0)
-					text.Size = UDim2.new(1, -18, 0, 0)
-					text.AutomaticSize = "Y"
+					text.Size = UDim2.new(1, -18, 0, 15)
 					text.TextWrapped = true
 					text.TextYAlignment = "Top"
 					text.LineHeight = 1.15
+					table.insert(rows, { Frame = row, Text = text, Entry = tostring(entry) })
 				end
+				table.insert(groups, { Frame = group, Rows = rows })
 			end
+		end
+
+		-- Pure height math: summary 16, per group padTop 8 + pill 16 +
+		-- gap 3 + entries (text height, gap 3 between), bottom pad 12.
+		local function layoutContent(cardWidth)
+			local entryWidth = math.max(cardWidth - 28 - 18, 40)
+			local y = 16
+			for _, group in ipairs(groups) do
+				y += 8
+				group.Frame.Position = UDim2.new(0, 14, 0, y)
+				local gy = 16 + 3
+				for i, row in ipairs(group.Rows) do
+					-- Measure with the real FontFace: pin the wrap width
+					-- explicitly, then read TextBounds (not AbsoluteSize).
+					row.Text.Size = UDim2.new(0, entryWidth, 0, 0)
+					local textHeight = row.Text.TextBounds.Y
+					local rowHeight = math.max(15, math.ceil(textHeight * 1.15))
+					row.Frame.Position = UDim2.new(0, 0, 0, gy)
+					row.Frame.Size = UDim2.new(1, 0, 0, rowHeight)
+					row.Text.Size = UDim2.new(1, -18, 0, rowHeight)
+					gy += rowHeight + (i < #group.Rows and 3 or 0)
+				end
+				group.Frame.Size = UDim2.new(1, -28, 0, gy)
+				y += gy
+			end
+			local height = y + 12
+			Content.Size = UDim2.new(1, 0, 0, height)
+			return height
 		end
 
 		local item = {
@@ -382,12 +388,14 @@ function Element:New(Config)
 			Glow = glow,
 			ChangesLabel = changesLabel,
 			Open = false,
+			ContentHeight = 0,
+			LayoutContent = layoutContent,
 			Tweens = {},
 		}
 		table.insert(items, item)
 
 		local function syncHeight()
-			local height = HeaderHeight + Clip.AbsoluteSize.Y
+			local height = HeaderHeight + Clip.Size.Y.Offset
 			Card.Size = UDim2.new(1, -24, 0, height)
 			Row.Size = UDim2.new(1, 0, 0, height)
 			if segment then
@@ -395,13 +403,26 @@ function Element:New(Config)
 			end
 		end
 		item.SyncHeight = syncHeight
-		Clip:GetPropertyChangedSignal("AbsoluteSize"):Connect(syncHeight)
+		Clip:GetPropertyChangedSignal("Size"):Connect(syncHeight)
 
-		Content:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-			if item.Open and not item.Animating then
-				Clip.Size = UDim2.new(1, 0, 0, Content.AbsoluteSize.Y)
+		local lastCardWidth = 0
+		local function relayout()
+			local scale = math.max(Config.UIScale or 1, 0.01)
+			local cardWidth = Card.AbsoluteSize.X / scale
+			if cardWidth < 80 or math.abs(cardWidth - lastCardWidth) < 1 then
+				return
 			end
-		end)
+			lastCardWidth = cardWidth
+			item.ContentHeight = layoutContent(cardWidth)
+			if item.Open and not item.Animating then
+				Clip.Size = UDim2.new(1, 0, 0, item.ContentHeight)
+			end
+		end
+		item.Relayout = relayout
+		Card:GetPropertyChangedSignal("AbsoluteSize"):Connect(relayout)
+		-- Initial layout with a sane fallback width; relayout corrects it
+		-- as soon as the card has a real width.
+		item.ContentHeight = layoutContent(360)
 
 		Header.MouseButton1Click:Connect(function()
 			Module:Open(index)
@@ -419,7 +440,8 @@ function Element:New(Config)
 				end
 				item.Tweens = {}
 
-				local targetHeight = shouldOpen and item.Content.AbsoluteSize.Y or 0
+				item.Relayout()
+				local targetHeight = shouldOpen and item.ContentHeight or 0
 				local tweens = {
 					Tween(item.Clip, AnimTime, {
 						Size = UDim2.new(1, 0, 0, targetHeight),
@@ -444,7 +466,7 @@ function Element:New(Config)
 				tweens[1].Completed:Connect(function()
 					item.Animating = false
 					if item.Open then
-						item.Clip.Size = UDim2.new(1, 0, 0, item.Content.AbsoluteSize.Y)
+						item.Clip.Size = UDim2.new(1, 0, 0, item.ContentHeight)
 					end
 				end)
 			end
@@ -458,11 +480,8 @@ function Element:New(Config)
 		items[1].Node.BackgroundTransparency = 0
 		items[1].Glow.BackgroundTransparency = 0.78
 		items[1].ChangesLabel.TextTransparency = 1
-		task.defer(function()
-			if items[1].Open and not items[1].Animating then
-				items[1].Clip.Size = UDim2.new(1, 0, 0, items[1].Content.AbsoluteSize.Y)
-			end
-		end)
+		items[1].Relayout()
+		items[1].Clip.Size = UDim2.new(1, 0, 0, items[1].ContentHeight)
 	end
 
 	return Module.__type, Module

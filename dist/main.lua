@@ -12603,7 +12603,7 @@ if ay then
 task.defer(function()
 local aH=pill(aF,"LATEST",true)
 aH.AnchorPoint=Vector2.new(0,0.5)
-aH.Position=UDim2.new(0,14+aG.AbsoluteSize.X+8,0.5,0)
+aH.Position=UDim2.new(0,14+aG.AbsoluteSize.X/math.max(ak.UIScale or 1,0.01)+8,0.5,0)
 end)
 end
 
@@ -12643,22 +12643,16 @@ ZIndex=2,
 Parent=aE,
 })
 
+
+
+
+
+
 local aK=ae("Frame",{
 Name="Content",
 Size=UDim2.new(1,0,0,0),
-AutomaticSize="Y",
 BackgroundTransparency=1,
 Parent=aJ,
-},{
-ae("UIListLayout",{
-FillDirection="Vertical",
-SortOrder="LayoutOrder",
-}),
-ae("UIPadding",{
-PaddingLeft=UDim.new(0,14),
-PaddingRight=UDim.new(0,14),
-PaddingBottom=UDim.new(0,12),
-}),
 })
 
 local aL=label(
@@ -12668,52 +12662,35 @@ aK,
 Enum.FontWeight.Regular,
 0.3
 )
-aL.Size=UDim2.new(1,0,0,16)
-aL.LayoutOrder=1
+aL.Position=UDim2.new(0,14,0,0)
+aL.Size=UDim2.new(1,-28,0,16)
 
-local aM=1
+local aM={}
 for aN,aO in ipairs(an)do
 local aP=ax[aO]
 if type(aP)=="table"and#aP>0 then
-aM+=1
 local aQ=ae("Frame",{
 Name=aO,
-Size=UDim2.new(1,0,0,0),
-AutomaticSize="Y",
+Size=UDim2.new(1,-28,0,0),
+Position=UDim2.new(0,14,0,0),
 BackgroundTransparency=1,
-LayoutOrder=aM,
 Parent=aK,
-},{
-ae("UIListLayout",{
-FillDirection="Vertical",
-Padding=UDim.new(0,3),
-SortOrder="LayoutOrder",
-}),
-ae("UIPadding",{PaddingTop=UDim.new(0,8)}),
 })
+local aR=pill(aQ,string.upper(aO),false)
+aR.Position=UDim2.new(0,2,0,0)
 
-local aR=ae("Frame",{
-Size=UDim2.new(1,0,0,16),
-BackgroundTransparency=1,
-LayoutOrder=1,
-Parent=aQ,
-})
-local aS=pill(aR,string.upper(aO),false)
-aS.Position=UDim2.new(0,2,0,0)
-
+local aS={}
 for aT,aU in ipairs(aP)do
 local aV=ae("Frame",{
-Size=UDim2.new(1,0,0,0),
-AutomaticSize="Y",
+Size=UDim2.new(1,0,0,15),
 BackgroundTransparency=1,
-LayoutOrder=aT+1,
 Parent=aQ,
 })
 
 ae("Frame",{
 Name="Dot",
 Size=UDim2.new(0,6,0,6),
-Position=UDim2.new(0,2,0,7),
+Position=UDim2.new(0,2,0,5),
 BorderSizePixel=0,
 BackgroundTransparency=0.35,
 ThemeTag={BackgroundColor3="Accent"},
@@ -12723,13 +12700,42 @@ ae("UICorner",{CornerRadius=UDim.new(1,0)}),
 })
 local aW=label(aV,tostring(aU),12,Enum.FontWeight.Regular,0.08)
 aW.Position=UDim2.new(0,18,0,0)
-aW.Size=UDim2.new(1,-18,0,0)
-aW.AutomaticSize="Y"
+aW.Size=UDim2.new(1,-18,0,15)
 aW.TextWrapped=true
 aW.TextYAlignment="Top"
 aW.LineHeight=1.15
+table.insert(aS,{Frame=aV,Text=aW,Entry=tostring(aU)})
+end
+table.insert(aM,{Frame=aQ,Rows=aS})
 end
 end
+
+
+
+local function layoutContent(aN)
+local aO=math.max(aN-28-18,40)
+local aP=16
+for aQ,aR in ipairs(aM)do
+aP+=8
+aR.Frame.Position=UDim2.new(0,14,0,aP)
+local aS=19
+for aT,aU in ipairs(aR.Rows)do
+
+
+aU.Text.Size=UDim2.new(0,aO,0,0)
+local aV=aU.Text.TextBounds.Y
+local aW=math.max(15,math.ceil(aV*1.15))
+aU.Frame.Position=UDim2.new(0,0,0,aS)
+aU.Frame.Size=UDim2.new(1,0,0,aW)
+aU.Text.Size=UDim2.new(1,-18,0,aW)
+aS+=aW+(aT<#aR.Rows and 3 or 0)
+end
+aR.Frame.Size=UDim2.new(1,-28,0,aS)
+aP+=aS
+end
+local aQ=aP+12
+aK.Size=UDim2.new(1,0,0,aQ)
+return aQ
 end
 
 local aN={
@@ -12744,12 +12750,14 @@ Node=aD,
 Glow=aC,
 ChangesLabel=aI,
 Open=false,
+ContentHeight=0,
+LayoutContent=layoutContent,
 Tweens={},
 }
 table.insert(av,aN)
 
 local function syncHeight()
-local aO=ap+aJ.AbsoluteSize.Y
+local aO=ap+aJ.Size.Y.Offset
 aE.Size=UDim2.new(1,-24,0,aO)
 aA.Size=UDim2.new(1,0,0,aO)
 if aB then
@@ -12757,13 +12765,26 @@ aB.Size=UDim2.new(0,2,0,aO-ap/2+ao)
 end
 end
 aN.SyncHeight=syncHeight
-aJ:GetPropertyChangedSignal"AbsoluteSize":Connect(syncHeight)
+aJ:GetPropertyChangedSignal"Size":Connect(syncHeight)
 
-aK:GetPropertyChangedSignal"AbsoluteSize":Connect(function()
-if aN.Open and not aN.Animating then
-aJ.Size=UDim2.new(1,0,0,aK.AbsoluteSize.Y)
+local aO=0
+local function relayout()
+local aP=math.max(ak.UIScale or 1,0.01)
+local aQ=aE.AbsoluteSize.X/aP
+if aQ<80 or math.abs(aQ-aO)<1 then
+return
 end
-end)
+aO=aQ
+aN.ContentHeight=layoutContent(aQ)
+if aN.Open and not aN.Animating then
+aJ.Size=UDim2.new(1,0,0,aN.ContentHeight)
+end
+end
+aN.Relayout=relayout
+aE:GetPropertyChangedSignal"AbsoluteSize":Connect(relayout)
+
+
+aN.ContentHeight=layoutContent(360)
 
 aF.MouseButton1Click:Connect(function()
 at:Open(aw)
@@ -12781,7 +12802,8 @@ aC:Cancel()
 end
 az.Tweens={}
 
-local aB=aA and az.Content.AbsoluteSize.Y or 0
+az.Relayout()
+local aB=aA and az.ContentHeight or 0
 local aC={
 af(az.Clip,aq,{
 Size=UDim2.new(1,0,0,aB),
@@ -12806,7 +12828,7 @@ end
 aC[1].Completed:Connect(function()
 az.Animating=false
 if az.Open then
-az.Clip.Size=UDim2.new(1,0,0,az.Content.AbsoluteSize.Y)
+az.Clip.Size=UDim2.new(1,0,0,az.ContentHeight)
 end
 end)
 end
@@ -12820,11 +12842,8 @@ av[1].Chevron.Rotation=90
 av[1].Node.BackgroundTransparency=0
 av[1].Glow.BackgroundTransparency=0.78
 av[1].ChangesLabel.TextTransparency=1
-task.defer(function()
-if av[1].Open and not av[1].Animating then
-av[1].Clip.Size=UDim2.new(1,0,0,av[1].Content.AbsoluteSize.Y)
-end
-end)
+av[1].Relayout()
+av[1].Clip.Size=UDim2.new(1,0,0,av[1].ContentHeight)
 end
 
 return at.__type,at
