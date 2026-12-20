@@ -135,8 +135,7 @@ function Element:New(Config)
 
 		local Row = New("Frame", {
 			Name = tostring(release.Version),
-			Size = UDim2.new(1, 0, 0, 0),
-			AutomaticSize = "Y",
+			Size = UDim2.new(1, 0, 0, HeaderHeight),
 			BackgroundTransparency = 1,
 			LayoutOrder = index,
 			Parent = Wrapper,
@@ -155,9 +154,6 @@ function Element:New(Config)
 				ThemeTag = { BackgroundColor3 = "Accent" },
 				Parent = Row,
 			})
-			Row:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-				segment.Size = UDim2.new(0, 2, 0, Row.AbsoluteSize.Y - HeaderHeight / 2 + Gap)
-			end)
 		end
 
 		local glow = New("Frame", {
@@ -193,26 +189,34 @@ function Element:New(Config)
 
 		-- Glass card, same construction as the Piano Player card: a soft
 		-- ElementBackground wash under a Glass-1 border, both theme tokens.
-		local Card = Creator.NewRoundFrame(CardRadius, "Squircle", {
+		-- The card is a plain Frame with an explicit height (header plus
+		-- clip, synced below) and NO UIListLayout: MediaPlayer's card has
+		-- fixed height and absolute children for the same reason. A list
+		-- layout here would treat the scale-sized wash/border as layout
+		-- items, swallow the whole tab height, and push the header and
+		-- content out of the card.
+		local Card = New("Frame", {
 			Name = "ChangelogCard",
-			Size = UDim2.new(1, -24, 0, 0),
+			Size = UDim2.new(1, -24, 0, HeaderHeight),
 			Position = UDim2.new(0, 24, 0, 0),
-			AutomaticSize = "Y",
+			BackgroundTransparency = 1,
 			ClipsDescendants = true,
+			Parent = Row,
+		})
+
+		Creator.NewRoundFrame(CardRadius, "Squircle", {
+			Name = "CardWash",
+			Size = UDim2.new(1, 0, 1, 0),
+			ZIndex = 0,
 			ThemeTag = { ImageColor3 = "ElementBackground" },
 			ImageTransparency = 0.93,
-			Parent = Row,
-		}, {
-			New("UIListLayout", {
-				FillDirection = "Vertical",
-				SortOrder = "LayoutOrder",
-			}),
+			Parent = Card,
 		})
 
 		Creator.NewRoundFrame(CardRadius, NewElements and "Glass-1" or "SquircleOutline", {
 			Name = "CardBorder",
 			Size = UDim2.new(1, 0, 1, 0),
-			ZIndex = 0,
+			ZIndex = 1,
 			ThemeTag = { ImageColor3 = "SectionBoxBorder" },
 			ImageTransparency = 0.78,
 			Parent = Card,
@@ -224,7 +228,7 @@ function Element:New(Config)
 			Size = UDim2.new(1, 0, 0, HeaderHeight),
 			BackgroundTransparency = 1,
 			AutoButtonColor = false,
-			LayoutOrder = 1,
+			ZIndex = 2,
 			Parent = Card,
 		})
 
@@ -272,7 +276,8 @@ function Element:New(Config)
 			Size = UDim2.new(1, 0, 0, 0),
 			BackgroundTransparency = 1,
 			ClipsDescendants = true,
-			LayoutOrder = 2,
+			Position = UDim2.new(0, 0, 0, HeaderHeight),
+			ZIndex = 2,
 			Parent = Card,
 		})
 
@@ -368,6 +373,8 @@ function Element:New(Config)
 		local item = {
 			Release = release,
 			Row = Row,
+			Card = Card,
+			Segment = segment,
 			Clip = Clip,
 			Content = Content,
 			Chevron = chevron,
@@ -378,6 +385,17 @@ function Element:New(Config)
 			Tweens = {},
 		}
 		table.insert(items, item)
+
+		local function syncHeight()
+			local height = HeaderHeight + Clip.AbsoluteSize.Y
+			Card.Size = UDim2.new(1, -24, 0, height)
+			Row.Size = UDim2.new(1, 0, 0, height)
+			if segment then
+				segment.Size = UDim2.new(0, 2, 0, height - HeaderHeight / 2 + Gap)
+			end
+		end
+		item.SyncHeight = syncHeight
+		Clip:GetPropertyChangedSignal("AbsoluteSize"):Connect(syncHeight)
 
 		Content:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 			if item.Open and not item.Animating then

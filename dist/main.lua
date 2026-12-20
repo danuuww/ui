@@ -14,7 +14,7 @@
     License: MIT
 ]]
 
-local a={cache={}::any}do do local function __modImpl()local b=(cloneref or clonereference or function(b)return b end)
+local a a={cache={}, load=function(b)if not a.cache[b]then a.cache[b]={c=a[b]()}end return a.cache[b].c end}do function a.a()local b=(cloneref or clonereference or function(b)return b end)
 
 local d=b(game:GetService"ReplicatedStorage":WaitForChild("GetIcons",99999):InvokeServer())
 
@@ -237,7 +237,7 @@ end
 return g
 end
 
-return d end function a.a():typeof(__modImpl())local b=a.cache.a if not b then b={c=__modImpl()}a.cache.a=b end return b.c end end do local function __modImpl()
+return d end function a.b()
 
 return{
 
@@ -352,7 +352,7 @@ DropdownTabBorder="White",
 
 LabelBackground="White",
 LabelBackgroundTransparency=.95,
-}end function a.b():typeof(__modImpl())local b=a.cache.b if not b then b={c=__modImpl()}a.cache.b=b end return b.c end end do local function __modImpl()
+}end function a.c()
 
 local b=(cloneref or clonereference or function(b)
 return b
@@ -370,7 +370,7 @@ local j="https://raw.githubusercontent.com/Footagesus/Icons/main/Main-v2.lua"
 
 local l
 if d:IsStudio()or not writefile then
-l=a.a()
+l=a.load'a'
 else
 l=loadstring(
 game.HttpGetAsync and game:HttpGetAsync(j)or h:GetAsync(j)
@@ -460,7 +460,7 @@ Blue="#039be5",
 White="#ffffff",
 Grey="#484848",
 },
-ThemeFallbacks=a.b(),
+ThemeFallbacks=a.load'b',
 Shapes={Square=
 "rbxassetid://82909646051652",
 ["Square-Outline"]="rbxassetid://72946211851948",Squircle=
@@ -1254,7 +1254,7 @@ end,
 }
 end
 
-return p end function a.c():typeof(__modImpl())local b=a.cache.c if not b then b={c=__modImpl()}a.cache.c=b end return b.c end end do local function __modImpl()
+return p end function a.d()
 
 local b={}
 
@@ -1279,12 +1279,12 @@ end
 
 
 
-return b end function a.d():typeof(__modImpl())local b=a.cache.d if not b then b={c=__modImpl()}a.cache.d=b end return b.c end end do local function __modImpl()
+return b end function a.e()
 local b=(cloneref or clonereference or function(b)
 return b
 end)
 
-local d=a.c()
+local d=a.load'c'
 local e=d.New
 local f=d.Tween
 
@@ -1769,7 +1769,7 @@ end
 return p
 end
 
-return l end function a.e():typeof(__modImpl())local b=a.cache.e if not b then b={c=__modImpl()}a.cache.e=b end return b.c end end do local function __modImpl()
+return l end function a.f()
 
 
 
@@ -2052,7 +2052,7 @@ Copy=au,
 end
 
 
-return X end function a.f():typeof(__modImpl())local aa=a.cache.f if not aa then aa={c=__modImpl()}a.cache.f=aa end return aa.c end end do local function __modImpl()
+return X end function a.g()
 
 
 
@@ -2138,7 +2138,7 @@ Copy=CopyLink,
 }
 end
 
-return ac end function a.g():typeof(__modImpl())local aa=a.cache.g if not aa then aa={c=__modImpl()}a.cache.g=aa end return aa.c end end do local function __modImpl()
+return ac end function a.h()
 
 
 
@@ -2190,7 +2190,7 @@ Copy=CopyLink
 end
 
 
-return aa end function a.h():typeof(__modImpl())local aa=a.cache.h if not aa then aa={c=__modImpl()}a.cache.h=aa end return aa.c end end do local function __modImpl()
+return aa end function a.i()
 
 
 
@@ -2251,7 +2251,7 @@ Copy=copyLink
 }
 end
 
-return aa end function a.i():typeof(__modImpl())local aa=a.cache.i if not aa then aa={c=__modImpl()}a.cache.i=aa end return aa.c end end do local function __modImpl()
+return aa end function a.j()
 
 
 
@@ -2261,32 +2261,32 @@ Name="Platoboost",
 Icon="rbxassetid://75920162824531",
 Args={"ServiceId","Secret"},
 
-New=a.f().New
+New=a.load'f'.New
 },
 pandadevelopment={
 Name="Panda Development",
 Icon="panda",
 Args={"ServiceId"},
 
-New=a.g().New
+New=a.load'g'.New
 },
 luarmor={
 Name="Luarmor",
 Icon="rbxassetid://130918283130165",
 Args={"ScriptId","Discord"},
 
-New=a.h().New
+New=a.load'h'.New
 },
 junkiedevelopment={
 Name="Junkie Development",
 Icon="rbxassetid://106310347705078",
 Args={"ServiceId","ApiKey","Provider"},
 
-New=a.i().New
+New=a.load'i'.New
 },
 
 
-}end function a.j():typeof(__modImpl())local aa=a.cache.j if not aa then aa={c=__modImpl()}a.cache.j=aa end return aa.c end end do local function __modImpl()
+}end function a.k()
 
 
 
@@ -2321,11 +2321,11 @@ return[[
         "concurrently": "^9.2.0"
     }
 }
-]]end function a.k():typeof(__modImpl())local aa=a.cache.k if not aa then aa={c=__modImpl()}a.cache.k=aa end return aa.c end end do local function __modImpl()
+]]end function a.l()
 
 local aa={}
 
-local ab=a.c()
+local ab=a.load'c'
 local ac=ab.New
 local ad=ab.Tween
 
@@ -2466,11 +2466,11 @@ end)
 return ao
 end
 
-return aa end function a.l():typeof(__modImpl())local aa=a.cache.l if not aa then aa={c=__modImpl()}a.cache.l=aa end return aa.c end end do local function __modImpl()
+return aa end function a.m()
 
 local aa={}
 
-local ab=a.c()
+local ab=a.load'c'
 local ac=ab.New local ad=
 ab.Tween
 
@@ -2601,8 +2601,8 @@ return aq
 end
 
 
-return aa end function a.m():typeof(__modImpl())local aa=a.cache.m if not aa then aa={c=__modImpl()}a.cache.m=aa end return aa.c end end do local function __modImpl()
-local aa=a.c()
+return aa end function a.n()
+local aa=a.load'c'
 local ab=aa.New
 local ac=aa.Tween
 
@@ -2787,19 +2787,19 @@ end
 return ai
 end
 
-return af end function a.n():typeof(__modImpl())local aa=a.cache.n if not aa then aa={c=__modImpl()}a.cache.n=aa end return aa.c end end do local function __modImpl()
+return af end function a.o()
 
 local aa={}
 
-local ab=a.c()
+local ab=a.load'c'
 local ac=ab.New
 local ad=ab.Tween
 
-local ae=a.l().New
-local af=a.m().New
+local ae=a.load'l'.New
+local af=a.load'm'.New
 
 function aa.new(ag,ah,ai,aj)
-local ak=a.n().Init(nil,ag.WindUI,ag.WindUI.ScreenGui.KeySystem)
+local ak=a.load'n'.Init(nil,ag.WindUI,ag.WindUI.ScreenGui.KeySystem)
 local al=ak.Create(true)
 
 local am={}
@@ -3295,7 +3295,7 @@ aA.Position=UDim2.new(1,0,0.5,0)
 al:Open()
 end
 
-return aa end function a.o():typeof(__modImpl())local aa=a.cache.o if not aa then aa={c=__modImpl()}a.cache.o=aa end return aa.c end end do local function __modImpl()
+return aa end function a.p()
 
 
 
@@ -3317,18 +3317,18 @@ local ab=aa(game:GetService"Workspace").CurrentCamera.ViewportSize.Y
 return map(ab,0,2560,8,56)
 end
 
-return{viewportPointToWorld,getOffset}end function a.p():typeof(__modImpl())local aa=a.cache.p if not aa then aa={c=__modImpl()}a.cache.p=aa end return aa.c end end do local function __modImpl()
+return{viewportPointToWorld,getOffset}end function a.q()
 
 
 
 local aa=(cloneref or clonereference or function(aa)return aa end)
 
 
-local ab=a.c()
+local ab=a.load'c'
 local ac=ab.New
 
 
-local ad,ae=unpack(a.p())
+local ad,ae=unpack(a.load'p')
 local af=Instance.new("Folder",aa(game:GetService"Workspace").CurrentCamera)
 
 
@@ -3464,11 +3464,11 @@ ah.Frame=ak
 ah.Model=aj
 
 return ah
-end end function a.q():typeof(__modImpl())local aa=a.cache.q if not aa then aa={c=__modImpl()}a.cache.q=aa end return aa.c end end do local function __modImpl()
+end end function a.r()
 
 
-local aa=a.c()
-local ab=a.q()
+local aa=a.load'c'
+local ab=a.load'q'
 
 local ac=aa.New
 
@@ -3588,7 +3588,7 @@ ae.SetVisibility=af.SetVisibility
 end
 
 return ae,af
-end end function a.r():typeof(__modImpl())local aa=a.cache.r if not aa then aa={c=__modImpl()}a.cache.r=aa end return aa.c end end do local function __modImpl()
+end end function a.s()
 
 
 
@@ -3596,9 +3596,9 @@ local aa=(cloneref or clonereference or function(aa)return aa end)
 
 
 local ab={
-AcrylicBlur=a.q(),
+AcrylicBlur=a.load'q',
 
-AcrylicPaint=a.r(),
+AcrylicPaint=a.load'r',
 }
 
 function ab.init()
@@ -3645,11 +3645,11 @@ registerDefaults()
 ab.Enable()
 end
 
-return ab end function a.s():typeof(__modImpl())local aa=a.cache.s if not aa then aa={c=__modImpl()}a.cache.s=aa end return aa.c end end do local function __modImpl()
+return ab end function a.t()
 
 local aa={}
 
-local ab=a.c()
+local ab=a.load'c'
 local ac=ab.New local ad=
 ab.Tween
 
@@ -3666,7 +3666,7 @@ Buttons=ae.Buttons,
 IconSize=22,
 }
 
-local ag=a.n().Init(nil,ae.WindUI.ScreenGui.Popups)
+local ag=a.load'n'.Init(nil,ae.WindUI.ScreenGui.Popups)
 local ah=ag.Create(true,"Popup")
 
 local ai=200
@@ -3827,7 +3827,7 @@ PaddingBottom=UDim.new(0,16),
 }),
 })
 
-local ar=a.l().New
+local ar=a.load'l'.New
 
 for as,at in next,af.Buttons do
 ar(at.Title,at.Icon,at.Callback,at.Variant,ap,ah)
@@ -3839,7 +3839,7 @@ ah:Open()
 return af
 end
 
-return aa end function a.t():typeof(__modImpl())local aa=a.cache.t if not aa then aa={c=__modImpl()}a.cache.t=aa end return aa.c end end do local function __modImpl()
+return aa end function a.u()
 return function(aa)
 return{
 Dark={
@@ -4171,11 +4171,11 @@ Button=aa:Gradient({
 Icon=Color3.fromHex"#ffffff",
 },
 }
-end end function a.u():typeof(__modImpl())local aa=a.cache.u if not aa then aa={c=__modImpl()}a.cache.u=aa end return aa.c end end do local function __modImpl()
+end end function a.v()
 
 local aa={}
 
-local ab=a.c()
+local ab=a.load'c'
 local ac=ab.New local ad=
 ab.Tween
 
@@ -4274,7 +4274,7 @@ al,
 return am
 end
 
-return aa end function a.v():typeof(__modImpl())local aa=a.cache.v if not aa then aa={c=__modImpl()}a.cache.v=aa end return aa.c end end do local function __modImpl()
+return aa end function a.w()
 
 local aa={}
 
@@ -4283,7 +4283,7 @@ local ab=(cloneref or clonereference or function(ab)return ab end)
 
 local ac=ab(game:GetService"UserInputService")
 
-local ad=a.c()
+local ad=a.load'c'
 local ae=ad.New local af=
 ad.Tween
 
@@ -4451,10 +4451,10 @@ return ak
 end
 
 
-return aa end function a.w():typeof(__modImpl())local aa=a.cache.w if not aa then aa={c=__modImpl()}a.cache.w=aa end return aa.c end end do local function __modImpl()
+return aa end function a.x()
 local aa={}
 
-local ab=a.c()
+local ab=a.load'c'
 local ac=ab.New
 local ad=ab.Tween
 
@@ -4616,7 +4616,7 @@ end)
 return ah
 end
 
-return aa end function a.x():typeof(__modImpl())local aa=a.cache.x if not aa then aa={c=__modImpl()}a.cache.x=aa end return aa.c end end do local function __modImpl()
+return aa end function a.y()
 
 local aa=(cloneref or clonereference or function(aa)return aa end)
 
@@ -4997,10 +4997,10 @@ function ae.GetConfig(af,ag)
 return ae.Configs[ag]
 end
 
-return ae end function a.y():typeof(__modImpl())local aa=a.cache.y if not aa then aa={c=__modImpl()}a.cache.y=aa end return aa.c end end do local function __modImpl()
+return ae end function a.z()
 local aa={}
 
-local ab=a.c()
+local ab=a.load'c'
 local ac=ab.New
 local ad=ab.Tween
 
@@ -5282,10 +5282,10 @@ end
 
 
 
-return aa end function a.z():typeof(__modImpl())local aa=a.cache.z if not aa then aa={c=__modImpl()}a.cache.z=aa end return aa.c end end do local function __modImpl()
+return aa end function a.A()
 local aa={}
 
-local ab=a.c()
+local ab=a.load'c'
 local ac=ab.New
 local ad=ab.Tween
 
@@ -5444,8 +5444,8 @@ end
 
 
 
-return aa end function a.A():typeof(__modImpl())local aa=a.cache.A if not aa then aa={c=__modImpl()}a.cache.A=aa end return aa.c end end do local function __modImpl()
-local aa=a.c()
+return aa end function a.B()
+local aa=a.load'c'
 local ab=aa.New
 local ac=aa.NewRoundFrame
 local ad=aa.Tween
@@ -6166,14 +6166,14 @@ end
 
 
 return ag
-end end function a.B():typeof(__modImpl())local aa=a.cache.B if not aa then aa={c=__modImpl()}a.cache.B=aa end return aa.c end end do local function __modImpl()
+end end function a.C()
 
-local aa=a.c()
+local aa=a.load'c'
 local ab=aa.New
 
 local ac={}
 
-local ad=a.l().New
+local ad=a.load'l'.New
 
 function ac.New(ae,af)
 af.Hover=false
@@ -6188,7 +6188,7 @@ Desc=af.Desc or nil,
 
 Locked=af.Locked or false,
 }
-local ah=a.B()(af)
+local ah=a.load'B'(af)
 
 ag.ParagraphFrame=ah
 if af.Buttons and#af.Buttons>0 then
@@ -6216,8 +6216,8 @@ return ag.__type,ag
 
 end
 
-return ac end function a.C():typeof(__modImpl())local aa=a.cache.C if not aa then aa={c=__modImpl()}a.cache.C=aa end return aa.c end end do local function __modImpl()
-local aa=a.c()local ab=
+return ac end function a.D()
+local aa=a.load'c'local ab=
 aa.New
 
 local ac={}
@@ -6240,7 +6240,7 @@ UIElements={}
 
 local ag=true
 
-af.ButtonFrame=a.B(){
+af.ButtonFrame=a.load'B'{
 Title=af.Title,
 Desc=af.Desc,
 Parent=ae.Parent,
@@ -6317,10 +6317,10 @@ end)
 return af.__type,af
 end
 
-return ac end function a.D():typeof(__modImpl())local aa=a.cache.D if not aa then aa={c=__modImpl()}a.cache.D=aa end return aa.c end end do local function __modImpl()
+return ac end function a.E()
 local aa={}
 
-local ab=a.c()
+local ab=a.load'c'
 local ac=ab.New
 local ad=ab.Tween
 
@@ -6595,10 +6595,10 @@ end
 return ap,am
 end
 
-return aa end function a.E():typeof(__modImpl())local aa=a.cache.E if not aa then aa={c=__modImpl()}a.cache.E=aa end return aa.c end end do local function __modImpl()
+return aa end function a.F()
 local aa={}
 
-local ab=a.c()local ac=
+local ab=a.load'c'local ac=
 ab.New
 local ad=ab.Tween
 
@@ -6695,13 +6695,13 @@ return an,ak
 end
 
 
-return aa end function a.F():typeof(__modImpl())local aa=a.cache.F if not aa then aa={c=__modImpl()}a.cache.F=aa end return aa.c end end do local function __modImpl()
-local aa=a.c()local ab=
+return aa end function a.G()
+local aa=a.load'c'local ab=
 aa.New local ac=
 aa.Tween
 
-local ad=a.E().New
-local ae=a.F().New
+local ad=a.load'E'.New
+local ae=a.load'F'.New
 
 local af={}
 
@@ -6719,7 +6719,7 @@ Type=ah.Type or"Toggle",
 Callback=ah.Callback or function()end,
 UIElements={}
 }
-ai.ToggleFrame=a.B(){
+ai.ToggleFrame=a.load'B'{
 Title=ai.Title,
 Desc=ai.Desc,
 
@@ -6805,14 +6805,14 @@ end
 return ai.__type,ai
 end
 
-return af end function a.G():typeof(__modImpl())local aa=a.cache.G if not aa then aa={c=__modImpl()}a.cache.G=aa end return aa.c end end do local function __modImpl()
+return af end function a.H()
 local aa=(cloneref or clonereference or function(aa)return aa end)
 
 
 local ac=aa(game:GetService"UserInputService")
 local ad=aa(game:GetService"RunService")
 
-local ae=a.c()
+local ae=a.load'c'
 local af=ae.New
 local ag=ae.Tween
 
@@ -6911,7 +6911,7 @@ av.Size=UDim2.new(0,al.IconSize,0,al.IconSize)
 aw=aw+al.IconSize-2
 end
 end
-al.SliderFrame=a.B(){
+al.SliderFrame=a.load'B'{
 Title=al.Title,
 Desc=al.Desc,
 Parent=ak.Parent,
@@ -7037,7 +7037,7 @@ PaddingRight=UDim.new(0,4),
 
 local ax
 if al.IsTooltip then
-ax=a.A().New(ap,al.UIElements.SliderIcon.Frame.Thumb,true,"Secondary","Small",false)
+ax=a.load'A'.New(ap,al.UIElements.SliderIcon.Frame.Thumb,true,"Secondary","Small",false)
 ax.Container.AnchorPoint=Vector2.new(0.5,1)
 ax.Container.Position=UDim2.new(0.5,0,0,-8)
 end
@@ -7186,12 +7186,12 @@ end)
 return al.__type,al
 end
 
-return ah end function a.H():typeof(__modImpl())local aa=a.cache.H if not aa then aa={c=__modImpl()}a.cache.H=aa end return aa.c end end do local function __modImpl()
+return ah end function a.I()
 local aa=(cloneref or clonereference or function(aa)return aa end)
 
 local ac=aa(game:GetService"UserInputService")
 
-local ad=a.c()
+local ad=a.load'c'
 local ae=ad.New local af=
 ad.Tween
 
@@ -7200,7 +7200,7 @@ UICorner=6,
 UIPadding=8,
 }
 
-local ah=a.v().New
+local ah=a.load'v'.New
 
 function ag.New(ai,aj)
 local function NormalizeKeyCode(ak)
@@ -7228,7 +7228,7 @@ UIElements={},
 
 local al=true
 
-ak.KeybindFrame=a.B(){
+ak.KeybindFrame=a.load'B'{
 Title=ak.Title,
 Desc=ak.Desc,
 Parent=aj.Parent,
@@ -7347,19 +7347,19 @@ end)
 return ak.__type,ak
 end
 
-return ag end function a.I():typeof(__modImpl())local aa=a.cache.I if not aa then aa={c=__modImpl()}a.cache.I=aa end return aa.c end end do local function __modImpl()
-local aa=a.c()
+return ag end function a.J()
+local aa=a.load'c'
 local ac=aa.New local ad=
 aa.Tween
 
 local ae={
 UICorner=8,
 UIPadding=8,
-}local af=a.l()
+}local af=a.load'l'
 
 
 .New
-local ag=a.m().New
+local ag=a.load'm'.New
 
 function ae.New(ah,ai)
 local aj={
@@ -7381,7 +7381,7 @@ Width=150,
 
 local ak=true
 
-aj.InputFrame=a.B(){
+aj.InputFrame=a.load'B'{
 Title=aj.Title,
 Desc=aj.Desc,
 Parent=ai.Parent,
@@ -7457,8 +7457,8 @@ end
 return aj.__type,aj
 end
 
-return ae end function a.J():typeof(__modImpl())local aa=a.cache.J if not aa then aa={c=__modImpl()}a.cache.J=aa end return aa.c end end do local function __modImpl()
-local aa=a.c()
+return ae end function a.K()
+local aa=a.load'c'
 local ac=aa.New
 
 local ae={}
@@ -7484,7 +7484,7 @@ ah
 return"Divider",{__type="Divider",ElementFrame=ai}
 end
 
-return ae end function a.K():typeof(__modImpl())local aa=a.cache.K if not aa then aa={c=__modImpl()}a.cache.K=aa end return aa.c end end do local function __modImpl()
+return ae end function a.L()
 local aa={}
 
 local ac=(cloneref or clonereference or function(ac)
@@ -7497,9 +7497,9 @@ local ag=ac(game:GetService"Workspace").CurrentCamera
 
 local ah=workspace.CurrentCamera
 
-local ai=a.m().New
+local ai=a.load'm'.New
 
-local aj=a.c()
+local aj=a.load'c'
 local ak=aj.New
 local al=aj.Tween
 
@@ -8007,7 +8007,7 @@ end
 
 RecalculateCanvasSize()
 RecalculateListSize()
-else a.K()
+else a.load'K'
 :New{Parent=an.UIElements.Menu.Frame.ScrollingFrame}
 end
 end
@@ -8137,7 +8137,7 @@ UpdatePosition
 return ar
 end
 
-return aa end function a.L():typeof(__modImpl())local aa=a.cache.L if not aa then aa={c=__modImpl()}a.cache.L=aa end return aa.c end end do local function __modImpl()
+return aa end function a.M()
 
 local aa=(cloneref or clonereference or function(aa)
 return aa
@@ -8147,13 +8147,13 @@ aa(game:GetService"UserInputService")
 aa(game:GetService"Players").LocalPlayer:GetMouse()local ac=
 aa(game:GetService"Workspace").CurrentCamera
 
-local ae=a.c()
+local ae=a.load'c'
 local af=ae.New local ag=
 ae.Tween
 
-local ah=a.v().New local ai=a.m()
+local ah=a.load'v'.New local ai=a.load'm'
 .New
-local aj=a.L().New local ak=
+local aj=a.load'L'.New local ak=
 
 workspace.CurrentCamera
 
@@ -8199,7 +8199,7 @@ end
 
 local ap=true
 
-ao.DropdownFrame=a.B(){
+ao.DropdownFrame=a.load'B'{
 Title=ao.Title,
 Desc=ao.Desc,
 Parent=an.Parent,
@@ -8270,7 +8270,7 @@ end
 return ao.__type,ao
 end
 
-return al end function a.M():typeof(__modImpl())local aa=a.cache.M if not aa then aa={c=__modImpl()}a.cache.M=aa end return aa.c end end do local function __modImpl()
+return al end function a.N()
 
 
 
@@ -8443,14 +8443,14 @@ end
 return table.concat(ar)
 end
 
-return aa end function a.N():typeof(__modImpl())local aa=a.cache.N if not aa then aa={c=__modImpl()}a.cache.N=aa end return aa.c end end do local function __modImpl()
+return aa end function a.O()
 local aa={}
 
-local ae=a.c()
+local ae=a.load'c'
 local af=ae.New
 local ah=ae.Tween
 
-local aj=a.N()
+local aj=a.load'N'
 
 function aa.New(ak,al,am,an,ao)
 local ap={
@@ -8653,12 +8653,12 @@ return ap
 end
 
 
-return aa end function a.O():typeof(__modImpl())local aa=a.cache.O if not aa then aa={c=__modImpl()}a.cache.O=aa end return aa.c end end do local function __modImpl()
-local aa=a.c()local ae=
+return aa end function a.P()
+local aa=a.load'c'local ae=
 aa.New
 
 
-local af=a.O()
+local af=a.load'O'
 
 local ah={}
 
@@ -8720,8 +8720,8 @@ al.ElementFrame=an.CodeFrame
 return al.__type,al
 end
 
-return ah end function a.P():typeof(__modImpl())local aa=a.cache.P if not aa then aa={c=__modImpl()}a.cache.P=aa end return aa.c end end do local function __modImpl()
-local aa=a.c()
+return ah end function a.Q()
+local aa=a.load'c'
 local ae=aa.New local af=
 aa.Tween
 
@@ -8736,8 +8736,8 @@ local am=ak.RenderStepped
 local an=al.LocalPlayer
 local ao=an:GetMouse()
 
-local ap=a.l().New
-local aq=a.m().New
+local ap=a.load'l'.New
+local aq=a.load'm'.New
 
 local ar={
 UICorner=9,
@@ -8766,7 +8766,7 @@ end
 
 aw:SetHSVFromRGB(aw.Default)
 
-local ax=a.n().Init(au)
+local ax=a.load'n'.Init(au)
 local ay=ax.Create()
 
 aw.ColorpickerFrame=ay
@@ -9371,7 +9371,7 @@ local av=true
 
 
 
-au.ColorpickerFrame=a.B(){
+au.ColorpickerFrame=a.load'B'{
 Title=au.Title,
 Desc=au.Desc,
 Parent=at.Parent,
@@ -9439,8 +9439,8 @@ end)
 return au.__type,au
 end
 
-return ar end function a.Q():typeof(__modImpl())local aa=a.cache.Q if not aa then aa={c=__modImpl()}a.cache.Q=aa end return aa.c end end do local function __modImpl()
-local aa=a.c()
+return ar end function a.R()
+local aa=a.load'c'
 local ae=aa.New
 local af=aa.Tween
 
@@ -9770,9 +9770,9 @@ end)
 return al.__type,al
 end
 
-return ah end function a.R():typeof(__modImpl())local aa=a.cache.R if not aa then aa={c=__modImpl()}a.cache.R=aa end return aa.c end end do local function __modImpl()
+return ah end function a.S()
 
-local aa=a.c()
+local aa=a.load'c'
 local ae=aa.New
 
 local af={}
@@ -9787,8 +9787,8 @@ BackgroundTransparency=1,
 return"Space",{__type="Space",ElementFrame=ak}
 end
 
-return af end function a.S():typeof(__modImpl())local aa=a.cache.S if not aa then aa={c=__modImpl()}a.cache.S=aa end return aa.c end end do local function __modImpl()
-local aa=a.c()
+return af end function a.T()
+local aa=a.load'c'
 local ae=aa.New
 
 local af={}
@@ -9856,8 +9856,8 @@ end
 return ak.__type,ak
 end
 
-return af end function a.T():typeof(__modImpl())local aa=a.cache.T if not aa then aa={c=__modImpl()}a.cache.T=aa end return aa.c end end do local function __modImpl()
-local aa=a.c()
+return af end function a.U()
+local aa=a.load'c'
 local ae=aa.New
 
 local af={}
@@ -9938,7 +9938,7 @@ aj.Tab
 return ak.__type,ak
 end
 
-return af end function a.U():typeof(__modImpl())local aa=a.cache.U if not aa then aa={c=__modImpl()}a.cache.U=aa end return aa.c end end do local function __modImpl()
+return af end function a.V()
 local aa=(cloneref or clonereference or function(aa)
 return aa
 end)
@@ -9946,7 +9946,7 @@ end)
 local ae=aa(game:GetService"UserInputService")
 local af=aa(game:GetService"RunService")
 
-local ah=a.c()
+local ah=a.load'c'
 local aj=ah.New
 local ak=ah.Tween
 
@@ -12358,9 +12358,9 @@ showTabHolder()
 return x.__type,x
 end
 
-return al end function a.V():typeof(__modImpl())local aa=a.cache.V if not aa then aa={c=__modImpl()}a.cache.V=aa end return aa.c end end do local function __modImpl()
+return al end function a.W()
 
-local aa=a.c()
+local aa=a.load'c'
 local ae=aa.New
 local af=aa.Tween
 
@@ -12497,8 +12497,7 @@ end
 
 local aA=ae("Frame",{
 Name=tostring(ax.Version),
-Size=UDim2.new(1,0,0,0),
-AutomaticSize="Y",
+Size=UDim2.new(1,0,0,ap),
 BackgroundTransparency=1,
 LayoutOrder=aw,
 Parent=au,
@@ -12517,9 +12516,6 @@ BackgroundTransparency=0.55,
 ThemeTag={BackgroundColor3="Accent"},
 Parent=aA,
 })
-aA:GetPropertyChangedSignal"AbsoluteSize":Connect(function()
-aB.Size=UDim2.new(0,2,0,aA.AbsoluteSize.Y-ap/2+ao)
-end)
 end
 
 local aC=ae("Frame",{
@@ -12555,26 +12551,34 @@ ThemeTag={Color="Accent"},
 
 
 
-local aE=aa.NewRoundFrame(am,"Squircle",{
+
+
+
+
+
+
+local aE=ae("Frame",{
 Name="ChangelogCard",
-Size=UDim2.new(1,-24,0,0),
+Size=UDim2.new(1,-24,0,ap),
 Position=UDim2.new(0,24,0,0),
-AutomaticSize="Y",
+BackgroundTransparency=1,
 ClipsDescendants=true,
+Parent=aA,
+})
+
+aa.NewRoundFrame(am,"Squircle",{
+Name="CardWash",
+Size=UDim2.new(1,0,1,0),
+ZIndex=0,
 ThemeTag={ImageColor3="ElementBackground"},
 ImageTransparency=0.93,
-Parent=aA,
-},{
-ae("UIListLayout",{
-FillDirection="Vertical",
-SortOrder="LayoutOrder",
-}),
+Parent=aE,
 })
 
 aa.NewRoundFrame(am,al and"Glass-1"or"SquircleOutline",{
 Name="CardBorder",
 Size=UDim2.new(1,0,1,0),
-ZIndex=0,
+ZIndex=1,
 ThemeTag={ImageColor3="SectionBoxBorder"},
 ImageTransparency=0.78,
 Parent=aE,
@@ -12586,7 +12590,7 @@ Text="",
 Size=UDim2.new(1,0,0,ap),
 BackgroundTransparency=1,
 AutoButtonColor=false,
-LayoutOrder=1,
+ZIndex=2,
 Parent=aE,
 })
 
@@ -12634,7 +12638,8 @@ Name="ContentClip",
 Size=UDim2.new(1,0,0,0),
 BackgroundTransparency=1,
 ClipsDescendants=true,
-LayoutOrder=2,
+Position=UDim2.new(0,0,0,ap),
+ZIndex=2,
 Parent=aE,
 })
 
@@ -12730,6 +12735,8 @@ end
 local aN={
 Release=ax,
 Row=aA,
+Card=aE,
+Segment=aB,
 Clip=aJ,
 Content=aK,
 Chevron=aH,
@@ -12740,6 +12747,17 @@ Open=false,
 Tweens={},
 }
 table.insert(av,aN)
+
+local function syncHeight()
+local aO=ap+aJ.AbsoluteSize.Y
+aE.Size=UDim2.new(1,-24,0,aO)
+aA.Size=UDim2.new(1,0,0,aO)
+if aB then
+aB.Size=UDim2.new(0,2,0,aO-ap/2+ao)
+end
+end
+aN.SyncHeight=syncHeight
+aJ:GetPropertyChangedSignal"AbsoluteSize":Connect(syncHeight)
 
 aK:GetPropertyChangedSignal"AbsoluteSize":Connect(function()
 if aN.Open and not aN.Animating then
@@ -12812,26 +12830,26 @@ end
 return at.__type,at
 end
 
-return ah end function a.W():typeof(__modImpl())local aa=a.cache.W if not aa then aa={c=__modImpl()}a.cache.W=aa end return aa.c end end do local function __modImpl()
+return ah end function a.X()
 
 return{
 Elements={
-Paragraph=a.C(),
-Button=a.D(),
-Toggle=a.G(),
-Slider=a.H(),
-Keybind=a.I(),
-Input=a.J(),
-Dropdown=a.M(),
-Code=a.P(),
-Colorpicker=a.Q(),
-Section=a.R(),
-Divider=a.K(),
-Space=a.S(),
-Image=a.T(),
-Group=a.U(),
-MediaPlayer=a.V(),
-Changelog=a.W(),
+Paragraph=a.load'C',
+Button=a.load'D',
+Toggle=a.load'G',
+Slider=a.load'H',
+Keybind=a.load'I',
+Input=a.load'J',
+Dropdown=a.load'M',
+Code=a.load'P',
+Colorpicker=a.load'Q',
+Section=a.load'R',
+Divider=a.load'K',
+Space=a.load'S',
+Image=a.load'T',
+Group=a.load'U',
+MediaPlayer=a.load'V',
+Changelog=a.load'W',
 
 },
 Load=function(aa,ae,af,ah,aj,ak,al,am,an)
@@ -12956,7 +12974,7 @@ end
 end
 end
 end,
-}end function a.X():typeof(__modImpl())local aa=a.cache.X if not aa then aa={c=__modImpl()}a.cache.X=aa end return aa.c end end do local function __modImpl()
+}end function a.Y()
 
 local aa=(cloneref or clonereference or function(aa)
 return aa
@@ -12967,12 +12985,12 @@ local ae=game:GetService"Players"
 aa(game:GetService"UserInputService")
 local af=ae.LocalPlayer:GetMouse()
 
-local ah=a.c()
+local ah=a.load'c'
 local aj=ah.New
 local ak=ah.Tween
 
-local al=a.A().New
-local am=a.w().New
+local al=a.load'A'.New
+local am=a.load'w'.New
 
 
 
@@ -13429,7 +13447,7 @@ end
 
 
 
-local az=a.X()
+local az=a.load'X'
 
 az.Load(
 aq,
@@ -14031,16 +14049,16 @@ an.OnChangeFunc(ap)
 end
 end
 
-return an end function a.Y():typeof(__modImpl())local aa=a.cache.Y if not aa then aa={c=__modImpl()}a.cache.Y=aa end return aa.c end end do local function __modImpl()
+return an end function a.Z()
 
 local aa={}
 
 
-local ae=a.c()
+local ae=a.load'c'
 local af=ae.New
 local ah=ae.Tween
 
-local aj=a.Y()
+local aj=a.load'Y'
 
 function aa.New(ak,al,am,an,ao)
 local ap={
@@ -14209,7 +14227,7 @@ return ap
 end
 
 
-return aa end function a.Z():typeof(__modImpl())local aa=a.cache.Z if not aa then aa={c=__modImpl()}a.cache.Z=aa end return aa.c end end do local function __modImpl()
+return aa end function a._()
 return{
 Tab="table-of-contents",
 Paragraph="type",
@@ -14221,7 +14239,7 @@ Input="text-cursor-input",
 Dropdown="chevrons-up-down",
 Code="terminal",
 Colorpicker="palette",
-}end function a._():typeof(__modImpl())local aa=a.cache._ if not aa then aa={c=__modImpl()}a.cache._=aa end return aa.c end end do local function __modImpl()
+}end function a.aa()
 local aa=(cloneref or clonereference or function(aa)
 return aa
 end)
@@ -14233,7 +14251,7 @@ Margin=8,
 Padding=9,
 }
 
-local af=a.c()
+local af=a.load'c'
 local ah=af.New
 local aj=af.Tween
 
@@ -14245,7 +14263,7 @@ Radius=22,
 Width=400,
 MaxHeight=380,
 
-Icons=a._(),
+Icons=a.load'_',
 }
 
 local ao=ah("TextBox",{
@@ -14756,7 +14774,7 @@ end)
 return an
 end
 
-return ae end function a.aa():typeof(__modImpl())local aa=a.cache.aa if not aa then aa={c=__modImpl()}a.cache.aa=aa end return aa.c end end do local function __modImpl()
+return ae end function a.ab()
 
 
 
@@ -14770,18 +14788,18 @@ local ah=aa(game:GetService"Players")
 
 local aj=workspace.CurrentCamera
 
-local ak=a.s()
+local ak=a.load's'
 
-local al=a.c()
+local al=a.load'c'
 local am=al.New
 local an=al.Tween
 
-local ao=a.v().New
-local ap=a.l().New
-local aq=a.w().New
-local ar=a.x()
+local ao=a.load'v'.New
+local ap=a.load'l'.New
+local aq=a.load'w'.New
+local ar=a.load'x'
 
-local as=a.y()
+local as=a.load'y'
 
 
 
@@ -16485,7 +16503,7 @@ aU,
 })
 end
 
-au.OpenButtonMain=a.z().New(au)
+au.OpenButtonMain=a.load'z'.New(au)
 
 task.spawn(function()
 if au.Icon then
@@ -17042,8 +17060,8 @@ if au.OpenButton and typeof(au.OpenButton)=="table"then
 au:EditOpenButton(au.OpenButton)
 end
 
-local aW=a.Y()
-local aX=a.Z()
+local aW=a.load'Y'
+local aX=a.load'Z'
 local aY=aW.Init(au,at.WindUI,at.WindUI.TooltipGui)
 
 aY:OnChange(function(aZ)
@@ -17114,7 +17132,7 @@ a_,
 return a0
 end
 
-local aZ=a.n().Init(au,at.WindUI,nil)
+local aZ=a.load'n'.Init(au,at.WindUI,nil)
 function au.Dialog(a_,a0)
 local a1={
 Title=a0.Title or"Dialog",
@@ -17512,7 +17530,7 @@ end
 end)
 
 if not au.HideSearchBar then
-local a7=a.aa()
+local a7=a.load'aa'
 local a8=false
 
 local a9=ao("Search","search",au.UIElements.SideBarContainer,true)
@@ -17568,14 +17586,14 @@ a8.HoverTitle
 end
 
 return au
-end end function a.ab():typeof(__modImpl())local aa=a.cache.ab if not aa then aa={c=__modImpl()}a.cache.ab=aa end return aa.c end end end
+end end end
 
 local aa={
 Window=nil,
 Theme=nil,
-Creator=a.c(),
-LocalizationModule=a.d(),
-NotificationModule=a.e(),
+Creator=a.load'c',
+LocalizationModule=a.load'd',
+NotificationModule=a.load'e',
 Themes=nil,
 Transparent=false,
 
@@ -17586,7 +17604,7 @@ UIScale=1,
 ConfigManager=nil,
 Version="0.0.0",
 
-Services=a.j(),
+Services=a.load'j',
 
 OnThemeChangeFunction=nil,
 
@@ -17607,12 +17625,12 @@ local ak=ae(game:GetService"RunService")
 
 local al=ah.LocalPlayer or nil
 
-local am=af:JSONDecode(a.k())
+local am=af:JSONDecode(a.load'k')
 if am then
 aa.Version=am.version
 end
 
-local an=a.o()
+local an=a.load'o'
 
 local ao=aa.Creator
 
@@ -17621,7 +17639,7 @@ local ap=ao.New
 
 
 
-local aq=a.s()
+local aq=a.load's'
 
 local ar=protectgui or(syn and syn.protect_gui)or function()end
 
@@ -17823,10 +17841,10 @@ end
 
 function aa.Popup(av,aw)
 aw.WindUI=aa
-return a.t().new(aw)
+return a.load't'.new(aw)
 end
 
-aa.Themes=a.u()(aa)
+aa.Themes=a.load'u'(aa)
 
 ao.Themes=aa.Themes
 
@@ -17834,7 +17852,7 @@ aa:SetTheme"Dark"
 aa:SetLanguage(ao.Language)
 
 function aa.CreateWindow(av,aw)
-local ax=a.ab()
+local ax=a.load'ab'
 
 if not ak:IsStudio()and writefile then
 if not isfolder"WindUI"then
