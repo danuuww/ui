@@ -12429,23 +12429,37 @@ Releases=as,
 UIElements={},
 }
 
+
+
+
+
 local au=ae("Frame",{
 Name="Changelog",
 Size=UDim2.new(1,0,0,0),
-AutomaticSize="Y",
 BackgroundTransparency=1,
+ClipsDescendants=false,
 Parent=ak.Parent,
-},{
-ae("UIListLayout",{
-FillDirection="Vertical",
-Padding=UDim.new(0,ao),
-SortOrder="LayoutOrder",
-}),
 })
 at.ElementFrame=au
 at.UIElements.Wrapper=au
 
 local av={}
+
+
+
+
+local function layoutAll()
+local aw=0
+for ax,ay in ipairs(av)do
+ay.Row.Position=UDim2.new(0,0,0,aw)
+if ay.Segment then
+ay.Segment.Position=UDim2.new(0,9,0,aw+ap/2)
+ay.Segment.Size=UDim2.new(0,2,0,ay.Height+ao)
+end
+aw+=ay.Height+(ax<#av and ao or 0)
+end
+au.Size=UDim2.new(1,0,0,aw)
+end
 
 local function label(aw,ax,ay,az,aA,aB)
 return ae("TextLabel",{
@@ -12502,6 +12516,8 @@ local aB=ae("Frame",{
 Name=tostring(ay.Version),
 Size=UDim2.new(1,0,0,ap),
 BackgroundTransparency=1,
+ClipsDescendants=false,
+ZIndex=2,
 LayoutOrder=ax,
 Parent=au,
 })
@@ -12518,7 +12534,7 @@ ZIndex=1,
 BorderSizePixel=0,
 BackgroundTransparency=0.55,
 ThemeTag={BackgroundColor3="Accent"},
-Parent=aB,
+Parent=au,
 })
 end
 
@@ -12773,6 +12789,7 @@ DateLabel=aL,
 Glow=aD,
 ChangesLabel=aK,
 Open=false,
+Height=ap,
 ContentHeight=0,
 LayoutContent=layoutContent,
 Tweens={},
@@ -12781,15 +12798,10 @@ table.insert(av,aQ)
 
 local function syncHeight()
 local aR=ap+aM.Size.Y.Offset
+aQ.Height=aR
 aG.Size=UDim2.new(1,-24,0,aR)
 aB.Size=UDim2.new(1,0,0,aR)
-if aC then
-
-
-
-
-aC.Size=UDim2.new(0,2,0,aR+ao)
-end
+layoutAll()
 end
 aQ.SyncHeight=syncHeight
 aM:GetPropertyChangedSignal"Size":Connect(syncHeight)
@@ -12883,6 +12895,8 @@ av[1].ChangesLabel.TextTransparency=1
 av[1].Relayout()
 av[1].Clip.Size=UDim2.new(1,0,0,av[1].ContentHeight)
 end
+
+layoutAll()
 
 return at.__type,at
 end

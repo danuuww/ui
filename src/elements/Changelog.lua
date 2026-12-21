@@ -67,23 +67,37 @@ function Element:New(Config)
 		UIElements = {},
 	}
 
+	-- No UIListLayout: rows and timeline segments are positioned
+	-- manually (layoutAll below). Segments live on the Wrapper, not
+	-- inside a row, so nothing clips them at a row's bottom edge when
+	-- they cross the inter-row gap to the next node.
 	local Wrapper = New("Frame", {
 		Name = "Changelog",
 		Size = UDim2.new(1, 0, 0, 0),
-		AutomaticSize = "Y",
 		BackgroundTransparency = 1,
+		ClipsDescendants = false,
 		Parent = Config.Parent,
-	}, {
-		New("UIListLayout", {
-			FillDirection = "Vertical",
-			Padding = UDim.new(0, Gap),
-			SortOrder = "LayoutOrder",
-		}),
 	})
 	Module.ElementFrame = Wrapper
 	Module.UIElements.Wrapper = Wrapper
 
 	local items = {}
+
+	-- Manual row layout: rows stack with Gap between them, each segment
+	-- spans its node centre to the next node centre across the gap.
+	-- Runs on every Clip size change, so it tracks the accordion tween.
+	local function layoutAll()
+		local y = 0
+		for i, item in ipairs(items) do
+			item.Row.Position = UDim2.new(0, 0, 0, y)
+			if item.Segment then
+				item.Segment.Position = UDim2.new(0, 9, 0, y + HeaderHeight / 2)
+				item.Segment.Size = UDim2.new(0, 2, 0, item.Height + Gap)
+			end
+			y += item.Height + (i < #items and Gap or 0)
+		end
+		Wrapper.Size = UDim2.new(1, 0, 0, y)
+	end
 
 	local function label(parent, text, size, weight, transparency, themeTag)
 		return New("TextLabel", {
@@ -140,6 +154,8 @@ function Element:New(Config)
 			Name = tostring(release.Version),
 			Size = UDim2.new(1, 0, 0, HeaderHeight),
 			BackgroundTransparency = 1,
+			ClipsDescendants = false,
+			ZIndex = 2,
 			LayoutOrder = index,
 			Parent = Wrapper,
 		})
@@ -156,7 +172,7 @@ function Element:New(Config)
 				BorderSizePixel = 0,
 				BackgroundTransparency = 0.55,
 				ThemeTag = { BackgroundColor3 = "Accent" },
-				Parent = Row,
+				Parent = Wrapper,
 			})
 		end
 
@@ -411,6 +427,7 @@ function Element:New(Config)
 			Glow = glow,
 			ChangesLabel = changesLabel,
 			Open = false,
+			Height = HeaderHeight,
 			ContentHeight = 0,
 			LayoutContent = layoutContent,
 			Tweens = {},
@@ -419,15 +436,10 @@ function Element:New(Config)
 
 		local function syncHeight()
 			local height = HeaderHeight + Clip.Size.Y.Offset
+			item.Height = height
 			Card.Size = UDim2.new(1, -24, 0, height)
 			Row.Size = UDim2.new(1, 0, 0, height)
-			if segment then
-				-- Segment top sits at this node centre (HeaderHeight / 2).
-				-- The next node centre is height + Gap + HeaderHeight / 2
-				-- from this row's top, so the span between centres is
-				-- exactly height + Gap. Ends tuck under the node discs.
-				segment.Size = UDim2.new(0, 2, 0, height + Gap)
-			end
+			layoutAll()
 		end
 		item.SyncHeight = syncHeight
 		Clip:GetPropertyChangedSignal("Size"):Connect(syncHeight)
@@ -521,6 +533,8 @@ function Element:New(Config)
 		items[1].Relayout()
 		items[1].Clip.Size = UDim2.new(1, 0, 0, items[1].ContentHeight)
 	end
+
+	layoutAll()
 
 	return Module.__type, Module
 end
