@@ -252,10 +252,10 @@ function TabModule.New(Config, UIScale)
 
 	-- Optional badge pill (e.g. Badge = "NEW") on the right of the tab row.
 	if Tab.Badge then
-		local BadgeWidth = #tostring(Tab.Badge) * 6 + 16
+		local BadgeWidth = #tostring(Tab.Badge) * 5 + 12
 		local Badge = New("Frame", {
 			Name = "Badge",
-			Size = UDim2.new(0, BadgeWidth, 0, 16),
+			Size = UDim2.new(0, BadgeWidth, 0, 14),
 			BorderSizePixel = 0,
 			LayoutOrder = 3,
 			ThemeTag = {
@@ -266,7 +266,7 @@ function TabModule.New(Config, UIScale)
 			New("UICorner", { CornerRadius = UDim.new(1, 0) }),
 			New("TextLabel", {
 				Text = tostring(Tab.Badge),
-				TextSize = 9,
+				TextSize = 8,
 				FontFace = Font.new(Creator.Font, Enum.FontWeight.Bold),
 				TextXAlignment = "Center",
 				TextYAlignment = "Center",

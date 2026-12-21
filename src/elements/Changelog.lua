@@ -100,10 +100,10 @@ function Element:New(Config)
 	end
 
 	local function pill(parent, text, solid)
-		local width = #text * 6 + 18
+		local width = solid and (#text * 5 + 12) or (#text * 6 + 18)
 		local frame = New("Frame", {
 			Name = text .. "Pill",
-			Size = UDim2.new(0, width, 0, 16),
+			Size = UDim2.new(0, width, 0, solid and 14 or 16),
 			BorderSizePixel = 0,
 			BackgroundTransparency = solid and 0 or 0.82,
 			ThemeTag = { BackgroundColor3 = "Accent" },
@@ -114,10 +114,10 @@ function Element:New(Config)
 		local textLabel = label(
 			frame,
 			text,
-			9,
+			solid and 8 or 9,
 			Enum.FontWeight.Bold,
 			0,
-			solid and "White" or "Icon"
+			"White"
 		)
 		textLabel.Size = UDim2.new(1, 0, 1, 0)
 		textLabel.TextXAlignment = "Center"
@@ -148,7 +148,8 @@ function Element:New(Config)
 			segment = New("Frame", {
 				Name = "TimelineSegment",
 				Size = UDim2.new(0, 2, 0, HeaderHeight + Gap),
-				Position = UDim2.new(0, 6, 0, HeaderHeight / 2),
+				Position = UDim2.new(0, 9, 0, HeaderHeight / 2),
+				ZIndex = 1,
 				BorderSizePixel = 0,
 				BackgroundTransparency = 0.55,
 				ThemeTag = { BackgroundColor3 = "Accent" },
@@ -158,8 +159,9 @@ function Element:New(Config)
 
 		local glow = New("Frame", {
 			Name = "NodeGlow",
-			Size = UDim2.new(0, 22, 0, 22),
-			Position = UDim2.new(0, 7, 0, HeaderHeight / 2),
+			Size = UDim2.new(0, 20, 0, 20),
+			Position = UDim2.new(0, 10, 0, HeaderHeight / 2),
+			ZIndex = 2,
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			BorderSizePixel = 0,
 			BackgroundTransparency = 1,
@@ -172,19 +174,31 @@ function Element:New(Config)
 		local node = New("Frame", {
 			Name = "Node",
 			Size = UDim2.new(0, 12, 0, 12),
-			Position = UDim2.new(0, 7, 0, HeaderHeight / 2),
+			Position = UDim2.new(0, 10, 0, HeaderHeight / 2),
 			AnchorPoint = Vector2.new(0.5, 0.5),
 			BorderSizePixel = 0,
-			BackgroundTransparency = 1,
+			BackgroundTransparency = 0,
+			ZIndex = 3,
 			ThemeTag = { BackgroundColor3 = "Accent" },
 			Parent = Row,
 		}, {
-			New("UICorner", { CornerRadius = UDim.new(1, 0) }),
-			New("UIStroke", {
-				Thickness = 2,
-				Transparency = 0.25,
-				ThemeTag = { Color = "Accent" },
-			}),
+			New("UICorner", { CornerRadius = UDim.new(0, 6) }),
+		})
+		-- Inner disc in the window background colour: closed reads as a
+		-- clean hollow ring and masks the line inside the node; fading it
+		-- out reveals the solid accent disc when open.
+		local nodeCore = New("Frame", {
+			Name = "NodeCore",
+			Size = UDim2.new(0, 7, 0, 7),
+			Position = UDim2.new(0.5, 0, 0.5, 0),
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			BorderSizePixel = 0,
+			BackgroundTransparency = 0,
+			ZIndex = 4,
+			ThemeTag = { BackgroundColor3 = "Background" },
+			Parent = node,
+		}, {
+			New("UICorner", { CornerRadius = UDim.new(0, 4) }),
 		})
 
 		-- Glass card, same construction as the Piano Player card: a soft
@@ -246,8 +260,8 @@ function Element:New(Config)
 		end
 
 		local chevron = label(Header, "›", 16, Enum.FontWeight.Medium, 0.35)
-		chevron.Size = UDim2.new(0, 16, 1, 0)
-		chevron.Position = UDim2.new(1, -8, 0, 0)
+		chevron.Size = UDim2.new(0, 14, 1, 0)
+		chevron.Position = UDim2.new(1, -12, 0, 0)
 		chevron.AnchorPoint = Vector2.new(1, 0)
 		chevron.TextXAlignment = "Center"
 
@@ -258,17 +272,21 @@ function Element:New(Config)
 			Enum.FontWeight.Regular,
 			0.4
 		)
-		changesLabel.Size = UDim2.new(0, 74, 1, 0)
-		changesLabel.Position = UDim2.new(1, -26, 0, 0)
+		changesLabel.Size = UDim2.new(0, 58, 1, 0)
+		changesLabel.Position = UDim2.new(1, -30, 0, 0)
 		changesLabel.AnchorPoint = Vector2.new(1, 0)
 		changesLabel.TextXAlignment = "Right"
 
+		local dateLabel
 		if release.Date then
-			local date = label(Header, tostring(release.Date), 11, Enum.FontWeight.Regular, 0.4)
-			date.Size = UDim2.new(0, 86, 1, 0)
-			date.Position = UDim2.new(1, -104, 0, 0)
-			date.AnchorPoint = Vector2.new(1, 0)
-			date.TextXAlignment = "Right"
+			dateLabel = label(Header, tostring(release.Date), 11, Enum.FontWeight.Regular, 0.4)
+			dateLabel.Size = UDim2.new(0, 72, 1, 0)
+			-- Closed: right edge 6px left of the changes label. Open: the
+			-- changes label hides and the date slides to its slot, flush
+			-- against the chevron, same right padding on every card.
+			dateLabel.Position = UDim2.new(1, -94, 0, 0)
+			dateLabel.AnchorPoint = Vector2.new(1, 0)
+			dateLabel.TextXAlignment = "Right"
 		end
 
 		local Clip = New("Frame", {
@@ -300,7 +318,7 @@ function Element:New(Config)
 			Enum.FontWeight.Regular,
 			0.3
 		)
-		summary.Position = UDim2.new(0, 14, 0, 0)
+		summary.Position = UDim2.new(0, 14, 0, -5)
 		summary.Size = UDim2.new(1, -28, 0, 16)
 
 		local groups = {}
@@ -348,11 +366,11 @@ function Element:New(Config)
 			end
 		end
 
-		-- Pure height math: summary 16, per group padTop 8 + pill 16 +
+		-- Pure height math: summary 11 (pulled 5px up under the header), per group padTop 8 + pill 16 +
 		-- gap 3 + entries (text height, gap 3 between), bottom pad 12.
 		local function layoutContent(cardWidth)
 			local entryWidth = math.max(cardWidth - 28 - 18, 40)
-			local y = 16
+			local y = 11
 			for _, group in ipairs(groups) do
 				y += 8
 				group.Frame.Position = UDim2.new(0, 14, 0, y)
@@ -385,6 +403,8 @@ function Element:New(Config)
 			Content = Content,
 			Chevron = chevron,
 			Node = node,
+			NodeCore = nodeCore,
+			DateLabel = dateLabel,
 			Glow = glow,
 			ChangesLabel = changesLabel,
 			Open = false,
@@ -449,8 +469,8 @@ function Element:New(Config)
 					Tween(item.Chevron, AnimTime, {
 						Rotation = shouldOpen and 90 or 0,
 					}, unpack(AnimEase)),
-					Tween(item.Node, AnimTime, {
-						BackgroundTransparency = shouldOpen and 0 or 1,
+					Tween(item.NodeCore, AnimTime, {
+						BackgroundTransparency = shouldOpen and 1 or 0,
 					}, unpack(AnimEase)),
 					Tween(item.Glow, AnimTime, {
 						BackgroundTransparency = shouldOpen and 0.78 or 1,
@@ -459,6 +479,14 @@ function Element:New(Config)
 						TextTransparency = shouldOpen and 1 or 0.4,
 					}, unpack(AnimEase)),
 				}
+				if item.DateLabel then
+					table.insert(
+						tweens,
+						Tween(item.DateLabel, AnimTime, {
+							Position = UDim2.new(1, shouldOpen and -30 or -94, 0, 0),
+						}, unpack(AnimEase))
+					)
+				end
 				item.Tweens = tweens
 				for _, tween in ipairs(tweens) do
 					tween:Play()
@@ -477,7 +505,10 @@ function Element:New(Config)
 	if items[1] then
 		items[1].Open = true
 		items[1].Chevron.Rotation = 90
-		items[1].Node.BackgroundTransparency = 0
+		items[1].NodeCore.BackgroundTransparency = 1
+		if items[1].DateLabel then
+			items[1].DateLabel.Position = UDim2.new(1, -30, 0, 0)
+		end
 		items[1].Glow.BackgroundTransparency = 0.78
 		items[1].ChangesLabel.TextTransparency = 1
 		items[1].Relayout()
