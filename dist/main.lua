@@ -12461,53 +12461,56 @@ Parent=aw,
 })
 end
 
-local function pill(aw,ax,ay)
-local az=ay and(#ax*5+12)or(#ax*6+18)
-local aA=ae("Frame",{
-Name=ax.."Pill",
-Size=UDim2.new(0,az,0,ay and 14 or 16),
+
+
+local aw=66
+local function pill(ax,ay,az)
+local aA=az and(#ay*5+12)or aw
+local aB=ae("Frame",{
+Name=ay.."Pill",
+Size=UDim2.new(0,aA,0,az and 14 or 16),
 BorderSizePixel=0,
-BackgroundTransparency=ay and 0 or 0.82,
+BackgroundTransparency=az and 0 or 0.82,
 ThemeTag={BackgroundColor3="Accent"},
-Parent=aw,
+Parent=ax,
 },{
 ae("UICorner",{CornerRadius=UDim.new(1,0)}),
 })
-local aB=label(
-aA,
-ax,
-ay and 8 or 9,
+local aC=label(
+aB,
+ay,
+az and 8 or 9,
 Enum.FontWeight.Bold,
 0,
 "White"
 )
-aB.Size=UDim2.new(1,0,1,0)
-aB.TextXAlignment="Center"
-return aA,az
+aC.Size=UDim2.new(1,0,1,0)
+aC.TextXAlignment="Center"
+return aB,aA
 end
 
-for aw,ax in ipairs(as)do
-local ay=aw==1
-local az=0
-for aA,aB in ipairs(an)do
-if type(ax[aB])=="table"then
-az+=#ax[aB]
+for ax,ay in ipairs(as)do
+local az=ax==1
+local aA=0
+for aB,aC in ipairs(an)do
+if type(ay[aC])=="table"then
+aA+=#ay[aC]
 end
 end
 
-local aA=ae("Frame",{
-Name=tostring(ax.Version),
+local aB=ae("Frame",{
+Name=tostring(ay.Version),
 Size=UDim2.new(1,0,0,ap),
 BackgroundTransparency=1,
-LayoutOrder=aw,
+LayoutOrder=ax,
 Parent=au,
 })
 
 
 
-local aB
-if aw<#as then
-aB=ae("Frame",{
+local aC
+if ax<#as then
+aC=ae("Frame",{
 Name="TimelineSegment",
 Size=UDim2.new(0,2,0,ap+ao),
 Position=UDim2.new(0,9,0,ap/2),
@@ -12515,11 +12518,11 @@ ZIndex=1,
 BorderSizePixel=0,
 BackgroundTransparency=0.55,
 ThemeTag={BackgroundColor3="Accent"},
-Parent=aA,
+Parent=aB,
 })
 end
 
-local aC=ae("Frame",{
+local aD=ae("Frame",{
 Name="NodeGlow",
 Size=UDim2.new(0,20,0,20),
 Position=UDim2.new(0,10,0,ap/2),
@@ -12528,12 +12531,12 @@ AnchorPoint=Vector2.new(0.5,0.5),
 BorderSizePixel=0,
 BackgroundTransparency=1,
 ThemeTag={BackgroundColor3="Accent"},
-Parent=aA,
+Parent=aB,
 },{
 ae("UICorner",{CornerRadius=UDim.new(1,0)}),
 })
 
-local aD=ae("Frame",{
+local aE=ae("Frame",{
 Name="Node",
 Size=UDim2.new(0,12,0,12),
 Position=UDim2.new(0,10,0,ap/2),
@@ -12542,14 +12545,14 @@ BorderSizePixel=0,
 BackgroundTransparency=0,
 ZIndex=3,
 ThemeTag={BackgroundColor3="Accent"},
-Parent=aA,
+Parent=aB,
 },{
 ae("UICorner",{CornerRadius=UDim.new(0,6)}),
 })
 
 
 
-local aE=ae("Frame",{
+local aF=ae("Frame",{
 Name="NodeCore",
 Size=UDim2.new(0,7,0,7),
 Position=UDim2.new(0.5,0,0.5,0),
@@ -12558,7 +12561,7 @@ BorderSizePixel=0,
 BackgroundTransparency=0,
 ZIndex=4,
 ThemeTag={BackgroundColor3="Background"},
-Parent=aD,
+Parent=aE,
 },{
 ae("UICorner",{CornerRadius=UDim.new(0,4)}),
 })
@@ -12571,13 +12574,13 @@ ae("UICorner",{CornerRadius=UDim.new(0,4)}),
 
 
 
-local aF=ae("Frame",{
+local aG=ae("Frame",{
 Name="ChangelogCard",
 Size=UDim2.new(1,-24,0,ap),
 Position=UDim2.new(0,24,0,0),
 BackgroundTransparency=1,
 ClipsDescendants=true,
-Parent=aA,
+Parent=aB,
 })
 
 aa.NewRoundFrame(am,"Squircle",{
@@ -12586,7 +12589,7 @@ Size=UDim2.new(1,0,1,0),
 ZIndex=0,
 ThemeTag={ImageColor3="ElementBackground"},
 ImageTransparency=0.93,
-Parent=aF,
+Parent=aG,
 })
 
 aa.NewRoundFrame(am,al and"Glass-1"or"SquircleOutline",{
@@ -12595,70 +12598,70 @@ Size=UDim2.new(1,0,1,0),
 ZIndex=1,
 ThemeTag={ImageColor3="SectionBoxBorder"},
 ImageTransparency=0.78,
-Parent=aF,
+Parent=aG,
 })
 
-local aG=ae("TextButton",{
+local aH=ae("TextButton",{
 Name="Header",
 Text="",
 Size=UDim2.new(1,0,0,ap),
 BackgroundTransparency=1,
 AutoButtonColor=false,
 ZIndex=2,
-Parent=aF,
+Parent=aG,
 })
 
-local aH=label(aG,tostring(ax.Version),15,Enum.FontWeight.Bold)
-aH.Position=UDim2.new(0,14,0,0)
-aH.Size=UDim2.new(0,0,1,0)
-aH.AutomaticSize="X"
+local aI=label(aH,tostring(ay.Version),15,Enum.FontWeight.Bold)
+aI.Position=UDim2.new(0,14,0,0)
+aI.Size=UDim2.new(0,0,1,0)
+aI.AutomaticSize="X"
 
-if ay then
+if az then
 task.defer(function()
-local aI=pill(aG,"LATEST",true)
-aI.AnchorPoint=Vector2.new(0,0.5)
-aI.Position=UDim2.new(0,14+aH.AbsoluteSize.X/math.max(ak.UIScale or 1,0.01)+8,0.5,0)
+local aJ=pill(aH,"LATEST",true)
+aJ.AnchorPoint=Vector2.new(0,0.5)
+aJ.Position=UDim2.new(0,14+aI.AbsoluteSize.X/math.max(ak.UIScale or 1,0.01)+8,0.5,0)
 end)
 end
 
-local aI=label(aG,"›",16,Enum.FontWeight.Medium,0.35)
-aI.Size=UDim2.new(0,14,1,0)
-aI.Position=UDim2.new(1,-12,0,0)
-aI.AnchorPoint=Vector2.new(1,0)
-aI.TextXAlignment="Center"
+local aJ=label(aH,"›",16,Enum.FontWeight.Medium,0.35)
+aJ.Size=UDim2.new(0,14,1,0)
+aJ.Position=UDim2.new(1,-12,0,0)
+aJ.AnchorPoint=Vector2.new(1,0)
+aJ.TextXAlignment="Center"
 
-local aJ=label(
-aG,
-az..(az==1 and" change"or" changes"),
+local aK=label(
+aH,
+aA..(aA==1 and" change"or" changes"),
 11,
 Enum.FontWeight.Regular,
 0.4
 )
-aJ.Size=UDim2.new(0,58,1,0)
-aJ.Position=UDim2.new(1,-30,0,0)
-aJ.AnchorPoint=Vector2.new(1,0)
-aJ.TextXAlignment="Right"
-
-local aK
-if ax.Date then
-aK=label(aG,tostring(ax.Date),11,Enum.FontWeight.Regular,0.4)
-aK.Size=UDim2.new(0,72,1,0)
-
-
-
-aK.Position=UDim2.new(1,-94,0,0)
+aK.Size=UDim2.new(0,58,1,0)
+aK.Position=UDim2.new(1,-30,0,0)
 aK.AnchorPoint=Vector2.new(1,0)
 aK.TextXAlignment="Right"
+
+local aL
+if ay.Date then
+aL=label(aH,tostring(ay.Date),11,Enum.FontWeight.Regular,0.4)
+aL.Size=UDim2.new(0,72,1,0)
+
+
+
+aL.Position=UDim2.new(1,-94,0,0)
+aL.AnchorPoint=Vector2.new(1,0)
+aL.TextXAlignment="Right"
 end
 
-local aL=ae("Frame",{
+local aM=ae("Frame",{
 Name="ContentClip",
 Size=UDim2.new(1,0,0,0),
 BackgroundTransparency=1,
 ClipsDescendants=true,
 Position=UDim2.new(0,0,0,ap),
 ZIndex=2,
-Parent=aF,
+Parent=aG,
 })
 
 
@@ -12666,43 +12669,43 @@ Parent=aF,
 
 
 
-local aM=ae("Frame",{
+local aN=ae("Frame",{
 Name="Content",
 Size=UDim2.new(1,0,0,0),
 BackgroundTransparency=1,
-Parent=aL,
+Parent=aM,
 })
 
-local aN=label(
-aM,
+local aO=label(
+aN,
 "Updates for this version below.",
 12,
 Enum.FontWeight.Regular,
 0.3
 )
-aN.Position=UDim2.new(0,14,0,-5)
-aN.Size=UDim2.new(1,-28,0,16)
+aO.Position=UDim2.new(0,14,0,-5)
+aO.Size=UDim2.new(1,-28,0,16)
 
-local aO={}
-for aP,aQ in ipairs(an)do
-local aR=ax[aQ]
-if type(aR)=="table"and#aR>0 then
-local aS=ae("Frame",{
-Name=aQ,
+local aP={}
+for aQ,aR in ipairs(an)do
+local aS=ay[aR]
+if type(aS)=="table"and#aS>0 then
+local aT=ae("Frame",{
+Name=aR,
 Size=UDim2.new(1,-28,0,0),
 Position=UDim2.new(0,14,0,0),
 BackgroundTransparency=1,
-Parent=aM,
+Parent=aN,
 })
-local aT=pill(aS,string.upper(aQ),false)
-aT.Position=UDim2.new(0,2,0,0)
+local aU=pill(aT,string.upper(aR),false)
+aU.Position=UDim2.new(0,2,0,0)
 
-local aU={}
-for aV,aW in ipairs(aR)do
-local aX=ae("Frame",{
+local aV={}
+for aW,aX in ipairs(aS)do
+local aY=ae("Frame",{
 Size=UDim2.new(1,0,0,15),
 BackgroundTransparency=1,
-Parent=aS,
+Parent=aT,
 })
 
 ae("Frame",{
@@ -12712,151 +12715,151 @@ Position=UDim2.new(0,2,0,5),
 BorderSizePixel=0,
 BackgroundTransparency=0.35,
 ThemeTag={BackgroundColor3="Accent"},
-Parent=aX,
+Parent=aY,
 },{
 ae("UICorner",{CornerRadius=UDim.new(1,0)}),
 })
-local aY=label(aX,tostring(aW),12,Enum.FontWeight.Regular,0.08)
-aY.Position=UDim2.new(0,18,0,0)
-aY.Size=UDim2.new(1,-18,0,15)
-aY.TextWrapped=true
-aY.TextYAlignment="Top"
-aY.LineHeight=1.15
-table.insert(aU,{Frame=aX,Text=aY,Entry=tostring(aW)})
+local aZ=label(aY,tostring(aX),12,Enum.FontWeight.Regular,0.08)
+aZ.Position=UDim2.new(0,18,0,0)
+aZ.Size=UDim2.new(1,-18,0,15)
+aZ.TextWrapped=true
+aZ.TextYAlignment="Top"
+aZ.LineHeight=1.15
+table.insert(aV,{Frame=aY,Text=aZ,Entry=tostring(aX)})
 end
-table.insert(aO,{Frame=aS,Rows=aU})
+table.insert(aP,{Frame=aT,Rows=aV})
 end
-end
-
-
-
-local function layoutContent(aP)
-local aQ=math.max(aP-28-18,40)
-local aR=11
-for aS,aT in ipairs(aO)do
-aR+=8
-aT.Frame.Position=UDim2.new(0,14,0,aR)
-local aU=19
-for aV,aW in ipairs(aT.Rows)do
-
-
-aW.Text.Size=UDim2.new(0,aQ,0,0)
-local aX=aW.Text.TextBounds.Y
-local aY=math.max(15,math.ceil(aX*1.15))
-aW.Frame.Position=UDim2.new(0,0,0,aU)
-aW.Frame.Size=UDim2.new(1,0,0,aY)
-aW.Text.Size=UDim2.new(1,-18,0,aY)
-aU+=aY+(aV<#aT.Rows and 3 or 0)
-end
-aT.Frame.Size=UDim2.new(1,-28,0,aU)
-aR+=aU
-end
-local aS=aR+12
-aM.Size=UDim2.new(1,0,0,aS)
-return aS
 end
 
-local aP={
-Release=ax,
-Row=aA,
-Card=aF,
-Segment=aB,
-Clip=aL,
-Content=aM,
-Chevron=aI,
-Node=aD,
-NodeCore=aE,
-DateLabel=aK,
-Glow=aC,
-ChangesLabel=aJ,
+
+
+local function layoutContent(aQ)
+local aR=math.max(aQ-28-18,40)
+local aS=11
+for aT,aU in ipairs(aP)do
+aS+=8
+aU.Frame.Position=UDim2.new(0,14,0,aS)
+local aV=19
+for aW,aX in ipairs(aU.Rows)do
+
+
+aX.Text.Size=UDim2.new(0,aR,0,0)
+local aY=aX.Text.TextBounds.Y
+local aZ=math.max(15,math.ceil(aY*1.15))
+aX.Frame.Position=UDim2.new(0,0,0,aV)
+aX.Frame.Size=UDim2.new(1,0,0,aZ)
+aX.Text.Size=UDim2.new(1,-18,0,aZ)
+aV+=aZ+(aW<#aU.Rows and 3 or 0)
+end
+aU.Frame.Size=UDim2.new(1,-28,0,aV)
+aS+=aV
+end
+local aT=aS+12
+aN.Size=UDim2.new(1,0,0,aT)
+return aT
+end
+
+local aQ={
+Release=ay,
+Row=aB,
+Card=aG,
+Segment=aC,
+Clip=aM,
+Content=aN,
+Chevron=aJ,
+Node=aE,
+NodeCore=aF,
+DateLabel=aL,
+Glow=aD,
+ChangesLabel=aK,
 Open=false,
 ContentHeight=0,
 LayoutContent=layoutContent,
 Tweens={},
 }
-table.insert(av,aP)
+table.insert(av,aQ)
 
 local function syncHeight()
-local aQ=ap+aL.Size.Y.Offset
-aF.Size=UDim2.new(1,-24,0,aQ)
-aA.Size=UDim2.new(1,0,0,aQ)
-if aB then
-aB.Size=UDim2.new(0,2,0,aQ-ap/2+ao)
+local aR=ap+aM.Size.Y.Offset
+aG.Size=UDim2.new(1,-24,0,aR)
+aB.Size=UDim2.new(1,0,0,aR)
+if aC then
+aC.Size=UDim2.new(0,2,0,aR-ap/2+ao)
 end
 end
-aP.SyncHeight=syncHeight
-aL:GetPropertyChangedSignal"Size":Connect(syncHeight)
+aQ.SyncHeight=syncHeight
+aM:GetPropertyChangedSignal"Size":Connect(syncHeight)
 
-local aQ=0
+local aR=0
 local function relayout()
-local aR=math.max(ak.UIScale or 1,0.01)
-local aS=aF.AbsoluteSize.X/aR
-if aS<80 or math.abs(aS-aQ)<1 then
+local aS=math.max(ak.UIScale or 1,0.01)
+local aT=aG.AbsoluteSize.X/aS
+if aT<80 or math.abs(aT-aR)<1 then
 return
 end
-aQ=aS
-aP.ContentHeight=layoutContent(aS)
-if aP.Open and not aP.Animating then
-aL.Size=UDim2.new(1,0,0,aP.ContentHeight)
+aR=aT
+aQ.ContentHeight=layoutContent(aT)
+if aQ.Open and not aQ.Animating then
+aM.Size=UDim2.new(1,0,0,aQ.ContentHeight)
 end
 end
-aP.Relayout=relayout
-aF:GetPropertyChangedSignal"AbsoluteSize":Connect(relayout)
+aQ.Relayout=relayout
+aG:GetPropertyChangedSignal"AbsoluteSize":Connect(relayout)
 
 
-aP.ContentHeight=layoutContent(360)
+aQ.ContentHeight=layoutContent(360)
 
-aG.MouseButton1Click:Connect(function()
-at:Open(aw)
+aH.MouseButton1Click:Connect(function()
+at:Open(ax)
 end)
 end
 
-function at.Open(aw,ax)
-for ay,az in ipairs(av)do
-local aA=ay==ax
-if az.Open~=aA or az.Animating then
-az.Open=aA
-az.Animating=true
-for aB,aC in ipairs(az.Tweens)do
-aC:Cancel()
+function at.Open(ax,ay)
+for az,aA in ipairs(av)do
+local aB=az==ay
+if aA.Open~=aB or aA.Animating then
+aA.Open=aB
+aA.Animating=true
+for aC,aD in ipairs(aA.Tweens)do
+aD:Cancel()
 end
-az.Tweens={}
+aA.Tweens={}
 
-az.Relayout()
-local aB=aA and az.ContentHeight or 0
-local aC={
-af(az.Clip,aq,{
-Size=UDim2.new(1,0,0,aB),
+aA.Relayout()
+local aC=aB and aA.ContentHeight or 0
+local aD={
+af(aA.Clip,aq,{
+Size=UDim2.new(1,0,0,aC),
 },unpack(ar)),
-af(az.Chevron,aq,{
-Rotation=aA and 90 or 0,
+af(aA.Chevron,aq,{
+Rotation=aB and 90 or 0,
 },unpack(ar)),
-af(az.NodeCore,aq,{
-BackgroundTransparency=aA and 1 or 0,
+af(aA.NodeCore,aq,{
+BackgroundTransparency=aB and 1 or 0,
 },unpack(ar)),
-af(az.Glow,aq,{
-BackgroundTransparency=aA and 0.78 or 1,
+af(aA.Glow,aq,{
+BackgroundTransparency=aB and 0.78 or 1,
 },unpack(ar)),
-af(az.ChangesLabel,aq*0.6,{
-TextTransparency=aA and 1 or 0.4,
+af(aA.ChangesLabel,aq*0.6,{
+TextTransparency=aB and 1 or 0.4,
 },unpack(ar)),
 }
-if az.DateLabel then
+if aA.DateLabel then
 table.insert(
-aC,
-af(az.DateLabel,aq,{
-Position=UDim2.new(1,aA and-30 or-94,0,0),
+aD,
+af(aA.DateLabel,aq,{
+Position=UDim2.new(1,aB and-30 or-94,0,0),
 },unpack(ar))
 )
 end
-az.Tweens=aC
-for aD,aE in ipairs(aC)do
-aE:Play()
+aA.Tweens=aD
+for aE,aF in ipairs(aD)do
+aF:Play()
 end
-aC[1].Completed:Connect(function()
-az.Animating=false
-if az.Open then
-az.Clip.Size=UDim2.new(1,0,0,az.ContentHeight)
+aD[1].Completed:Connect(function()
+aA.Animating=false
+if aA.Open then
+aA.Clip.Size=UDim2.new(1,0,0,aA.ContentHeight)
 end
 end)
 end

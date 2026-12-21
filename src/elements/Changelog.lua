@@ -99,8 +99,11 @@ function Element:New(Config)
 		})
 	end
 
+	-- Category pills share one fixed width, sized for the longest label
+	-- (IMPROVED) so all five line up identically.
+	local CategoryPillWidth = 66
 	local function pill(parent, text, solid)
-		local width = solid and (#text * 5 + 12) or (#text * 6 + 18)
+		local width = solid and (#text * 5 + 12) or CategoryPillWidth
 		local frame = New("Frame", {
 			Name = text .. "Pill",
 			Size = UDim2.new(0, width, 0, solid and 14 or 16),
