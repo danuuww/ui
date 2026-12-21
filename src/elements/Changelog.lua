@@ -422,7 +422,11 @@ function Element:New(Config)
 			Card.Size = UDim2.new(1, -24, 0, height)
 			Row.Size = UDim2.new(1, 0, 0, height)
 			if segment then
-				segment.Size = UDim2.new(0, 2, 0, height - HeaderHeight / 2 + Gap)
+				-- Segment top sits at this node centre (HeaderHeight / 2).
+				-- The next node centre is height + Gap + HeaderHeight / 2
+				-- from this row's top, so the span between centres is
+				-- exactly height + Gap. Ends tuck under the node discs.
+				segment.Size = UDim2.new(0, 2, 0, height + Gap)
 			end
 		end
 		item.SyncHeight = syncHeight

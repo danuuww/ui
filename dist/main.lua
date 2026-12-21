@@ -12784,7 +12784,11 @@ local aR=ap+aM.Size.Y.Offset
 aG.Size=UDim2.new(1,-24,0,aR)
 aB.Size=UDim2.new(1,0,0,aR)
 if aC then
-aC.Size=UDim2.new(0,2,0,aR-ap/2+ao)
+
+
+
+
+aC.Size=UDim2.new(0,2,0,aR+ao)
 end
 end
 aQ.SyncHeight=syncHeight
