@@ -15,6 +15,7 @@ return {
 		Image = require("./Image"),
 		Group = require("./Group"),
 		MediaPlayer = require("./MediaPlayer"),
+		Changelog = require("./Changelog"),
 		--Video       = require("./Video"),
 	},
 	Load = function(tbl, Container, Elements, Window, WindUI, OnElementCreateFunction, ElementsModule, UIScale, Tab)

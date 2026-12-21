@@ -4,7 +4,7 @@
     | |/ |/ / / _ \/ _  / /_/ // /  
     |__/|__/_/_//_/\_,_/\____/___/
     
-    v1.6.64  |  2026-12-04  |  Roblox UI Library for scripts
+    v1.6.64  |  2026-12-21  |  Roblox UI Library for scripts
     
     To view the source code, see the `src/` folder on the official GitHub repository.
     
@@ -12360,6 +12360,549 @@ end
 
 return al end function a.W()
 
+local aa=a.load'c'
+local ae=aa.New
+local af=aa.Tween
+
+local ah={}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function ah.New(aj,ak)
+local al=ak.Window and ak.Window.NewElements
+local am=ak.Radius or(al and 14 or 12)
+local an={"Added","Fixed","Improved","Removed","Changes"}
+local ao=9
+local ap=40
+local aq=0.75
+local ar={Enum.EasingStyle.Quint,Enum.EasingDirection.Out}
+
+local function parseVersion(as)
+local at={}
+for au in string.gmatch(tostring(as or""),"%d+")do
+table.insert(at,tonumber(au))
+end
+return at
+end
+
+local as={}
+for at,au in ipairs(ak.Releases or{})do
+if type(au)=="table"and au.Version then
+table.insert(as,au)
+end
+end
+table.sort(as,function(at,au)
+local av,aw=parseVersion(at.Version),parseVersion(au.Version)
+for ax=1,math.max(#av,#aw)do
+local ay,az=av[ax]or 0,aw[ax]or 0
+if ay~=az then
+return ay>az
+end
+end
+return false
+end)
+while#as>3 do
+table.remove(as)
+end
+
+local at={
+__type="Changelog",
+Title=ak.Title or"Changelog",
+Releases=as,
+UIElements={},
+}
+
+
+
+
+
+local au=ae("Frame",{
+Name="Changelog",
+Size=UDim2.new(1,0,0,0),
+BackgroundTransparency=1,
+ClipsDescendants=false,
+Parent=ak.Parent,
+})
+at.ElementFrame=au
+at.UIElements.Wrapper=au
+
+local av={}
+
+
+
+
+local function layoutAll()
+local aw=0
+for ax,ay in ipairs(av)do
+ay.Row.Position=UDim2.new(0,0,0,aw)
+if ay.Segment then
+ay.Segment.Position=UDim2.new(0,9,0,aw+ap/2)
+ay.Segment.Size=UDim2.new(0,2,0,ay.Height+ao)
+end
+aw+=ay.Height+(ax<#av and ao or 0)
+end
+au.Size=UDim2.new(1,0,0,aw)
+end
+
+local function label(aw,ax,ay,az,aA,aB)
+return ae("TextLabel",{
+Text=ax,
+TextSize=ay,
+FontFace=Font.new(aa.Font,az),
+TextXAlignment="Left",
+TextYAlignment="Center",
+BackgroundTransparency=1,
+TextTransparency=aA or 0,
+ThemeTag={TextColor3=aB or"Text"},
+Parent=aw,
+})
+end
+
+
+
+local aw=66
+local function pill(ax,ay,az)
+local aA=az and(#ay*5+12)or aw
+local aB=ae("Frame",{
+Name=ay.."Pill",
+Size=UDim2.new(0,aA,0,az and 14 or 16),
+BorderSizePixel=0,
+BackgroundTransparency=az and 0 or 0.82,
+ThemeTag={BackgroundColor3="Accent"},
+Parent=ax,
+},{
+ae("UICorner",{CornerRadius=UDim.new(1,0)}),
+})
+local aC=label(
+aB,
+ay,
+az and 8 or 9,
+Enum.FontWeight.Bold,
+0,
+"White"
+)
+aC.Size=UDim2.new(1,0,1,0)
+aC.TextXAlignment="Center"
+return aB,aA
+end
+
+for ax,ay in ipairs(as)do
+local az=ax==1
+local aA=0
+for aB,aC in ipairs(an)do
+if type(ay[aC])=="table"then
+aA+=#ay[aC]
+end
+end
+
+local aB=ae("Frame",{
+Name=tostring(ay.Version),
+Size=UDim2.new(1,0,0,ap),
+BackgroundTransparency=1,
+ClipsDescendants=false,
+ZIndex=2,
+LayoutOrder=ax,
+Parent=au,
+})
+
+
+
+local aC
+if ax<#as then
+aC=ae("Frame",{
+Name="TimelineSegment",
+Size=UDim2.new(0,2,0,ap+ao),
+Position=UDim2.new(0,9,0,ap/2),
+ZIndex=1,
+BorderSizePixel=0,
+BackgroundTransparency=0.55,
+ThemeTag={BackgroundColor3="Accent"},
+Parent=au,
+})
+end
+
+local aD=ae("Frame",{
+Name="NodeGlow",
+Size=UDim2.new(0,20,0,20),
+Position=UDim2.new(0,10,0,ap/2),
+ZIndex=2,
+AnchorPoint=Vector2.new(0.5,0.5),
+BorderSizePixel=0,
+BackgroundTransparency=1,
+ThemeTag={BackgroundColor3="Accent"},
+Parent=aB,
+},{
+ae("UICorner",{CornerRadius=UDim.new(1,0)}),
+})
+
+local aE=ae("Frame",{
+Name="Node",
+Size=UDim2.new(0,12,0,12),
+Position=UDim2.new(0,10,0,ap/2),
+AnchorPoint=Vector2.new(0.5,0.5),
+BorderSizePixel=0,
+BackgroundTransparency=0,
+ZIndex=3,
+ThemeTag={BackgroundColor3="Accent"},
+Parent=aB,
+},{
+ae("UICorner",{CornerRadius=UDim.new(0,6)}),
+})
+
+
+
+local aF=ae("Frame",{
+Name="NodeCore",
+Size=UDim2.new(0,7,0,7),
+Position=UDim2.new(0.5,0,0.5,0),
+AnchorPoint=Vector2.new(0.5,0.5),
+BorderSizePixel=0,
+BackgroundTransparency=0,
+ZIndex=4,
+ThemeTag={BackgroundColor3="Background"},
+Parent=aE,
+},{
+ae("UICorner",{CornerRadius=UDim.new(0,4)}),
+})
+
+
+
+
+
+
+
+
+
+local aG=ae("Frame",{
+Name="ChangelogCard",
+Size=UDim2.new(1,-24,0,ap),
+Position=UDim2.new(0,24,0,0),
+BackgroundTransparency=1,
+ClipsDescendants=true,
+Parent=aB,
+})
+
+aa.NewRoundFrame(am,"Squircle",{
+Name="CardWash",
+Size=UDim2.new(1,0,1,0),
+ZIndex=0,
+ThemeTag={ImageColor3="ElementBackground"},
+ImageTransparency=0.93,
+Parent=aG,
+})
+
+aa.NewRoundFrame(am,al and"Glass-1"or"SquircleOutline",{
+Name="CardBorder",
+Size=UDim2.new(1,0,1,0),
+ZIndex=1,
+ThemeTag={ImageColor3="SectionBoxBorder"},
+ImageTransparency=0.78,
+Parent=aG,
+})
+
+local aH=ae("TextButton",{
+Name="Header",
+Text="",
+Size=UDim2.new(1,0,0,ap),
+BackgroundTransparency=1,
+AutoButtonColor=false,
+ZIndex=2,
+Parent=aG,
+})
+
+local aI=label(aH,tostring(ay.Version),15,Enum.FontWeight.Bold)
+aI.Position=UDim2.new(0,14,0,0)
+aI.Size=UDim2.new(0,0,1,0)
+aI.AutomaticSize="X"
+
+if az then
+task.defer(function()
+local aJ=pill(aH,"LATEST",true)
+aJ.AnchorPoint=Vector2.new(0,0.5)
+aJ.Position=UDim2.new(0,14+aI.AbsoluteSize.X/math.max(ak.UIScale or 1,0.01)+8,0.5,0)
+end)
+end
+
+local aJ=label(aH,"›",16,Enum.FontWeight.Medium,0.35)
+aJ.Size=UDim2.new(0,14,1,0)
+aJ.Position=UDim2.new(1,-12,0,0)
+aJ.AnchorPoint=Vector2.new(1,0)
+aJ.TextXAlignment="Center"
+
+local aK=label(
+aH,
+aA..(aA==1 and" change"or" changes"),
+11,
+Enum.FontWeight.Regular,
+0.4
+)
+aK.Size=UDim2.new(0,58,1,0)
+aK.Position=UDim2.new(1,-30,0,0)
+aK.AnchorPoint=Vector2.new(1,0)
+aK.TextXAlignment="Right"
+
+local aL
+if ay.Date then
+aL=label(aH,tostring(ay.Date),11,Enum.FontWeight.Regular,0.4)
+aL.Size=UDim2.new(0,72,1,0)
+
+
+
+aL.Position=UDim2.new(1,-94,0,0)
+aL.AnchorPoint=Vector2.new(1,0)
+aL.TextXAlignment="Right"
+end
+
+local aM=ae("Frame",{
+Name="ContentClip",
+Size=UDim2.new(1,0,0,0),
+BackgroundTransparency=1,
+ClipsDescendants=true,
+Position=UDim2.new(0,0,0,ap),
+ZIndex=2,
+Parent=aG,
+})
+
+
+
+
+
+
+local aN=ae("Frame",{
+Name="Content",
+Size=UDim2.new(1,0,0,0),
+BackgroundTransparency=1,
+Parent=aM,
+})
+
+local aO=label(
+aN,
+"Updates for this version below.",
+12,
+Enum.FontWeight.Regular,
+0.3
+)
+aO.Position=UDim2.new(0,14,0,-5)
+aO.Size=UDim2.new(1,-28,0,16)
+
+local aP={}
+for aQ,aR in ipairs(an)do
+local aS=ay[aR]
+if type(aS)=="table"and#aS>0 then
+local aT=ae("Frame",{
+Name=aR,
+Size=UDim2.new(1,-28,0,0),
+Position=UDim2.new(0,14,0,0),
+BackgroundTransparency=1,
+Parent=aN,
+})
+local aU=pill(aT,string.upper(aR),false)
+aU.Position=UDim2.new(0,2,0,0)
+
+local aV={}
+for aW,aX in ipairs(aS)do
+local aY=ae("Frame",{
+Size=UDim2.new(1,0,0,15),
+BackgroundTransparency=1,
+Parent=aT,
+})
+
+ae("Frame",{
+Name="Dot",
+Size=UDim2.new(0,6,0,6),
+Position=UDim2.new(0,2,0,5),
+BorderSizePixel=0,
+BackgroundTransparency=0.35,
+ThemeTag={BackgroundColor3="Accent"},
+Parent=aY,
+},{
+ae("UICorner",{CornerRadius=UDim.new(1,0)}),
+})
+local aZ=label(aY,tostring(aX),12,Enum.FontWeight.Regular,0.08)
+aZ.Position=UDim2.new(0,18,0,0)
+aZ.Size=UDim2.new(1,-18,0,15)
+aZ.TextWrapped=true
+aZ.TextYAlignment="Top"
+aZ.LineHeight=1.15
+table.insert(aV,{Frame=aY,Text=aZ,Entry=tostring(aX)})
+end
+table.insert(aP,{Frame=aT,Rows=aV})
+end
+end
+
+
+
+local function layoutContent(aQ)
+local aR=math.max(aQ-28-18,40)
+local aS=11
+for aT,aU in ipairs(aP)do
+aS+=8
+aU.Frame.Position=UDim2.new(0,14,0,aS)
+local aV=19
+for aW,aX in ipairs(aU.Rows)do
+
+
+aX.Text.Size=UDim2.new(0,aR,0,0)
+local aY=aX.Text.TextBounds.Y
+local aZ=math.max(15,math.ceil(aY*1.15))
+aX.Frame.Position=UDim2.new(0,0,0,aV)
+aX.Frame.Size=UDim2.new(1,0,0,aZ)
+aX.Text.Size=UDim2.new(1,-18,0,aZ)
+aV+=aZ+(aW<#aU.Rows and 3 or 0)
+end
+aU.Frame.Size=UDim2.new(1,-28,0,aV)
+aS+=aV
+end
+local aT=aS+12
+aN.Size=UDim2.new(1,0,0,aT)
+return aT
+end
+
+local aQ={
+Release=ay,
+Row=aB,
+Card=aG,
+Segment=aC,
+Clip=aM,
+Content=aN,
+Chevron=aJ,
+Node=aE,
+NodeCore=aF,
+DateLabel=aL,
+Glow=aD,
+ChangesLabel=aK,
+Open=false,
+Height=ap,
+ContentHeight=0,
+LayoutContent=layoutContent,
+Tweens={},
+}
+table.insert(av,aQ)
+
+local function syncHeight()
+local aR=ap+aM.Size.Y.Offset
+aQ.Height=aR
+aG.Size=UDim2.new(1,-24,0,aR)
+aB.Size=UDim2.new(1,0,0,aR)
+layoutAll()
+end
+aQ.SyncHeight=syncHeight
+aM:GetPropertyChangedSignal"Size":Connect(syncHeight)
+
+local aR=0
+local function relayout()
+local aS=math.max(ak.UIScale or 1,0.01)
+local aT=aG.AbsoluteSize.X/aS
+if aT<80 or math.abs(aT-aR)<1 then
+return
+end
+aR=aT
+aQ.ContentHeight=layoutContent(aT)
+if aQ.Open and not aQ.Animating then
+aM.Size=UDim2.new(1,0,0,aQ.ContentHeight)
+end
+end
+aQ.Relayout=relayout
+aG:GetPropertyChangedSignal"AbsoluteSize":Connect(relayout)
+
+
+aQ.ContentHeight=layoutContent(360)
+
+aH.MouseButton1Click:Connect(function()
+at:Open(ax)
+end)
+end
+
+function at.Open(ax,ay)
+for az,aA in ipairs(av)do
+local aB=az==ay
+if aA.Open~=aB or aA.Animating then
+aA.Open=aB
+aA.Animating=true
+for aC,aD in ipairs(aA.Tweens)do
+aD:Cancel()
+end
+aA.Tweens={}
+
+aA.Relayout()
+local aC=aB and aA.ContentHeight or 0
+local aD={
+af(aA.Clip,aq,{
+Size=UDim2.new(1,0,0,aC),
+},unpack(ar)),
+af(aA.Chevron,aq,{
+Rotation=aB and 90 or 0,
+},unpack(ar)),
+af(aA.NodeCore,aq,{
+BackgroundTransparency=aB and 1 or 0,
+},unpack(ar)),
+af(aA.Glow,aq,{
+BackgroundTransparency=aB and 0.78 or 1,
+},unpack(ar)),
+af(aA.ChangesLabel,aq*0.6,{
+TextTransparency=aB and 1 or 0.4,
+},unpack(ar)),
+}
+if aA.DateLabel then
+table.insert(
+aD,
+af(aA.DateLabel,aq,{
+Position=UDim2.new(1,aB and-30 or-94,0,0),
+},unpack(ar))
+)
+end
+aA.Tweens=aD
+for aE,aF in ipairs(aD)do
+aF:Play()
+end
+aD[1].Completed:Connect(function()
+aA.Animating=false
+if aA.Open then
+aA.Clip.Size=UDim2.new(1,0,0,aA.ContentHeight)
+end
+end)
+end
+end
+end
+
+
+if av[1]then
+av[1].Open=true
+av[1].Chevron.Rotation=90
+av[1].NodeCore.BackgroundTransparency=1
+if av[1].DateLabel then
+av[1].DateLabel.Position=UDim2.new(1,-30,0,0)
+end
+av[1].Glow.BackgroundTransparency=0.78
+av[1].ChangesLabel.TextTransparency=1
+av[1].Relayout()
+av[1].Clip.Size=UDim2.new(1,0,0,av[1].ContentHeight)
+end
+
+layoutAll()
+
+return at.__type,at
+end
+
+return ah end function a.X()
+
 return{
 Elements={
 Paragraph=a.load'C',
@@ -12377,6 +12920,7 @@ Space=a.load'S',
 Image=a.load'T',
 Group=a.load'U',
 MediaPlayer=a.load'V',
+Changelog=a.load'W',
 
 },
 Load=function(aa,ae,af,ah,aj,ak,al,am,an)
@@ -12501,7 +13045,7 @@ end
 end
 end
 end,
-}end function a.X()
+}end function a.Y()
 
 local aa=(cloneref or clonereference or function(aa)
 return aa
@@ -12552,6 +13096,7 @@ IconColor=ao.IconColor,
 IconShape=ao.IconShape,
 IconThemed=ao.IconThemed,
 Locked=ao.Locked,
+Badge=ao.Badge,
 ShowTabTitle=ao.ShowTabTitle,
 TabTitleAlign=ao.TabTitleAlign or"Left",
 CustomEmptyPage=(ao.CustomEmptyPage and next(ao.CustomEmptyPage)~=nil)and ao.CustomEmptyPage
@@ -12754,6 +13299,38 @@ as=-30
 
 end
 
+
+if aq.Badge then
+local av=#tostring(aq.Badge)*5+12
+local aw=aj("Frame",{
+Name="Badge",
+Size=UDim2.new(0,av,0,14),
+BorderSizePixel=0,
+LayoutOrder=3,
+ThemeTag={
+BackgroundColor3="Accent",
+},
+Parent=aq.UIElements.Main.Frame,
+},{
+aj("UICorner",{CornerRadius=UDim.new(1,0)}),
+aj("TextLabel",{
+Text=tostring(aq.Badge),
+TextSize=8,
+FontFace=Font.new(ah.Font,Enum.FontWeight.Bold),
+TextXAlignment="Center",
+TextYAlignment="Center",
+BackgroundTransparency=1,
+Size=UDim2.new(1,0,1,0),
+ThemeTag={
+TextColor3="White",
+},
+}),
+})
+aq.UIElements.Badge=aw
+local ax=aq.UIElements.Main.Frame.TextLabel
+ax.Size=UDim2.new(1,ax.Size.X.Offset-av-(2+(Window.UIPadding/2)),0,0)
+end
+
 aq.UIElements.ContainerFrame=aj("ScrollingFrame",{
 Size=UDim2.new(1,0,1,aq.ShowTabTitle and-((Window.UIPadding*2.4)+12)or 0),
 BackgroundTransparency=1,
@@ -12941,7 +13518,7 @@ end
 
 
 
-local az=a.load'W'
+local az=a.load'X'
 
 az.Load(
 aq,
@@ -13543,7 +14120,7 @@ an.OnChangeFunc(ap)
 end
 end
 
-return an end function a.Y()
+return an end function a.Z()
 
 local aa={}
 
@@ -13552,7 +14129,7 @@ local ae=a.load'c'
 local af=ae.New
 local ah=ae.Tween
 
-local aj=a.load'X'
+local aj=a.load'Y'
 
 function aa.New(ak,al,am,an,ao)
 local ap={
@@ -13721,7 +14298,7 @@ return ap
 end
 
 
-return aa end function a.Z()
+return aa end function a._()
 return{
 Tab="table-of-contents",
 Paragraph="type",
@@ -13733,7 +14310,7 @@ Input="text-cursor-input",
 Dropdown="chevrons-up-down",
 Code="terminal",
 Colorpicker="palette",
-}end function a._()
+}end function a.aa()
 local aa=(cloneref or clonereference or function(aa)
 return aa
 end)
@@ -13757,7 +14334,7 @@ Radius=22,
 Width=400,
 MaxHeight=380,
 
-Icons=a.load'Z',
+Icons=a.load'_',
 }
 
 local ao=ah("TextBox",{
@@ -14268,7 +14845,7 @@ end)
 return an
 end
 
-return ae end function a.aa()
+return ae end function a.ab()
 
 
 
@@ -16554,8 +17131,8 @@ if au.OpenButton and typeof(au.OpenButton)=="table"then
 au:EditOpenButton(au.OpenButton)
 end
 
-local aW=a.load'X'
-local aX=a.load'Y'
+local aW=a.load'Y'
+local aX=a.load'Z'
 local aY=aW.Init(au,at.WindUI,at.WindUI.TooltipGui)
 
 aY:OnChange(function(aZ)
@@ -17024,7 +17601,7 @@ end
 end)
 
 if not au.HideSearchBar then
-local a7=a.load'_'
+local a7=a.load'aa'
 local a8=false
 
 local a9=ao("Search","search",au.UIElements.SideBarContainer,true)
@@ -17346,7 +17923,7 @@ aa:SetTheme"Dark"
 aa:SetLanguage(ao.Language)
 
 function aa.CreateWindow(av,aw)
-local ax=a.load'aa'
+local ax=a.load'ab'
 
 if not ak:IsStudio()and writefile then
 if not isfolder"WindUI"then
